@@ -51,6 +51,9 @@ public sealed class PredictionSettings
     /// </summary>
     public bool SemanticRestart { get; set; } = true;
 
+    /// <summary>Spoken answer length (operating mode). Adaptive: short for simple questions, longer for complex ones.</summary>
+    public Settings.ResponseLength ResponseLength { get; set; } = Settings.ResponseLength.Adaptive;
+
     /// <summary>
     /// Legacy 0.2 behaviour, used only when <see cref="SemanticRestart"/> is false: while the customer is mid-sentence,
     /// drafts restart at most this often (0.2.0 used 1800 ms). Kept for before/after benchmarks.
@@ -167,6 +170,17 @@ public sealed class PredictiveEngine : IAsyncDisposable
 
     public bool IsPaused => _paused;
     public long TurnId => Interlocked.Read(ref _turnId);
+
+    /// <summary>Exact timestamps of every pipeline step per customer turn (diagnostics and benchmarks).</summary>
+    public TurnTimeline Timeline { get; } = new();
+
+    private long _speechOnset;
+
+    /// <summary>
+    /// Called from the audio path when customer speech starts after a pause (any thread, cheap). The timestamp is
+    /// attached to the turn that the following transcript opens.
+    /// </summary>
+    public void MarkCustomerSpeechStart(long? timestamp = null) => Interlocked.Exchange(ref _speechOnset, timestamp ?? Stopwatch.GetTimestamp());
     public ResponseBuffer Buffer => _buffer;
     public TranscriptStore Store => _store;
     public ConversationMemory Memory => _memory;
@@ -246,6 +260,14 @@ public sealed class PredictiveEngine : IAsyncDisposable
         }
 
         var change = _store.Apply(u);
+        if (u.Speaker == Speaker.Customer && !string.IsNullOrWhiteSpace(u.Text) && change.Kind != TranscriptChangeKind.DuplicateIgnored)
+        {
+            var onset = Interlocked.Read(ref _speechOnset);
+            if (onset != 0 && !Timeline.Has(_turnId, TimelineEvent.FirstCustomerAudio))
+                Timeline.Record(_turnId, TimelineEvent.FirstCustomerAudio, timestamp: onset);
+            Timeline.Record(_turnId, TimelineEvent.FirstPartialTranscript);
+            Timeline.Record(_turnId, TimelineEvent.TranscriptRevision, detail: (u.IsFinal ? "final: " : "interim: ") + Tail(u.Text));
+        }
         if (change.Kind == TranscriptChangeKind.DuplicateIgnored)
         {
             if (u.IsFinal) _metrics.Increment(MetricNames.DuplicatesIgnored);
@@ -356,6 +378,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
         var midUtterance = _store.GetInterim(Speaker.Customer) is not null && !_lastSpeechFinal;
         var analysis = TurnAnalyzer.Analyze(text, silenceMs, _lastSpeechFinal, midUtterance);
         if (!fromTick || silenceMs < 3000) AnalysisUpdated?.Invoke(analysis);
+        if (analysis.Intent != InquiryIntent.Unknown) Timeline.Record(_turnId, TimelineEvent.IntentDetected, detail: analysis.Intent.ToString());
 
         PrefetchKnowledge(text);
 
@@ -419,6 +442,8 @@ public sealed class PredictiveEngine : IAsyncDisposable
         _knowledgeHits = _knowledge.Search(text, top: 3);
     }
 
+    private static string Tail(string text) => text.Length <= 60 ? text : "…" + text[^59..];
+
     private static bool TextNormalizer_Similar(string a, string b) =>
         b.Length > 0 && Text.TextNormalizer.NewContentTokens(b, a).Count < 2;
 
@@ -431,14 +456,16 @@ public sealed class PredictiveEngine : IAsyncDisposable
 
         var prompt = PromptBuilder.BuildUserPrompt(new PromptInput(
             basis, analysis, kind, _settings.MeetingTopic, _settings.UserProfile, _settings.ResponseLanguage,
-            _memory.BuildContext(), _knowledgeHits, previousAnswer));
-        var request = new AiRequest(PromptBuilder.SystemPrompt, prompt, model, tier, PromptBuilder.MaxTokensFor(kind));
+            _memory.BuildContext(), _knowledgeHits, previousAnswer, _settings.ResponseLength));
+        var compact = _ai.Provider == AiProviderKind.LocalEngine && !(tier == ModelTier.Strong && _ai.CloudConfigured);
+        var request = new AiRequest(PromptBuilder.SystemPromptFor(compact), prompt, model, tier, PromptBuilder.MaxTokensFor(kind, analysis.Complexity, _settings.ResponseLength));
 
         var draft = _buffer.Begin(kind, _turnId, basis, _store.CustomerRevision, model, tier, reveal);
         _lastGenerationStart = _time.GetTimestamp();
         if (reveal) _turnRevealed = true;
         _metrics.Increment(MetricNames.Generations);
 
+        Timeline.Record(draft.TurnId, TimelineEvent.DraftStarted, draft.Id, $"{analysis.WordCount} words, {request.MaxOutputTokens} max tokens{(reveal ? ", on F8" : "")}");
         _ = Task.Run(() => RunGenerationAsync(draft, request, basis));
         return draft;
     }
@@ -461,6 +488,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
                         {
                             firstToken = false;
                             _metrics.RecordSince(MetricNames.AiFirstToken, started);
+                            Timeline.Record(draft.TurnId, TimelineEvent.FirstToken, draft.Id);
                         }
                         var parsedNow = parser.Append(ev.Text);
                         _buffer.Update(draft, parsedNow);
@@ -476,19 +504,27 @@ public sealed class PredictiveEngine : IAsyncDisposable
                     }
                 }
 
-                var parsed = parser.Current;
+                var parsed = parser.Finish();
+                if (parsed.IsValid && EchoGuard.IsEcho(parsed.Answer, basis))
+                {
+                    // The model repeated the customer's words instead of answering: not a usable answer.
+                    parsed = parsed with { Answer = string.Empty };
+                    Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "echoed the customer");
+                }
                 if (!parsed.IsValid && attempt == 0 && !draft.Token.IsCancellationRequested)
                 {
-                    Notice?.Invoke("Response was not in the expected format; retrying once.");
+                    Notice?.Invoke("Response was not usable (format or echo); retrying once.");
                     continue;
                 }
                 _metrics.RecordSince(MetricNames.AiComplete, started);
                 _buffer.Complete(draft, parsed);
+                Timeline.Record(draft.TurnId, parsed.IsValid ? TimelineEvent.DraftCompleted : TimelineEvent.DraftCancelled, draft.Id, parsed.IsValid ? null : "invalid response");
                 if (!parsed.IsValid) RecordFailure(basis);
                 return;
             }
             catch (OperationCanceledException) when (draft.Token.IsCancellationRequested)
             {
+                Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "superseded or outdated");
                 return; // superseded or invalidated: expected
             }
             catch (Exception ex)
@@ -532,6 +568,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
 
     private void Reveal(long pressedAt)
     {
+        Timeline.Record(_turnId, TimelineEvent.F8, timestamp: pressedAt);
         var text = CurrentTurnText();
         var turnId = _turnId;
         var staleRejected = false;
@@ -553,12 +590,17 @@ public sealed class PredictiveEngine : IAsyncDisposable
                 _metrics.Increment(MetricNames.RevealHit);
                 _metrics.RecordSince(MetricNames.RevealLatency, pressedAt);
                 _metrics.RecordSince(MetricNames.RevealFirstText, pressedAt);
+                Timeline.Record(turnId, TimelineEvent.FirstRenderedAnswer, shown?.DraftId ?? 0, "prepared");
                 _turnRevealed = true;
                 break;
             case RevealOutcome.Streaming:
                 _metrics.Increment(MetricNames.RevealStreaming);
                 _metrics.RecordSince(MetricNames.RevealLatency, pressedAt);
-                if (_buffer.MarkRevealPressed(pressedAt)) _metrics.RecordSince(MetricNames.RevealFirstText, pressedAt);
+                if (_buffer.MarkRevealPressed(pressedAt))
+                {
+                    _metrics.RecordSince(MetricNames.RevealFirstText, pressedAt);
+                    Timeline.Record(turnId, TimelineEvent.FirstRenderedAnswer, shown?.DraftId ?? 0, "streaming, text already present");
+                }
                 _turnRevealed = true;
                 break;
             case RevealOutcome.Nothing:
@@ -583,7 +625,9 @@ public sealed class PredictiveEngine : IAsyncDisposable
     {
         if (!hasAnswerText || Volatile.Read(ref draft.RevealPressedAt) == 0) return;
         var pressedAt = Interlocked.Exchange(ref draft.RevealPressedAt, 0);
-        if (pressedAt != 0) _metrics.RecordSince(MetricNames.RevealFirstText, pressedAt);
+        if (pressedAt == 0) return;
+        _metrics.RecordSince(MetricNames.RevealFirstText, pressedAt);
+        Timeline.Record(draft.TurnId, TimelineEvent.FirstRenderedAnswer, draft.Id);
     }
 
     private void GenerateOnDemand(ResponseKind kind)

@@ -34,9 +34,16 @@ public sealed class StreamingResponseParser
 
     public ParsedResponse Current => Parse(_raw.ToString());
 
-    public static ParsedResponse Parse(string raw)
+    /// <summary>The stream has ended: a compact-format second question without a closing marker is complete.</summary>
+    public ParsedResponse Finish() => Parse(_raw.ToString(), final: true);
+
+    /// <summary>Separator of the compact one-line format ("answer - question? - question?").</summary>
+    private const string CompactMarker = " - ";
+
+    public static ParsedResponse Parse(string raw, bool final = false)
     {
         raw = StripReasoning(raw);
+        if (IsCompact(raw)) return ParseCompact(raw, final);
         var (answer, answerClosed) = Extract(raw, "answer");
         if (answer is null)
         {
@@ -54,6 +61,46 @@ public sealed class StreamingResponseParser
             q1Closed ? Clean(q1!) : null,
             q2Closed ? Clean(q2!) : null,
             answerClosed);
+    }
+
+    /// <summary>Compact format: no tags at all (the answer line, then "- question" lines).</summary>
+    private static bool IsCompact(string raw)
+    {
+        var t = raw.TrimStart();
+        return t.Length > 0 && t[0] != '<' && raw.IndexOf("<q1>", StringComparison.OrdinalIgnoreCase) < 0 &&
+               raw.IndexOf("<answer>", StringComparison.OrdinalIgnoreCase) < 0;
+    }
+
+    private static ParsedResponse ParseCompact(string raw, bool final)
+    {
+        // Older multi-line output ("answer\n- q1\n- q2") is accepted as well.
+        var text = raw.TrimStart().Replace("\r", "").Replace("\n- ", CompactMarker).Replace('\n', ' ');
+        var first = text.IndexOf(CompactMarker, StringComparison.Ordinal);
+        if (first < 0)
+        {
+            // Still streaming the answer. A trailing " -" may be the start of the separator: hide it.
+            var head = text.EndsWith(" -", StringComparison.Ordinal) ? text[..^2] : text;
+            return new ParsedResponse(Clean(head), null, null, final);
+        }
+        var answer = text[..first];
+        var rest = text[(first + CompactMarker.Length)..];
+        var second = rest.IndexOf(CompactMarker, StringComparison.Ordinal);
+        if (second < 0)
+        {
+            // The first question is complete only when the next separator arrives (or the stream ends).
+            return new ParsedResponse(Clean(answer), final ? CleanQuestion(rest) : null, null, true);
+        }
+        var q1 = rest[..second];
+        var tail = rest[(second + CompactMarker.Length)..];
+        // The grammar ends the second question with "?" and allows no "?" inside it: "?" at the end means complete.
+        var q2Done = final || tail.TrimEnd().EndsWith('?');
+        return new ParsedResponse(Clean(answer), CleanQuestion(q1), q2Done ? CleanQuestion(tail) : null, true);
+    }
+
+    private static string? CleanQuestion(string q)
+    {
+        var c = Clean(q);
+        return c.Length == 0 ? null : c;
     }
 
     /// <summary>

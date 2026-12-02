@@ -245,11 +245,21 @@ public sealed class SessionController : IAsyncDisposable
         {
             try
             {
+                var lastSpeech = 0L;
                 await foreach (var chunk in raw.Reader.ReadAllAsync(ct))
                 {
                     if (speaker == Speaker.Customer) _gate.ObserveCustomer(chunk);
                     var mute = speaker == Speaker.Customer && !CustomerAudioEnabled;
                     if (mute || _gate.ShouldSilence(chunk)) Array.Clear(chunk.Pcm, 0, chunk.Length);
+                    else if (speaker == Speaker.Customer &&
+                             StreamingSpeechSession.LevelDb(StreamingSpeechSession.ToFloat(chunk)) >= Settings.Transcription.SpeechThresholdDb)
+                    {
+                        // Timeline: customer speech starting after at least 0.7 s of silence.
+                        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+                        if (lastSpeech == 0 || System.Diagnostics.Stopwatch.GetElapsedTime(lastSpeech, now).TotalMilliseconds > 700)
+                            Engine?.MarkCustomerSpeechStart(chunk.CapturedTimestamp != 0 ? chunk.CapturedTimestamp : now);
+                        lastSpeech = now;
+                    }
                     gated.Writer.TryWrite(chunk);
                 }
             }

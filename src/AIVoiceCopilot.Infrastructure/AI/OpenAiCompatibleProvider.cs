@@ -67,7 +67,8 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
             body["chat_template_kwargs"] = new { enable_thinking = false };
             // Constrain decoding to the three-tag format. Without it, Qwen2.5 1.5B produced a valid answer plus two
             // questions in only 8 of 24 benchmark turns (it copied placeholders or wrote free text).
-            if (_options.ConstrainOutput) body["grammar"] = ResponseGrammar;
+            if (_options.ConstrainOutput)
+                body["grammar"] = request.SystemPrompt == PromptBuilder.CompactSystemPrompt ? CompactGrammar : ResponseGrammar;
         }
         return JsonSerializer.Serialize(body);
     }
@@ -76,6 +77,27 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
     public const string ResponseGrammar =
         "root ::= \"<answer>\" line \"</answer>\\n<q1>\" line \"</q1>\\n<q2>\" line \"</q2>\"\n" +
         "line ::= [^<>\\n] [^<>\\n]*\n";
+
+    /// <summary>
+    /// GBNF grammar for the compact format, one line: <c>answer - question? - question?</c>.
+    /// <para>
+    /// This is the shape small Qwen models produce by themselves, so they keep their natural stopping point (measured
+    /// on Qwen2.5 1.5B: 46-57 output tokens, stop by end-of-text). A dash is only allowed inside a word, so " - "
+    /// cannot appear inside a part: after the second question nothing can follow. Multi-line formats made the model
+    /// keep appending " - question" items until the token limit (100-150 tokens).
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Parts are bounded by word count (answer up to 56 words, questions up to 23), so a model that starts chaining
+    /// questions inside the answer is moved on to the follow-ups instead of running into the token limit. Bounding
+    /// word length as well made sampling several times slower (measured 1.3-2 tok/s), so only word counts are bounded.
+    /// </remarks>
+    public const string CompactGrammar =
+        "root ::= answer \" - \" question \" - \" question\n" +
+        "answer ::= word (\" \" word){0,55}\n" +
+        "question ::= qword (\" \" qword){0,22} \"?\"\n" +
+        "word ::= [^\\n<>\\- ]+ (\"-\" [^\\n<>\\- ]+)*\n" +
+        "qword ::= \"¿\"? [^\\n<>\\-?¿ ]+ (\"-\" [^\\n<>\\-?¿ ]+)*\n";
 
     public async IAsyncEnumerable<AiStreamEvent> StreamAsync(AiRequest request, [EnumeratorCancellation] CancellationToken ct)
     {

@@ -29,6 +29,10 @@ public partial class SettingsWindow : Window
 
         ProviderBox.ItemsSource = Enum.GetValues<AiProviderKind>();
         SpeechProviderBox.ItemsSource = new[] { TranscriptionProviderKind.SherpaOnnx, TranscriptionProviderKind.Whisper, TranscriptionProviderKind.DeepgramFlux };
+        ModeBox.ItemsSource = Enum.GetValues<OperatingMode>();
+        ModeBox.SelectedItem = settings.Mode;
+        ModeBox.SelectionChanged += (_, _) => ShowModeHint();
+        ShowModeHint();
         CaptureModeBox.ItemsSource = new[] { CaptureMode.ApplicationLoopback, CaptureMode.DeviceLoopback };
         KeytermsBox.Text = string.Join(", ", settings.Transcription.Keyterms);
 
@@ -48,6 +52,21 @@ public partial class SettingsWindow : Window
         ShowKeyState(DeepgramKeyState, CredentialNames.Deepgram);
         ShowKeyState(CloudKeyState, CredentialNames.CloudAi);
         LoadDevices();
+    }
+
+    private void ShowModeHint()
+    {
+        var mode = ModeBox.SelectedItem is OperatingMode m ? m : OperatingMode.Custom;
+        var text = mode switch
+        {
+            OperatingMode.MaximumSpeed => "Fastest: quickest speech model for your language, fastest local model, short answers.",
+            OperatingMode.Balanced => "Recommended: accurate multilingual speech, the default local model, answer length adapted to the question.",
+            OperatingMode.MaximumQuality => "Most accurate: best speech model, strongest local model, fuller technical answers (slower).",
+            _ => "Custom: your own choices in the other tabs are used as they are.",
+        };
+        var missing = OperatingModes.MissingModels(mode, ModelStore.IsInstalled);
+        if (missing.Count > 0) text += " Download first: " + string.Join(", ", missing.Select(x => x.DisplayName)) + ".";
+        ModeHint.Text = text;
     }
 
     private List<ModelRowViewModel> Rows(IEnumerable<ModelInfo> infos)
@@ -150,6 +169,7 @@ public partial class SettingsWindow : Window
         _settings.Ai.LocalStrongModelFile = StrongModelBox.Text.Trim();
         _settings.Transcription.WhisperModelFile = WhisperModelBox.Text.Trim();
         _settings.Transcription.StreamingModel = string.IsNullOrWhiteSpace(StreamingModelBox.Text) ? "auto" : StreamingModelBox.Text.Trim();
+        if (ModeBox.SelectedItem is OperatingMode chosen && chosen != _settings.Mode) OperatingModes.Apply(_settings, chosen);
         var t = _settings.Transcription;
         t.EndpointingMinMs = Math.Clamp(t.EndpointingMinMs, 150, 3000);
         t.EndpointingMaxMs = Math.Clamp(t.EndpointingMaxMs, t.EndpointingMinMs, 5000);

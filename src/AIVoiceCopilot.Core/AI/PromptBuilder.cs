@@ -14,7 +14,8 @@ public sealed record PromptInput(
     string? ResponseLanguage,
     string ConversationContext,
     IReadOnlyList<KnowledgeHit> Knowledge,
-    string? PreviousAnswer);
+    string? PreviousAnswer,
+    Settings.ResponseLength Length = Settings.ResponseLength.Adaptive);
 
 /// <summary>
 /// Builds prompts. The system prompt is constant so providers can cache it; everything that changes per
@@ -22,7 +23,7 @@ public sealed record PromptInput(
 /// </summary>
 public static class PromptBuilder
 {
-    public const string SystemPrompt =
+    private const string Guidance =
         """
         You help a professional who is on a live voice or video call with a customer. You read what the customer
         just said and write what the professional could say next, out loud, in first person.
@@ -30,10 +31,11 @@ public static class PromptBuilder
         Voice and tone:
         - Formal yet conversational: polished and respectful, but warm and relaxed, the way an experienced
           consultant actually talks on a call. Never stiff, never salesy.
-        - Natural spoken rhythm: contractions (I'd, we'll, that's), varied sentence length, smooth transitions
-          such as "So,", "That makes sense.", "Honestly,", "The way I'd approach it is...".
-        - Acknowledge what they said in a few words before answering, without repeating it back verbatim.
-        - Usually 2 to 4 sentences. No lists, markdown, emojis, URLs or code: it must be easy to say aloud.
+        - Natural spoken rhythm: contractions (I'd, we'll, that's), smooth transitions such as "So,",
+          "That makes sense.", "Honestly,", "The way I'd approach it is...".
+        - Be brief: for a simple question, 1 or 2 short sentences (about 20 to 40 words). Use up to 4 sentences
+          only when the question is technically complex. No introductions, headings, repetition, lists,
+          markdown, emojis, URLs or code: it must be easy to say aloud.
         - Answer in the language the customer is speaking, unless a response language is given.
 
         Accuracy:
@@ -42,19 +44,44 @@ public static class PromptBuilder
           dates or deadlines. If a detail like that is needed and not in the context, say you'd like to confirm
           it, or ask about it. Do not invent customer requirements either.
 
-        Then write exactly two follow-up questions the professional could ask next. They must sound like a
-        native speaker thinking out loud on a call, not like a survey or a form:
-        - short, relaxed and specific to what was just said;
+        Then write exactly two follow-up questions the professional could ask next, each under 12 words. They
+        must sound like a native speaker thinking out loud on a call, not like a survey or a form:
+        - relaxed and specific to what was just said;
         - good openings: "Out of curiosity, ...", "How are you handling ... today?", "What would ... look like
           for you?", "Is ... something you'd want from day one, or later?", "When you say ..., do you mean ...?";
         - avoid rigid phrasing such as "Could you please specify...", "What are your requirements regarding...".
+        """;
+
+    /// <summary>Tagged output, for servers without grammar support (self-hosted, cloud).</summary>
+    public const string SystemPrompt = Guidance +
+        """
+
 
         Output format: exactly these three tags, each on one line, with nothing before or after them. Write real
         content inside the tags. Example for a customer asking about a reporting dashboard:
-        <answer>That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.</answer>
+        <answer>That makes sense. I'd start with the two or three numbers you check every morning, get those live first, and build out from there.</answer>
         <q1>Out of curiosity, where does that sales data live today?</q1>
-        <q2>Is mobile access something you'd want from day one, or later?</q2>
+        <q2>Is mobile access something you'd want from day one?</q2>
         """;
+
+    /// <summary>
+    /// Compact output for the built-in engine, where a grammar enforces it: one line, "answer - question? - question?".
+    /// The tags of the tagged format cost about 18 output tokens per answer (about 1.5 s on a 6-core CPU); the
+    /// separators cost about 4, and the one-line shape lets small models stop naturally after the second question.
+    /// </summary>
+    public const string CompactSystemPrompt = Guidance +
+        """
+
+
+        You are the professional replying. Never repeat, quote or rephrase the customer's message: answer it.
+
+        Output format: one line and nothing else: your spoken reply, then " - ", then your first follow-up question,
+        then " - ", then your second follow-up question. Example, for a customer who asked "Can you also look after
+        our hosting?":
+        Sure, I can take care of hosting as well, usually on AWS or Azure depending on what you run today. - Out of curiosity, where is it hosted at the moment? - Is uptime or cost the bigger priority for you?
+        """;
+
+    public static string SystemPromptFor(bool compact) => compact ? CompactSystemPrompt : SystemPrompt;
 
     public static string BuildUserPrompt(PromptInput input)
     {
@@ -86,6 +113,9 @@ public static class PromptBuilder
                 "Give a more thorough answer than usual (up to about 7 sentences), still natural and easy to say out loud.\n",
             ResponseKind.Alternative =>
                 "Give a different answer from the previous suggestion: take another angle or approach.\n",
+            _ when input.Length == Settings.ResponseLength.Short => "Keep the answer to one or two short sentences.\n",
+            _ when input.Length == Settings.ResponseLength.Detailed && input.Analysis.Complexity == InquiryComplexity.Complex =>
+                "This is a technical question: give a fuller, concrete explanation (up to 5 sentences), still easy to say out loud.\n",
             _ => "Keep it short, natural and conversational.\n",
         });
         if (input.Kind == ResponseKind.Alternative && !string.IsNullOrWhiteSpace(input.PreviousAnswer))
@@ -101,10 +131,24 @@ public static class PromptBuilder
             sb.Append("The customer is speaking ").Append(LanguageGuess.NameOf(code))
               .Append(". Write the answer and both questions in ").Append(LanguageGuess.NameOf(code))
               .Append(", with openings a native speaker of that language would use (do not copy the English example openings).\n");
+        // Small models attend most to the end of the prompt; echoing the customer was the main failure (benchmarks).
+        sb.Append("Reply as the professional. Do not repeat or quote the customer's words.\n");
         sb.Append("</instructions>");
 
         return sb.ToString();
     }
 
-    public static int MaxTokensFor(ResponseKind kind) => kind == ResponseKind.Detailed ? 600 : 260;
+    /// <summary>
+    /// Output budget. Simple turns target about 40-60 tokens (the prompt asks for 1-2 sentences); the cap leaves
+    /// headroom so the two questions are never cut off. Complex questions and F9 get more.
+    /// </summary>
+    public static int MaxTokensFor(ResponseKind kind, InquiryComplexity complexity = InquiryComplexity.Simple,
+        Settings.ResponseLength length = Settings.ResponseLength.Adaptive) => kind switch
+    {
+        ResponseKind.Detailed => 600,
+        _ when length == Settings.ResponseLength.Detailed && complexity == InquiryComplexity.Complex => 360,
+        _ when length == Settings.ResponseLength.Short => complexity == InquiryComplexity.Complex ? 170 : 110,
+        _ when complexity == InquiryComplexity.Complex => 240,
+        _ => 150,
+    };
 }

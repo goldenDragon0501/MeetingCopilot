@@ -22,6 +22,13 @@ public sealed class AiSettings
 
     public int EngineContextSize { get; set; } = 4096;
 
+    /// <summary>
+    /// Optional small draft model for speculative decoding (same tokenizer family, e.g. Qwen2.5 0.5B for Qwen2.5
+    /// 1.5B). Output is identical to the main model; it is only faster when the draft is accepted often enough.
+    /// Empty = off.
+    /// </summary>
+    public string EngineDraftModelFile { get; set; } = string.Empty;
+
     // ---- Self-hosted OpenAI-compatible server (Ollama, llama.cpp, vLLM, LocalAI...)
 
     /// <summary>Base URL of the server's OpenAI-compatible API. Default: Ollama on this computer.</summary>

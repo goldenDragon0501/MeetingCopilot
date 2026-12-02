@@ -86,6 +86,11 @@ public static class SettingsStore
             }
             if (root["Ui"] is JsonObject ui) ui["ShowUserSpeechInTranscript"] = false;
         }
+        if (version < 4)
+        {
+            // 0.4 operating modes: existing settings are kept exactly as they are (Custom) until a mode is chosen.
+            root["Mode"] = nameof(Core.Settings.OperatingMode.Custom);
+        }
         root["SchemaVersion"] = AppSettings.CurrentSchemaVersion;
     }
 

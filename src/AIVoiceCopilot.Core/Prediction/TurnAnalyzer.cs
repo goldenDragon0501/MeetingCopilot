@@ -243,15 +243,34 @@ public static class BasisComparer
 
         if (CountQuestions(currentBasis) > CountQuestions(draftBasis)) return true;
 
+        // Interim text ends with a word still being recognised ("ba" -> "bay"): completing it is not new content.
+        a = CompleteTrailingWord(a, b);
+
         var added = TextNormalizer.NewContentTokens(a, b);
+        var basisContent = TextNormalizer.CountContentTokens(TextNormalizer.Tokenize(a));
         if (added.Count > 0)
         {
             if (added.Any(t => CorrectionWords.Contains(t) || t.Any(char.IsDigit))) return true;
             if (NewFacts(draftBasis, currentBasis)) return true;
-            var basisContent = TextNormalizer.CountContentTokens(TextNormalizer.Tokenize(a));
             if (added.Count >= Math.Max(3, (int)Math.Ceiling(basisContent * 0.3))) return true;
         }
-        return TextNormalizer.Similarity(a, b, contentWordsOnly: true) < 0.7;
+        // The rewrite test is only meaningful once there is enough text: on a few words, any interim correction looks
+        // like a rewrite (measured: restarts every ~300 ms early in a turn).
+        return basisContent >= 6 && TextNormalizer.Similarity(a, b, contentWordsOnly: true) < 0.7;
+    }
+
+    private static string CompleteTrailingWord(string older, string newer)
+    {
+        var o = older.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var n = newer.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (o.Length == 0 || n.Length < o.Length) return older;
+        var i = o.Length - 1;
+        if (n[i].Length > o[i].Length && n[i].StartsWith(o[i], StringComparison.Ordinal))
+        {
+            o[i] = n[i];
+            return string.Join(' ', o);
+        }
+        return older;
     }
 
     private static int CountQuestions(string text)

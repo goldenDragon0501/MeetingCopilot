@@ -11,14 +11,17 @@ public static class SpeechProviderPlan
     /// <summary>The streaming model folder for the settings ("auto" picks by language), or null when none is installed.</summary>
     public static string? StreamingModelFor(TranscriptionSettings t)
     {
-        if (!string.Equals(t.StreamingModel, "auto", StringComparison.OrdinalIgnoreCase))
+        var fastest = string.Equals(t.StreamingModel, Core.Settings.SpeechModelChoice.Fastest, StringComparison.OrdinalIgnoreCase);
+        if (!fastest && !string.Equals(t.StreamingModel, Core.Settings.SpeechModelChoice.Auto, StringComparison.OrdinalIgnoreCase))
             return Installed(t.StreamingModel) ? t.StreamingModel : null;
 
         // Measured (docs/benchmarks): Nemotron transcribes conversational and technical speech far more accurately
         // and keeps punctuation (question marks drive turn detection). Zipformer is faster but English-only and
         // mis-hears technical terms, so it is used automatically only when Nemotron is not installed.
         var english = t.Language.StartsWith("en", StringComparison.OrdinalIgnoreCase);
-        var preferred = english
+        var preferred = english && fastest
+            ? new[] { ModelCatalog.ZipformerEnglish, ModelCatalog.NemotronMultilingual }
+            : english
             ? new[] { ModelCatalog.NemotronMultilingual, ModelCatalog.ZipformerEnglish }
             : new[] { ModelCatalog.NemotronMultilingual };
         return preferred.FirstOrDefault(m => Installed(m.FileName))?.FileName;

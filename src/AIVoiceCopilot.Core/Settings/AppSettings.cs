@@ -73,7 +73,10 @@ public sealed class PrivacySettings
 
 public sealed class AppSettings
 {
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
+
+    /// <summary>Operating preset. New installations start with the recommended one; migrated settings are Custom.</summary>
+    public OperatingMode Mode { get; set; } = OperatingModes.Recommended;
 
     /// <summary>Settings format version (2 = open models only).</summary>
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;

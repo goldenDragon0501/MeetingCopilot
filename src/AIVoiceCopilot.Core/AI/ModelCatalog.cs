@@ -49,10 +49,15 @@ public static class ModelCatalog
         "Whisper Small (most accurate, multilingual)", Whisper + "ggml-small-q5_1.bin", 190_085_487, "MIT",
         "Needs a fast CPU or a GPU for live use.");
 
-    public static readonly ModelInfo DefaultFastLlm = new(ModelKind.Language, "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-        "Qwen2.5 1.5B Instruct (fast)",
+    public static readonly ModelInfo DefaultFastLlm = new(ModelKind.Language, "qwen2.5-1.5b-instruct-q4_0.gguf",
+        "Qwen2.5 1.5B Instruct Q4_0 (recommended)",
+        "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_0.gguf",
+        1_066_227_232, "Apache-2.0", "Default for every mode. On an AVX2 CPU it generated about 17% faster than Q4_K_M (v0.4 benchmarks) and passed the 102-turn quality test.");
+
+    public static readonly ModelInfo PreviousFastLlm = new(ModelKind.Language, "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "Qwen2.5 1.5B Instruct Q4_K_M (0.3 default)",
         "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
-        1_117_320_736, "Apache-2.0", "Recommended default for live answers on a CPU.");
+        1_117_320_736, "Apache-2.0", "The model used by version 0.3. Slower on CPUs.");
 
     public static readonly ModelInfo TinyLlm = new(ModelKind.Language, "qwen2.5-0.5b-instruct-q4_k_m.gguf",
         "Qwen2.5 0.5B Instruct (fastest)",
@@ -93,7 +98,13 @@ public static class ModelCatalog
     public static IReadOnlyList<ModelInfo> StreamingSpeechModels { get; } = new[] { ZipformerEnglish, NemotronMultilingual };
 
     public static IReadOnlyList<ModelInfo> SpeechModels { get; } = new[] { WhisperTiny, WhisperBase, WhisperSmall };
-    public static IReadOnlyList<ModelInfo> LanguageModels { get; } = new[] { TinyLlm, DefaultFastLlm, Qwen3Small, StrongLlm };
+    /// <summary>Model used by the Maximum Speed mode (chosen from the v0.4 benchmarks).</summary>
+    public static ModelInfo SpeedLlm => DefaultFastLlm; // 0.5B and 0.6B failed the quality benchmark (echoes, wrong language)
+
+    /// <summary>Model used by the Maximum Quality mode (chosen from the v0.4 benchmarks).</summary>
+    public static ModelInfo QualityLlm => DefaultFastLlm; // Qwen3 1.7B was not better; Quality mode uses longer answers instead
+
+    public static IReadOnlyList<ModelInfo> LanguageModels { get; } = new[] { DefaultFastLlm, PreviousFastLlm, TinyLlm, Qwen3Small, StrongLlm };
     public static IReadOnlyList<ModelInfo> Engines { get; } = new[] { EngineCpu, EngineVulkan };
 
     public static ModelInfo? Find(string fileName) =>

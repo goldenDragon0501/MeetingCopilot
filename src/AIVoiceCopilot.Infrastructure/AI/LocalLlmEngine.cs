@@ -30,7 +30,7 @@ public sealed class LocalLlmEngine : IAsyncDisposable
     public event Action<string>? StatusChanged;
 
     /// <summary>Command-line arguments for llama-server (public for tests).</summary>
-    public static string BuildArguments(string modelPath, int port, AiSettings settings)
+    public static string BuildArguments(string modelPath, int port, AiSettings settings, string? draftModelPath = null)
     {
         var args = new List<string>
         {
@@ -47,7 +47,18 @@ public sealed class LocalLlmEngine : IAsyncDisposable
         // 0 = llama.cpp chooses. Measured on 6 vCPUs: reserving cores for speech recognition (4 + 2 threads) made the
         // end-to-end pipeline slower, not faster, so the engine default is kept.
         if (settings.EngineThreads > 0) args.AddRange(new[] { "-t", settings.EngineThreads.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+        if (!string.IsNullOrWhiteSpace(draftModelPath))
+            args.AddRange(new[] { "-md", Quote(draftModelPath), "--spec-draft-n-max", "8" });
         return string.Join(' ', args);
+    }
+
+    /// <summary>The draft model for speculative decoding, when configured and downloaded (never for itself).</summary>
+    private string? DraftModelPathFor(string modelFile)
+    {
+        var draft = _settings.EngineDraftModelFile;
+        if (string.IsNullOrWhiteSpace(draft) || string.Equals(draft, modelFile, StringComparison.OrdinalIgnoreCase)) return null;
+        var path = ModelStore.PathFor(draft);
+        return File.Exists(path) ? path : null;
     }
 
     private static string Quote(string s) => "\"" + s.Replace("\"", "") + "\"";
@@ -68,7 +79,7 @@ public sealed class LocalLlmEngine : IAsyncDisposable
                 throw new AiProviderException($"The model file {modelFile} is not in the models folder. Download it in Settings → AI.");
 
             var port = FreePort();
-            var psi = new ProcessStartInfo(exe, BuildArguments(modelPath, port, _settings))
+            var psi = new ProcessStartInfo(exe, BuildArguments(modelPath, port, _settings, DraftModelPathFor(modelFile)))
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

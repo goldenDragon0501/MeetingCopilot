@@ -232,6 +232,9 @@
                 <TabItem Header="Assistant">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
                         <StackPanel Margin="4,0,14,10">
+                            <TextBlock Text="Operating mode (all modes run on this computer, free, no cloud)" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="ModeBox"/>
+                            <TextBlock x:Name="ModeHint" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
                             <TextBlock Text="About you (used so answers never invent your experience)" Style="{StaticResource Label}"/>
                             <TextBox Text="{Binding Prediction.UserProfile}" AcceptsReturn="True" TextWrapping="Wrap" Height="110" VerticalContentAlignment="Top"/>
                             <TextBlock Style="{StaticResource Hint}" Text="E.g. role, skills, services, typical rates you are comfortable quoting. Leave empty to keep answers generic."/>
