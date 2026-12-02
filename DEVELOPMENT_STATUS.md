@@ -1,11 +1,218 @@
 # Development status
 
-Last updated: 2026-12-02 · version 0.3.0
+Last updated: 2026-12-02 · version 0.4.0
 
 This file separates measured results from estimates. Nothing here is claimed beyond what was run. All raw outputs
-are in `docs/benchmarks/` (files dated 2026-12-02).
+are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is described in
+[docs/HARDWARE.md](docs/HARDWARE.md).
 
-## Test environment
+**Cost: $0.** No paid API (OpenAI, Anthropic, Deepgram) was called for 0.4.0, and the stored credentials were not
+used. Every mode runs locally for free.
+
+## Version 0.4.0
+
+### Test conditions (read this first)
+
+- **Machine:** a 6-vCPU AMD EPYC KVM virtual machine (AVX2, no AVX-512), 12 GB RAM, **no GPU**.
+- **Shared host:** before our processes start, Windows already reports 29–46% CPU load. During runs it often reports
+  100% while our processes use only about 5 cores, which indicates the hypervisor is not delivering all of the
+  VM's CPU time.
+- **Consequences for the numbers:**
+  - the same configuration gave 15 and 5.5 tokens/s minutes apart;
+  - end-to-end P50s for the same code differed up to 2× between rounds.
+- **How this was handled:**
+  - raw throughput was interleaved over 5 rounds, and medians are reported;
+  - quality runs were done back to back;
+  - every end-to-end configuration was run twice, and both rounds are reported.
+
+  Compare configurations within a round, not absolute values across rounds.
+
+### 1. Local inference
+
+**Raw generation speed** (`llama-bench`, 6 threads, 64-token generation; median of 5 interleaved rounds):
+
+| Model | Q4_0 | Q4_K_M | Q5_K_M |
+|---|---|---|---|
+| Qwen2.5 0.5B | 21.6 tok/s | 14.6 | – |
+| Qwen3 0.6B | – | 16.8 | – |
+| Qwen3 1.7B | 13.2 | 9.4 | – |
+| Qwen2.5 1.5B | **12.0** | 10.3 | 10.9 |
+| Granite 4.0 1B | 8.8 | – | – |
+
+Other findings:
+
+- **Q4_0 is faster.** llama.cpp repacks Q4_0 for AVX2, which made it 17–48% faster than Q4_K_M here.
+- **Threads.** 6 threads beat 3 and 4 for every model (Qwen2.5 1.5B: 15.1, 11.3 and 8.9 tok/s in a quieter
+  moment). In 0.3, reserving 2 cores for speech made the end-to-end pipeline slower.
+- **CPU backend.** llama.cpp selects its AVX2 `haswell` build automatically. There is no faster native build for
+  this CPU.
+- **GPU (CUDA, Vulkan, hybrid).** Not testable: there is no GPU. No claim is made.
+- **Speculative decoding** (Qwen2.5 0.5B Q4_0 drafting for 1.5B Q4_0, 12 turns, alternating twice): complete P50
+  9.3 / 11.6 s with the draft model against 10.3 / 8.1 s without it. **No measurable gain** under this load, so it
+  is off by default (the setting is `EngineDraftModelFile`).
+- **Prompt caching.** About 595 of 640 prompt tokens are reused per request. The model stays loaded for the whole
+  session, with one slot.
+- **Grammar cost.** The one-line grammar costs nothing measurable. Bounding word length in the grammar cut speed to
+  1.3–2 tok/s, so only word counts are bounded.
+
+**Answer quality** on the 102 inquiries (34 each in English, Portuguese and Spanish: short, long, technical,
+corrections, interruptions, incomplete sentences, budget, timeline, concerns, greetings):
+
+| Configuration | Valid (answer + 2 questions) | Echoes | Expected concepts | Follow-ups about the turn | Customer's language | Output tokens P50 / P95 | Complete P50 / P95 |
+|---|---|---|---|---|---|---|---|
+| v0.3.0 (Qwen2.5 1.5B Q4_K_M, v0.3 prompt), run 1 (summary only; its raw file was overwritten by run 2) | 102 | 3 | 79% | 88 | 87 | 90 / 138 | 9.5 / 19.0 s |
+| v0.3.0, run 2 | 102 | – | 87% | 92 | 87 | 95 / 141 | 12.9 / 49.3 s |
+| **v0.4 Qwen2.5 1.5B Q4_0** (default) | **102** | 8 | 80% | 75 | 83 | **56 / 102** | **6.7 / 11.7 s** |
+| v0.4 Qwen3 1.7B Q4_0 | 101 | 7 | 75% | 58 | 79 | 48 / 70 | 6.8 / 10.6 s |
+| v0.4 Qwen3 0.6B Q4_K_M | 99 | 24 | 75% | 48 | 86 | 46 / 93 | 5.1 / 12.0 s |
+| v0.4 Qwen2.5 0.5B Q4_0 | 95 | 14 | 59% | 61 | 64 | 65 / 150 | 4.4 / 10.4 s |
+
+What the metrics mean, and what they show:
+
+- **Concepts and follow-ups** are automatic proxies: the share of expected topics mentioned, and follow-ups that
+  share a content word with the turn. Every answer is printed in the raw files for human review.
+- **Noise.** The same v0.3.0 configuration scored 79% and 87% in two runs, so differences of a few points are noise.
+- **Echo** means the answer only repeats the customer's words. In the app, the echo guard regenerates such answers,
+  so they are never shown as prepared.
+- **The 0.5B and 0.6B models fail on quality:** too many echoes, wrong-language answers and missing concepts. No mode
+  uses them.
+- **Qwen3 1.7B was not better** than Qwen2.5 1.5B.
+- **The default stays Qwen2.5 1.5B, as the Q4_0 file.** Its answers are about 40% shorter. They cover about the same
+  concepts, but fewer follow-ups are tied to the turn (75 vs about 90). That is the measured price of shorter
+  answers; Maximum Quality uses longer answers.
+
+**Format work.** Measured on Qwen2.5 1.5B:
+
+- With the tagged format, about 18 of the roughly 95 output tokens per answer are tags.
+- Multi-line compact formats made the model keep appending " - question" items until the 150-token limit.
+- The final one-line format, with word-count bounds, stops naturally at 46–65 tokens.
+
+### 2. Speech recognition
+
+The 0.3 speech benchmarks still apply (Nemotron, Zipformer, Whisper on 34 identical clips; see the 0.3.0 section
+below). In 0.4:
+
+- **Language routing.** "Fastest" picks Zipformer for English and Nemotron for other languages. "Auto" picks Nemotron.
+- **Early-turn restarts fixed.** While the last word of an interim was still being recognised ("ba" → "bay"), the
+  draft restarted about every 300 ms. Completed words and rewrites of fewer than 6 content words no longer trigger
+  a restart. Drafts per turn fell from 4.0 to 3.2 (Maximum Speed) and from 3.9 to 3.0 (Balanced).
+- **No new speech models were added.** The free streaming models available for Portuguese and Spanish are limited to
+  Nemotron (0.3 research).
+
+### 3. End to end: 34 spoken English turns, real time, F8 one second after the customer stops
+
+Each configuration ran twice. Within a round the three ran back to back under the same host conditions.
+
+| Measure (P50 unless noted) | v0.3.0 (its own code) | v0.4 Balanced | v0.4 Maximum Speed |
+|---|---|---|---|
+| First partial transcript after speech starts | 1.63 / 1.16 s | 1.43 / 0.87 s | **0.71 / 0.69 s** |
+| Final transcript after the customer stops | 5.40 / 2.30 s | 6.73 / 1.95 s | **0.76 / 0.76 s** |
+| F8 → first visible answer text | 7.05 / 2.58 s | 7.80 / **1.95 s** | 2.63 / 2.31 s |
+| F8 → complete answer | 20.1 / 10.0 s | 15.6 / **6.0 s** | 9.7 / 9.7 s |
+| F8 → complete answer, P95 | 44.4 / 25.6 s | 23.6 / **12.7 s** | 23.5 / 17.3 s |
+| Complete answer ready at F8 | 0 / 0 of 34 | 0 / 0 | 0 / 0 |
+| Published answers missing the customer's last words | 31 / 17 | 30 / 6 | **0 / 2** |
+| Concepts in the published answers | 37% / 54% | 48% / 60% | **75% / 67%** |
+| Valid answers (answer + 2 questions) | 33 / 32 | 33 / 34 | **34 / 34** |
+| Drafts per turn | 3.9 / 3.8 | 3.9 / 3.0 | 4.0 / 3.2 |
+| Unnecessary cancellations | 0 / 0 | 0 / 0 | 1 / 1 |
+| CPU (pipeline + model), cores | 3.4 / 3.7 | 3.3 / 4.5 | 3.1 / 3.2 |
+| RAM (app / engine) | 819 MB / 1.8 GB | 818 MB / 1.9 GB | **214 MB** / 1.9 GB |
+
+Round 1 is before the early-restart fix, round 2 after it.
+
+**Why no complete answer was ready at F8.** The timeline of every turn (in the raw files) gives the same reason.
+The meaning of a multi-sentence turn changes until its last sentence. For example, "Or is there something better to
+try first?" starts the final draft only when that sentence is spoken. On this VPS the model then needs:
+
+- about 2–4 s to the first token;
+- 6–11 s in total for a 55-token answer, at 5–10 tokens/s depending on host load.
+
+With F8 one second after the customer stops, the answer is always still streaming. Measured from the moment the
+customer stops, the complete current answer was ready at P50 6.1 s (Balanced, round 2) and 10.2 s (Maximum Speed,
+round 2).
+
+### 4. Acceptance targets
+
+| Target | Result on this VPS | Status |
+|---|---|---|
+| Prepared F8 publication < 50 ms | Buffer reveal P50 2.3 µs, engine P50 48 µs (micro-benchmark) | **Met** when an answer is prepared |
+| First useful answer text < 1 s after F8 | Best P50 1.95 s (Balanced, round 2) | **Not met** |
+| Complete ordinary answer < 3 s | Best P50 6.0 s | **Not met** |
+| Prepared answer available at F8 ≥ 90% | 0% with F8 at +1 s | **Not met** |
+| Valid structured answers 100% | 102/102 (quality set); 34/34 end to end in round 2 | **Met** for the default model |
+| Outdated answers published = 0 | No stale draft was ever published (rejected at F8). However, 2–6 of 34 answers in round 2 lacked words that the recogniser delivered after F8. | **Met** for drafts; transcript lag remains |
+| Paid API consumption = 0 | $0 | **Met** |
+
+**Bottleneck.** The bottleneck is local generation speed on this CPU: about 5–12 tokens/s for the smallest model that
+passes the quality test, with host CPU steal on top. A complete 55-token answer within 3 s needs about 25–30
+tokens/s.
+
+**Estimates, not measured:** a dedicated modern 8-core desktop CPU (AVX-512 or a newer AVX2 core, no other tenants),
+or any Vulkan or CUDA GPU, would likely reach that. On this VPS the best free configuration is:
+
+- **Balanced** for multilingual calls;
+- **Maximum Speed** for English-only calls, which had the most consistent latency, the fewest late transcripts and
+  the most accurate published answers.
+
+### 5. Operating modes (all free, all local)
+
+| Mode | Speech | Model | Answer length |
+|---|---|---|---|
+| Maximum Speed | Fastest for the language: Zipformer for English, otherwise Nemotron | Qwen2.5 1.5B Q4_0 | Short (1–2 sentences, 110/170 max tokens) |
+| **Balanced** (default for new installs) | Nemotron (most accurate; English, Spanish, Portuguese) | Qwen2.5 1.5B Q4_0 | Adaptive (150/240) |
+| Maximum Quality | Nemotron | Qwen2.5 1.5B Q4_0 | Detailed for complex questions (up to 360) |
+
+- **Model choice per mode.** Smaller models failed the quality benchmark, so Maximum Speed uses the same model as
+  Balanced. Qwen3 1.7B was not better, so Maximum Quality also uses the same model, with longer answers. On stronger
+  hardware, Qwen3 4B can be selected manually (not benchmarked).
+- **Default.** Balanced is the default because it is the only preset that transcribes all three languages accurately.
+  For English-only calls on a similar CPU, choose Maximum Speed.
+- **Existing settings** are migrated as Custom and keep every value.
+
+### 6. Requirements preserved
+
+- **Tests:** all 116 tests from 0.3.0 still pass; 134 in total.
+- **Interface:** the dark navy and cyan three-column layout is unchanged; the only addition is the mode selector in
+  Settings.
+- **Behaviour:**
+  - customer-only transcript;
+  - hidden response buffer and F8 publication, with F8 still a publication event;
+  - exactly two follow-up questions, enforced by the grammar plus validation;
+  - stale-draft rejection;
+  - duplicate prevention;
+  - consent and privacy controls.
+- **Cloud integrations** remain optional, off by default, and unused.
+
+### 7. Not verified in 0.4.0, and why
+
+1. **Live meeting audio, a microphone, and the meeting apps** (Google Meet, Workana, Discord, Telegram). There are
+   none on this VPS. Every speech result comes from files played through the app's session code at real-time
+   speed.
+2. **Portuguese and Spanish end to end from audio.** Windows here has English voices only. Portuguese and Spanish
+   are covered by the 102-inquiry text benchmark and by the 0.3 recorded-speech benchmark (MLS).
+3. **GPU acceleration.** There is no GPU.
+4. **P99 latency.** Reported only for the 102-sample quality runs. The end-to-end runs have 34 samples per round.
+
+### Build and tests
+
+- `dotnet build`: 0 errors, 0 warnings.
+- `dotnet test`: **134 passed, 0 failed**, including the 116 from 0.3.0. The 18 new tests cover:
+  - the compact format and its grammar;
+  - output budgets;
+  - the timeline;
+  - the echo guard and regeneration;
+  - early-revision restarts;
+  - operating modes;
+  - speculative-decoding arguments;
+  - the settings migration.
+
+---
+
+## Version 0.3.0 results (kept for comparison)
+
+
+### Test environment
 
 - Windows Server 2025 Datacenter, x64, 6 logical CPUs (AVX2, no AVX-512), 12 GB RAM, no GPU.
 - Shared machine: remote-desktop tools run at the same time and use CPU. **Run-to-run variation is large.** The
@@ -14,7 +221,7 @@ are in `docs/benchmarks/` (files dated 2026-12-02).
 - One audio endpoint (virtual speaker), no microphone, no meeting apps, no real call.
 - .NET SDK 10.0.404. Microsoft Visual C++ runtime **14.44**.
 
-## 1. Runtime environment
+### 1. Runtime environment
 
 | Item | Finding |
 |---|---|
@@ -22,7 +229,7 @@ are in `docs/benchmarks/` (files dated 2026-12-02).
 | Bundled llama.cpp engine (b12918) | **Runs.** It loaded Qwen2.5 1.5B Q4_K_M in about 11 s, and real inference was executed (below). The 0.2.0 blocker was the automation policy here, not the runtime. |
 | LLamaSharp crash in 0.2.0 | Not explained by the runtime, after all. It is irrelevant now: the app uses the external engine process. |
 
-## 2. Speech recognition, identical audio for every provider
+### 2. Speech recognition, identical audio for every provider
 
 **Test set** (`LiveBench fetch-stt`), 34 clips in total:
 
@@ -66,7 +273,7 @@ recognition for 15–20 s. It is fixed in 0.3 (token cap plus repeat collapse).
 - Deepgram Flux is the most accurate for Spanish and Portuguese with the fastest partials. It is cloud and
   proprietary, so it stays optional.
 
-## 3. Local language model (real inference)
+### 3. Local language model (real inference)
 
 **Method.** `LiveBench llm` sends the app's own prompts, through the app's own client and parser, to the bundled
 llama.cpp server:
@@ -110,7 +317,7 @@ the detected language in the instructions.
   reused.
 - **Not measured:** GPU acceleration (there is no GPU), and other quantizations (only Q4_K_M was tested).
 
-## 4. End-to-end, before vs after (real time)
+### 4. End-to-end, before vs after (real time)
 
 **Method.** `LiveBench e2e`:
 
@@ -160,7 +367,7 @@ heard so far. Because F8 no longer ends the turn, the late words prepare an upda
 - **Estimate, not measured:** on an 8+ core CPU or with a GPU, Nemotron's cost should matter less and the answer
   should complete in 2–4 s.
 
-## 5. Timing changes and their measured effect
+### 5. Timing changes and their measured effect
 
 | Setting | 0.2.0 | 0.3 | Effect measured |
 |---|---|---|---|
@@ -174,7 +381,7 @@ heard so far. Because F8 no longer ends the turn, the late words prepare an upda
 
 All of these timings are in Settings (Speech and Assistant tabs).
 
-## 6. Requirements preserved
+### 6. Requirements preserved
 
 - **Transcript:** customer-only by default. The microphone is used for context and turn-taking; **Show me** makes it
   visible.
@@ -187,7 +394,7 @@ All of these timings are in Settings (Speech and Assistant tabs).
   - cloud providers are off by default and labelled as such;
   - keys are stored in Windows Credential Manager.
 
-## Build and tests
+### Build and tests
 
 - `dotnet build AIVoiceCopilot.sln`: 0 errors, 0 warnings.
 - `dotnet test`: **116 passed, 0 failed** (90 in 0.2.0). The 26 new tests cover:
@@ -211,7 +418,7 @@ All of these timings are in Settings (Speech and Assistant tabs).
   - F8 reveal of a prepared response: P50 2.3 µs, P95 9.2 µs, P99 56 µs;
   - F8 command to content visible: P50 48 µs.
 
-## Not verified, and why
+### Not verified, and why
 
 1. **Live meeting audio and a microphone:** there was no call and no microphone. Every speech result above comes
    from files played through the same session code.
@@ -223,7 +430,7 @@ All of these timings are in Settings (Speech and Assistant tabs).
 5. **Cloud AI provider:** the routing is implemented and builds, but no cloud call was made (no key configured).
 6. **P99 latencies:** not enough samples (fewer than 100) in any real benchmark.
 
-## How to reproduce
+### How to reproduce
 
 ```powershell
 dotnet build tools\AIVoiceCopilot.LiveBench -c Release -o artifacts\livebench

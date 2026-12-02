@@ -15,9 +15,42 @@ string report;
 switch (mode)
 {
     case "llm":
+        LlmBench.V03 = Arg(args, "--format") == "v03";
+        LlmBench.Compact = Arg(args, "--format") is not ("tags" or "v03");
         report = await LlmBench.RunAsync(Arg(args, "--url") ?? "http://127.0.0.1:18731/v1/", Arg(args, "--model") ?? "local",
-            int.Parse(Arg(args, "--repeats") ?? "2"), Arg(args, "--pid") is { } pid ? int.Parse(pid) : null);
+            int.Parse(Arg(args, "--repeats") ?? "2"), Arg(args, "--pid") is { } pid ? int.Parse(pid) : null,
+            Arg(args, "--ids") is { } ids ? LlmScenarios.All.Where(x => ids.Split(',').Contains(x.Id)).ToArray()
+                : Arg(args, "--set") == "full" ? LlmScenarios.All : null);
         break;
+    case "export-scenarios":
+        File.WriteAllLines(Arg(args, "--out")!, LlmScenarios.All.Where(x => Arg(args, "--lang") is not { } l || x.Lang == l)
+                .Select(x => args.Contains("--concepts")
+                    ? $"{x.Id}|{string.Join(";", x.MustMentionAnyOf.Select(c => string.Join("/", c)))}"
+                    : $"{x.Id}|{x.Turn}"),
+            new System.Text.UTF8Encoding(false));
+        return 0;
+    case "score-e2e":
+        // Scores end-to-end answers ("[tts-en-scn-<id>]" blocks) against the scenario concepts.
+        foreach (var file in args.Skip(1).Where(a => !a.StartsWith("--")))
+        {
+            var lines = File.ReadAllLines(file);
+            int hits = 0, totalConcepts = 0, turns = 0, echoes = 0;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(lines[i], @"^\[tts-en-scn-(\w+)\]");
+                if (!m.Success) continue;
+                var sc = LlmScenarios.All.FirstOrDefault(x => x.Id == m.Groups[1].Value);
+                var heard = lines.Skip(i + 1).Take(3).FirstOrDefault(l => l.TrimStart().StartsWith("heard:"))?.Split("heard:", 2)[1] ?? "";
+                var answer = lines.Skip(i + 1).Take(3).FirstOrDefault(l => l.TrimStart().StartsWith("answer:"))?.Split("answer:", 2)[1] ?? "";
+                if (sc is null) continue;
+                turns++;
+                totalConcepts += sc.MustMentionAnyOf.Length;
+                hits += sc.MustMentionAnyOf.Count(c => c.Any(w => answer.ToLowerInvariant().Contains(w)));
+                if (AIVoiceCopilot.Core.AI.EchoGuard.IsEcho(answer, heard)) echoes++;
+            }
+            Console.WriteLine($"{Path.GetFileName(file)}: concepts {hits}/{totalConcepts} ({100.0 * hits / Math.Max(1, totalConcepts):F0}%) over {turns} turns · echoed answers {echoes}");
+        }
+        return 0;
     case "fetch-stt":
         var data = Arg(args, "--data")!;
         if (Arg(args, "--tts") is { } tts) SttData.AddTts(data, tts);
@@ -38,7 +71,8 @@ switch (mode)
     case "e2e":
         var cfg = Arg(args, "--config") == "before"
             ? E2eBench.Before()
-            : E2eBench.After(Arg(args, "--provider") ?? "sherpa:sherpa-onnx-streaming-zipformer-en-2023-06-26");
+            : E2eBench.After(Arg(args, "--provider") ?? "sherpa:sherpa-onnx-streaming-zipformer-en-2023-06-26",
+                Enum.Parse<AIVoiceCopilot.Core.Settings.ResponseLength>(Arg(args, "--length") ?? "Adaptive", ignoreCase: true));
         report = await E2eBench.RunAsync(cfg, Arg(args, "--data")!, Arg(args, "--url") ?? "http://127.0.0.1:18731/v1/", Arg(args, "--model") ?? "local",
             Arg(args, "--pid") is { } epid ? int.Parse(epid) : null, int.Parse(Arg(args, "--reaction") ?? "1000"), Arg(args, "--prefix") ?? "tts-en-turn");
         break;

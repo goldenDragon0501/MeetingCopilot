@@ -51,7 +51,12 @@ internal static class LlmBench
         "and mid-size businesses. Works in two-week milestones with a demo at the end of each. Does not quote fixed " +
         "prices or deadlines on a first call; gives ranges after a short scoping session.";
 
-    public static async Task<string> RunAsync(string baseUrl, string model, int repeats, int? serverPid)
+    public static bool Compact = true;
+
+    /// <summary>Reproduce v0.3.0: its system prompt, tagged output and 260-token cap.</summary>
+    public static bool V03 = false;
+
+    public static async Task<string> RunAsync(string baseUrl, string model, int repeats, int? serverPid, Scenario[]? set = null)
     {
         var report = new StringBuilder();
         void Line(string s = "") { Console.WriteLine(s); report.AppendLine(s); }
@@ -61,7 +66,9 @@ internal static class LlmBench
         var proc = serverPid is int pid ? Process.GetProcessById(pid) : null;
 
         var ttft = new List<double>(); var answerVisible = new List<double>(); var complete = new List<double>(); var tps = new List<double>();
-        int valid = 0, total = 0, conceptHits = 0, conceptTotal = 0, langOk = 0, invented = 0;
+        int valid = 0, total = 0, conceptHits = 0, conceptTotal = 0, langOk = 0, invented = 0, relevantQs = 0, echoes = 0;
+        var outTokens = new List<double>(); var answerWords = new List<double>();
+        var byCat = new Dictionary<string, (int Valid, int N, int Hits, int Total)>();
         double peakRamMb = 0; TimeSpan cpuStart = proc?.TotalProcessorTime ?? TimeSpan.Zero; var wall = Stopwatch.StartNew();
 
         // Warm-up request (first request also fills the system-prompt cache). Reported separately.
@@ -70,16 +77,22 @@ internal static class LlmBench
         Line();
 
         for (int r = 0; r < repeats; r++)
-        foreach (var s in Scenarios)
+        foreach (var s in set ?? Scenarios)
         {
             var res = await RunOneAsync(provider, model, s.Turn);
             total++;
             ttft.Add(res.FirstTokenMs); answerVisible.Add(res.AnswerVisibleMs); complete.Add(res.CompleteMs);
             if (res.OutputTokens > 0 && res.CompleteMs > res.FirstTokenMs) tps.Add(res.OutputTokens / ((res.CompleteMs - res.FirstTokenMs) / 1000.0));
             if (res.Parsed.IsValid) valid++;
+            outTokens.Add(res.OutputTokens);
+            answerWords.Add(res.Parsed.Answer.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length);
+            if (QuestionsRelevant(s.Turn, res.Parsed)) relevantQs++;
+            if (EchoGuard.IsEcho(res.Parsed.Answer, s.Turn)) echoes++;
             var all = (res.Parsed.Answer + " " + res.Parsed.FollowUp1 + " " + res.Parsed.FollowUp2).ToLowerInvariant();
             int hits = s.MustMentionAnyOf.Count(c => c.Any(w => all.Contains(w)));
             conceptHits += hits; conceptTotal += s.MustMentionAnyOf.Length;
+            var cat = byCat.GetValueOrDefault(s.Category);
+            byCat[s.Category] = (cat.Valid + (res.Parsed.IsValid ? 1 : 0), cat.N + 1, cat.Hits + hits, cat.Total + s.MustMentionAnyOf.Length);
             var lang = DetectLanguage(res.Parsed.Answer);
             if (lang == s.Lang) langOk++;
             var inv = InventsCommitment(res.Parsed.Answer);
@@ -106,6 +119,12 @@ internal static class LlmBench
         Line($"  complete response      {Stats.Format(complete)}");
         Line($"  generation speed       {Stats.Format(tps, "tok/s")}");
         Line($"  valid format (answer + exactly two questions): {valid}/{total}");
+        Line($"  output tokens per answer      {Stats.Format(outTokens, "tokens")}");
+        Line($"  spoken answer length          {Stats.Format(answerWords, "words")}");
+        Line($"  answers that only repeat the customer (echo): {echoes}/{total}");
+        Line($"  follow-ups related to the turn (share a content word): {relevantQs}/{total}");
+        foreach (var (k, v) in byCat.OrderBy(k => k.Key))
+            Line($"  category {k,-12} valid {v.Valid}/{v.N} · concepts {v.Hits}/{v.Total}");
         Line($"  expected concepts mentioned: {conceptHits}/{conceptTotal} ({100.0 * conceptHits / Math.Max(1, conceptTotal):F0}%)");
         Line($"  answered in the customer's language: {langOk}/{total}");
         Line($"  answers with invented price/deadline commitments: {invented}/{total}");
@@ -133,7 +152,9 @@ internal static class LlmBench
         var analysis = TurnAnalyzer.Analyze(turn, 900, providerSpeechFinal: true);
         var prompt = PromptBuilder.BuildUserPrompt(new PromptInput(turn, analysis, ResponseKind.Standard, "First call with a potential client", Profile,
             "auto", "", Array.Empty<KnowledgeHit>(), null));
-        var request = new AiRequest(PromptBuilder.SystemPrompt, prompt, model, ModelTier.Fast, maxTokens ?? PromptBuilder.MaxTokensFor(ResponseKind.Standard));
+        var request = V03
+            ? new AiRequest(V03Prompt.SystemPrompt, prompt, model, ModelTier.Fast, maxTokens ?? V03Prompt.MaxTokens)
+            : new AiRequest(PromptBuilder.SystemPromptFor(Compact), prompt, model, ModelTier.Fast, maxTokens ?? PromptBuilder.MaxTokensFor(ResponseKind.Standard, analysis.Complexity));
         var parser = new StreamingResponseParser();
         var sw = Stopwatch.StartNew();
         double first = -1, visible = -1; int outTok = 0, inTok = 0, cached = 0;
@@ -148,7 +169,17 @@ internal static class LlmBench
             else { outTok = ev.OutputTokens; inTok = ev.InputTokens; cached = ev.CachedInputTokens; }
         }
         var done = sw.Elapsed.TotalMilliseconds;
-        return new Result(first < 0 ? done : first, visible < 0 ? done : visible, done, outTok, inTok, cached, parser.Current);
+        return new Result(first < 0 ? done : first, visible < 0 ? done : visible, done, outTok, inTok, cached, parser.Finish());
+    }
+
+    /// <summary>Relevance proxy: both questions are present and at least one shares a content word (5+ letters, or a
+    /// technical term) with the customer's turn or the answer.</summary>
+    internal static bool QuestionsRelevant(string turn, ParsedResponse p)
+    {
+        if (!p.HasExactlyTwoFollowUps) return false;
+        static HashSet<string> Words(string s) => Regex.Matches(s.ToLowerInvariant(), @"\p{L}{5,}").Select(m => m.Value).ToHashSet();
+        var context = Words(turn); context.UnionWith(Words(p.Answer));
+        return Words(p.FollowUp1 + " " + p.FollowUp2).Overlaps(context);
     }
 
     internal static string DetectLanguage(string text)

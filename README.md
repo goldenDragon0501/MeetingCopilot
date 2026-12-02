@@ -14,8 +14,29 @@ It is open source (MIT) and runs on **open models** on your own computer by defa
 - streaming speech recognition with Sherpa-ONNX (Nemotron or Zipformer), with Whisper as a fallback;
 - answers from Qwen through llama.cpp.
 
-No API key or subscription is needed. Two cloud providers are optional and off by default: Deepgram Flux for speech,
-and a cloud model for complex questions.
+**It costs nothing to run.** Every operating mode is free and works entirely on your computer: no API key, no
+subscription, no cloud account. Two paid cloud providers exist as optional integrations and are off by default
+(Deepgram Flux for speech, and a cloud model for complex questions). The app never needs them, and they were not
+used for any benchmark in this repository.
+
+## Operating modes (Settings → Assistant)
+
+| Mode | Speech recognition | Answer model | Answers |
+|---|---|---|---|
+| **Maximum Speed** | Fastest for the language: Zipformer for English (set the language to `en`), otherwise Nemotron | Qwen2.5 1.5B Q4_0 | One or two short sentences |
+| **Balanced** (default) | Nemotron multilingual (English, Spanish, Portuguese) | Qwen2.5 1.5B Q4_0 | Short for simple questions, longer for complex ones |
+| **Maximum Quality** | Nemotron multilingual | Qwen2.5 1.5B Q4_0 | Fuller technical explanations when needed |
+| Custom | Your own choices | Your own choices | Your own choices |
+
+The models behind each mode were chosen from measurements, listed in DEVELOPMENT_STATUS.md:
+
+- All three modes use the same answer model. The smaller 0.5B and 0.6B models were faster but failed the quality
+  test, and Qwen3 1.7B was not better.
+- For English-only calls on a CPU without a GPU, **Maximum Speed** measured the fastest and most accurate end to end.
+- Settings from earlier versions are kept as **Custom** until you pick a mode.
+
+On the 6-vCPU test VPS (no GPU), a complete answer takes about 6–10 s after F8, and its first words appear after about
+2 s. The answer streams in as it is written. Faster CPUs and GPUs shorten this; see [docs/HARDWARE.md](docs/HARDWARE.md).
 
 ![AIVoice Copilot during a call](docs/screenshots/4-second-turn.png)
 

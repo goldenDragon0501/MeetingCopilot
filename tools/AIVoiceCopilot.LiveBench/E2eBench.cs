@@ -23,6 +23,8 @@ internal static class E2eBench
 {
     internal sealed record Config(string Name, string SttProvider, TranscriptionSettings Stt, PredictionSettings Prediction, bool Grammar);
 
+    public static bool Timelines = true;
+
     public static Config Before() => new("before (0.2.0 logic)", "whisper",
         new TranscriptionSettings { Language = "en", EndpointingMinMs = 650, EndpointingMaxMs = 650, InterimIntervalMs = 700 },
         new PredictionSettings
@@ -32,9 +34,9 @@ internal static class E2eBench
         },
         Grammar: false);
 
-    public static Config After(string sttProvider) => new("after (0.3)", sttProvider,
+    public static Config After(string sttProvider, Core.Settings.ResponseLength length = Core.Settings.ResponseLength.Adaptive) => new($"v0.4 ({length})", sttProvider,
         new TranscriptionSettings { Language = "en" },
-        new PredictionSettings { LiveDrafting = true },
+        new PredictionSettings { LiveDrafting = true, ResponseLength = length },
         Grammar: true);
 
     public static async Task<string> RunAsync(Config cfg, string dataDir, string url, string model, int? serverPid, int reactionMs, string idPrefix)
@@ -59,6 +61,8 @@ internal static class E2eBench
 
         var firstPartial = new List<double>(); var finalLat = new List<double>(); var f8Text = new List<double>(); var f8Complete = new List<double>();
         var ttft = new List<double>(); var complete = new List<double>();
+        var f8States = new List<string>();
+        var readyAfterSpeechEnd = new List<double>(); var notReadyTurns = 0;
         int prepared = 0, streaming = 0, missed = 0, drafts = 0, cancelled = 0, unnecessary = 0, staleRejected = 0, outdatedPublished = 0, valid = 0;
 
         foreach (var clip in clips)
@@ -78,6 +82,7 @@ internal static class E2eBench
             var pcm = SttData.ReadWav(clip.Wav);
             var (onsetMs, offsetMs) = Bounds(pcm);
             var wall = Stopwatch.StartNew();
+            var wallStartTs = Stopwatch.GetTimestamp();
             double fp = -1, lastFinal = -1;
             var channel = Channel.CreateUnbounded<AudioChunk>();
             using var cts = new CancellationTokenSource();
@@ -100,6 +105,7 @@ internal static class E2eBench
                 if (wait > 1) await Task.Delay(TimeSpan.FromMilliseconds(wait));
                 if (i < chunks)
                 {
+                    if (i == (int)(onsetMs / 20)) engine.MarkCustomerSpeechStart();
                     var bytes = new byte[640];
                     Buffer.BlockCopy(pcm, i * 640, bytes, 0, 640);
                     channel.Writer.TryWrite(new AudioChunk(Speaker.Customer, bytes, 640, 0, Stopwatch.GetTimestamp()));
@@ -146,6 +152,23 @@ internal static class E2eBench
             Line($"[{clip.Id}] first partial {fp:F0} ms · final {Math.Max(0, lastFinal - offsetMs):F0} ms after speech end · F8 → {outcome}, first text {(metrics.Summarize(MetricNames.RevealFirstText)?.P50 ?? -1):F0} ms, complete {(done ? f8ToComplete : -1):F0} ms · drafts {metrics.Counter(MetricNames.Generations)}, cancelled {cancelledBases.Count}");
             Line($"   heard:  {finalText}");
             Line($"   answer: {shown?.Answer}");
+            foreach (var tid in engine.Timeline.TurnIds())
+            {
+                var entries = engine.Timeline.For(tid);
+                var why = TurnTimeline.ExplainF8(entries);
+                var speechEndTs = wallStartTs + (long)(offsetMs * Stopwatch.Frequency / 1000.0);
+                var lastDone = entries.LastOrDefault(e => e.Event == TimelineEvent.DraftCompleted);
+                var lastStart = entries.LastOrDefault(e => e.Event == TimelineEvent.DraftStarted);
+                if (lastDone.Timestamp != 0 && lastDone.DraftId == lastStart.DraftId)
+                {
+                    var lag = (lastDone.Timestamp - speechEndTs) * 1000.0 / Stopwatch.Frequency;
+                    readyAfterSpeechEnd.Add(Math.Max(0, lag));
+                    Line($"   complete answer {(lag <= 0 ? $"ready {-lag:F0} ms before" : $"ready {lag:F0} ms after")} the customer stopped");
+                }
+                else notReadyTurns++;
+                if (why != "F8 not pressed") { f8States.Add(why.StartsWith("complete") ? "ready" : why.StartsWith("no draft") ? "no draft" : "still generating"); Line($"   at F8: {why}"); }
+                if (Timelines) Line("   timeline:\n" + string.Join("\n", TurnTimeline.Format(entries).Split(Environment.NewLine).Select(l => "     " + l)));
+            }
             if (engineProc is not null) { engineProc.Refresh(); peakEngineMb = Math.Max(peakEngineMb, engineProc.WorkingSet64 / 1048576.0); }
         }
 
@@ -166,6 +189,8 @@ internal static class E2eBench
         Line($"  drafts started                                    {drafts} ({(double)drafts / n:F1} per turn)");
         Line($"  drafts cancelled                                  {cancelled}; unnecessary (cancelled draft still matched the final meaning) {unnecessary} ({(cancelled == 0 ? 0 : 100.0 * unnecessary / cancelled):F0}%)");
         Line($"  stale drafts rejected by F8                       {staleRejected}; outdated answers published {outdatedPublished}");
+        Line($"  customer stops → complete current answer          {Stats.Format(readyAfterSpeechEnd)} (0 = ready before they stopped; {notReadyTurns} turns never completed)");
+        Line($"  state at F8                                       " + string.Join(", ", f8States.GroupBy(s => s).Select(g => $"{g.Key} {g.Count()}")));
         Line($"  valid published answers (answer + 2 questions)    {valid}/{n}");
         Line($"  CPU: app pipeline {cpuSelf / wallSec:F2} cores, local model {cpuEng / wallSec:F2} cores (average over {wallSec:F0} s) · RAM: app {self.PeakWorkingSet64 / 1048576.0:F0} MB peak, model engine {peakEngineMb:F0} MB");
 

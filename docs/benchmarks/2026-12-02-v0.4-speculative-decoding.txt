@@ -1,0 +1,25 @@
+Speculative decoding A/B (12 turns per run, alternating)
+round 1 Â· plain Â· CPU load before 65%
+  time to first token    P50 1986 ms · P95 n/a (<20 samples; max 2625) · P99 n/a (<100 samples) · n=12
+  complete response      P50 10267 ms · P95 n/a (<20 samples; max 12635) · P99 n/a (<100 samples) · n=12
+  generation speed       P50 7 tok/s · P95 n/a (<20 samples; max 8) · P99 n/a (<100 samples) · n=12
+  valid format (answer + exactly two questions): 12/12
+  output tokens per answer      P50 55 tokens · P95 n/a (<20 samples; max 72) · P99 n/a (<100 samples) · n=12
+round 1 Â· draft Â· CPU load before 82%
+  time to first token    P50 1968 ms · P95 n/a (<20 samples; max 2739) · P99 n/a (<100 samples) · n=12
+  complete response      P50 9264 ms · P95 n/a (<20 samples; max 14941) · P99 n/a (<100 samples) · n=12
+  generation speed       P50 7 tok/s · P95 n/a (<20 samples; max 9) · P99 n/a (<100 samples) · n=12
+  valid format (answer + exactly two questions): 12/12
+  output tokens per answer      P50 56 tokens · P95 n/a (<20 samples; max 85) · P99 n/a (<100 samples) · n=12
+round 2 Â· plain Â· CPU load before 48%
+  time to first token    P50 1574 ms · P95 n/a (<20 samples; max 2476) · P99 n/a (<100 samples) · n=12
+  complete response      P50 8104 ms · P95 n/a (<20 samples; max 15791) · P99 n/a (<100 samples) · n=12
+  generation speed       P50 8 tok/s · P95 n/a (<20 samples; max 12) · P99 n/a (<100 samples) · n=12
+  valid format (answer + exactly two questions): 12/12
+  output tokens per answer      P50 59 tokens · P95 n/a (<20 samples; max 85) · P99 n/a (<100 samples) · n=12
+round 2 Â· draft Â· CPU load before 90%
+  time to first token    P50 2095 ms · P95 n/a (<20 samples; max 3582) · P99 n/a (<100 samples) · n=12
+  complete response      P50 11569 ms · P95 n/a (<20 samples; max 29755) · P99 n/a (<100 samples) · n=12
+  generation speed       P50 6 tok/s · P95 n/a (<20 samples; max 9) · P99 n/a (<100 samples) · n=12
+  valid format (answer + exactly two questions): 12/12
+  output tokens per answer      P50 51 tokens · P95 n/a (<20 samples; max 75) · P99 n/a (<100 samples) · n=12

@@ -1,0 +1,1215 @@
+End-to-end benchmark: v0.4 (Short) · speech=sherpa:sherpa-onnx-streaming-zipformer-en-2023-06-26 · model=qwen2.5-1.5b-instruct-q4_0.gguf · F8 1000 ms after the customer stops · 34 turns (2026-12-02 18:42)
+[tts-en-scn-en01] first partial 685 ms · final 1148 ms after speech end · F8 → streaming, first text 16442 ms, complete 31113 ms · drafts 3, cancelled 1
+   heard:  How much would a simple landing page cost
+   answer: Sure, the cost will depend on the complexity and features you need. A basic landing page might start at around $50 per month, depending on hosting provider and add-ons.
+   at F8: last draft (#2) started 442 ms before F8 and was still generating; last transcript revision 301 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          687 ms  FirstPartialTranscript
+          687 ms  TranscriptRevision  interim: How
+          712 ms  IntentDetected  Question
+         1194 ms  TranscriptRevision  interim: How much
+         1314 ms  TranscriptRevision  interim: How much would a
+         1418 ms  DraftStarted #1  4 words, 110 max tokens
+         2054 ms  TranscriptRevision  interim: How much would a simple
+         2639 ms  TranscriptRevision  interim: How much would a simple landing
+         2758 ms  TranscriptRevision  interim: How much would a simple landing page
+         2778 ms  DraftStarted #2  7 words, 110 max tokens
+         2919 ms  TranscriptRevision  interim: How much would a simple landing page co
+         3071 ms  DraftCancelled #1  superseded or outdated
+         3220 ms  F8
+         3416 ms  TranscriptRevision  final: How much would a simple landing page cost
+         3423 ms  DraftStarted #3  8 words, 110 max tokens
+        19658 ms  FirstToken #2
+        19662 ms  FirstRenderedAnswer #2
+        34317 ms  DraftCompleted #2
+[tts-en-scn-en02] first partial 723 ms · final 1117 ms after speech end · F8 → streaming, first text 3187 ms, complete 11095 ms · drafts 2, cancelled 0
+   heard:  Do you work with react
+   answer: Sure, I can work with hosting for you, typically managing it on AWS or Azure based on your current setup.
+   at F8: last draft (#1) started 799 ms before F8 and was still generating; last transcript revision 247 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          705 ms  FirstPartialTranscript
+          705 ms  TranscriptRevision  interim: Do
+          705 ms  IntentDetected  Question
+         1078 ms  TranscriptRevision  interim: Do you work
+         1379 ms  TranscriptRevision  interim: Do you work with
+         1380 ms  DraftStarted #1  4 words, 110 max tokens
+         1932 ms  TranscriptRevision  interim: Do you work with rea
+         2179 ms  F8
+         2296 ms  TranscriptRevision  final: Do you work with react
+         2296 ms  DraftStarted #2  5 words, 110 max tokens
+         5366 ms  FirstToken #1
+         5366 ms  FirstRenderedAnswer #1
+        13257 ms  DraftCompleted #1
+[tts-en-scn-en03] first partial 1100 ms · final 708 ms after speech end · F8 → streaming, first text 1360 ms, complete 7314 ms · drafts 1, cancelled 0
+   heard:  Can you start next week
+   answer: Sure, I can start the process right away.
+   complete answer ready 8301 ms after the customer stopped
+   at F8: last draft (#1) started 700 ms before F8 and was still generating; last transcript revision 296 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+         1080 ms  FirstPartialTranscript
+         1080 ms  TranscriptRevision  interim: Can you
+         1080 ms  IntentDetected  Question
+         1298 ms  TranscriptRevision  interim: Can you start
+         1622 ms  TranscriptRevision  interim: Can you start next
+         1623 ms  DraftStarted #1  4 words, 110 max tokens
+         2026 ms  TranscriptRevision  final: Can you start next week
+         2322 ms  F8
+         3683 ms  FirstToken #1
+         3683 ms  FirstRenderedAnswer #1
+         9619 ms  DraftCompleted #1
+[tts-en-scn-en04] first partial 625 ms · final 650 ms after speech end · F8 → streaming, first text 1015 ms, complete 5942 ms · drafts 1, cancelled 0
+   heard:  Do you do mobile abs too
+   answer: Sure, I do mobile app development, primarily using Swift and Kotlin.
+   complete answer ready 6927 ms after the customer stopped
+   at F8: last draft (#1) started 1019 ms before F8 and was still generating; last transcript revision 356 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          605 ms  FirstPartialTranscript
+          605 ms  TranscriptRevision  interim: Do you
+          605 ms  IntentDetected  Question
+          946 ms  TranscriptRevision  interim: Do you do
+         1246 ms  TranscriptRevision  interim: Do you do mobil
+         1246 ms  DraftStarted #1  4 words, 110 max tokens
+         1621 ms  TranscriptRevision  interim: Do you do mobile abs
+         1910 ms  TranscriptRevision  final: Do you do mobile abs too
+         2265 ms  F8
+         3281 ms  FirstToken #1
+         3281 ms  FirstRenderedAnswer #1
+         8187 ms  DraftCompleted #1
+[tts-en-scn-en05] first partial 625 ms · final 907 ms after speech end · F8 → streaming, first text 1630 ms, complete 8297 ms · drafts 1, cancelled 0
+   heard:  What's your hourly rate
+   answer: Sure, I can take care of hosting as well, usually on AWS or Azure depending on what you run today.
+   complete answer ready 9282 ms after the customer stopped
+   at F8: last draft (#1) started 913 ms before F8 and was still generating; last transcript revision 96 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          606 ms  FirstPartialTranscript
+          606 ms  TranscriptRevision  interim: What
+          606 ms  IntentDetected  Question
+          969 ms  TranscriptRevision  interim: What's
+         1330 ms  TranscriptRevision  interim: What's your hour
+         1330 ms  DraftStarted #1  4 words, 110 max tokens
+         1576 ms  TranscriptRevision  interim: What's your hourly ra
+         2147 ms  TranscriptRevision  final: What's your hourly rate
+         2243 ms  F8
+         3874 ms  FirstToken #1
+         3874 ms  FirstRenderedAnswer #1
+        10522 ms  DraftCompleted #1
+[tts-en-scn-en06] first partial 1276 ms · final 975 ms after speech end · F8 → streaming, first text 1834 ms, complete 8157 ms · drafts 1, cancelled 0
+   heard:  High Can you hear me o k
+   answer: I can hear you just fine. Is there anything specific you need help with?
+   complete answer ready 9150 ms after the customer stopped
+   at F8: last draft (#1) started 778 ms before F8 and was still generating; last transcript revision 25 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+         1258 ms  FirstPartialTranscript
+         1258 ms  TranscriptRevision  final: High
+         1258 ms  IntentDetected  Information
+         1776 ms  TranscriptRevision  interim: Can you
+         2203 ms  TranscriptRevision  interim: Can you hear me
+         2203 ms  DraftStarted #1  5 words, 110 max tokens
+         2480 ms  TranscriptRevision  interim: Can you hear me o
+         2956 ms  TranscriptRevision  final: Can you hear me o k
+         2981 ms  F8
+         4815 ms  FirstToken #1
+         4815 ms  FirstRenderedAnswer #1
+        11130 ms  DraftCompleted #1
+[tts-en-scn-en07] first partial 988 ms · final 1216 ms after speech end · F8 → streaming, first text 3031 ms, complete 9069 ms · drafts 8, cancelled 7
+   heard:  Where amid sized logistics company and right now our dispatchers juggle spread sheets phone calls and watsap messages to assign deliveries Which is getting chaotic as we grow We'd like a single web up where they can see all orders a sign drivers and track status How would you approach something like that
+   answer: Sure, I can create a centralized platform where dispatchers can access all orders and track statuses.
+   complete answer ready 10062 ms after the customer stopped
+   at F8: last draft (#8) started 1857 ms before F8 and was still generating; last transcript revision 617 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          968 ms  FirstPartialTranscript
+          968 ms  TranscriptRevision  interim: Where amid
+          968 ms  IntentDetected  Question
+         1258 ms  TranscriptRevision  interim: Where amid size
+         1580 ms  TranscriptRevision  interim: Where amid sized log
+         1580 ms  DraftStarted #1  4 words, 110 max tokens
+         1947 ms  TranscriptRevision  interim: Where amid sized logistic
+         2299 ms  TranscriptRevision  interim: Where amid sized logistics compan
+         2544 ms  TranscriptRevision  interim: Where amid sized logistics company
+         2900 ms  TranscriptRevision  interim: Where amid sized logistics company and right now
+         3239 ms  TranscriptRevision  interim: Where amid sized logistics company and right now our
+         3240 ms  DraftStarted #2  9 words, 110 max tokens
+         3243 ms  DraftCancelled #1  superseded or outdated
+         3602 ms  TranscriptRevision  interim: Where amid sized logistics company and right now our dispat
+         3838 ms  TranscriptRevision  interim: … amid sized logistics company and right now our dispatchers
+         4174 ms  TranscriptRevision  interim: …ized logistics company and right now our dispatchers juggle
+         4484 ms  TranscriptRevision  interim: …gistics company and right now our dispatchers juggle spread
+         4484 ms  DraftStarted #3  12 words, 110 max tokens
+         4486 ms  DraftCancelled #2  superseded or outdated
+         4850 ms  TranscriptRevision  interim: …s company and right now our dispatchers juggle spread sheet
+         5109 ms  TranscriptRevision  interim: … company and right now our dispatchers juggle spread sheets
+         5783 ms  TranscriptRevision  interim: …ny and right now our dispatchers juggle spread sheets phone
+         6160 ms  TranscriptRevision  interim: … right now our dispatchers juggle spread sheets phone calls
+         6161 ms  DraftStarted #4  15 words, 110 max tokens
+         6163 ms  DraftCancelled #3  superseded or outdated
+         6437 ms  TranscriptRevision  interim: …ht now our dispatchers juggle spread sheets phone calls and
+         6780 ms  TranscriptRevision  interim: …w our dispatchers juggle spread sheets phone calls and wats
+         7031 ms  TranscriptRevision  interim: … dispatchers juggle spread sheets phone calls and watsap me
+         7427 ms  TranscriptRevision  interim: …atchers juggle spread sheets phone calls and watsap message
+         7661 ms  TranscriptRevision  interim: …ers juggle spread sheets phone calls and watsap messages to
+         8163 ms  TranscriptRevision  interim: …gle spread sheets phone calls and watsap messages to assign
+         8335 ms  TranscriptRevision  interim: …ad sheets phone calls and watsap messages to assign deliver
+         8335 ms  DraftStarted #5  21 words, 110 max tokens
+         8345 ms  DraftCancelled #4  superseded or outdated
+         8694 ms  TranscriptRevision  interim: …sheets phone calls and watsap messages to assign deliveries
+         8852 ms  TranscriptRevision  final: …sheets phone calls and watsap messages to assign deliveries
+         9484 ms  TranscriptRevision  interim: Which
+         9835 ms  TranscriptRevision  interim: Which is
+        10120 ms  TranscriptRevision  interim: Which is getting cha
+        10545 ms  TranscriptRevision  interim: Which is getting chaotic
+        10845 ms  TranscriptRevision  interim: Which is getting chaotic as we
+        11084 ms  TranscriptRevision  interim: Which is getting chaotic as we grow
+        11084 ms  DraftStarted #6  28 words, 110 max tokens
+        11085 ms  DraftCancelled #5  superseded or outdated
+        11400 ms  TranscriptRevision  final: Which is getting chaotic as we grow
+        12403 ms  TranscriptRevision  interim: We'
+        12683 ms  TranscriptRevision  interim: We'd like
+        13116 ms  TranscriptRevision  interim: We'd like a single
+        13382 ms  TranscriptRevision  interim: We'd like a single web
+        13601 ms  TranscriptRevision  interim: We'd like a single web up where
+        13974 ms  TranscriptRevision  interim: We'd like a single web up where they
+        13975 ms  DraftStarted #7  37 words, 110 max tokens
+        13977 ms  DraftCancelled #6  superseded or outdated
+        14276 ms  TranscriptRevision  interim: We'd like a single web up where they can see
+        14662 ms  TranscriptRevision  interim: We'd like a single web up where they can see all or
+        14916 ms  TranscriptRevision  interim: We'd like a single web up where they can see all orders
+        15805 ms  TranscriptRevision  interim: We'd like a single web up where they can see all orders a
+        15970 ms  TranscriptRevision  interim: …like a single web up where they can see all orders a sign d
+        16137 ms  TranscriptRevision  interim: …a single web up where they can see all orders a sign driver
+        16534 ms  TranscriptRevision  interim: …gle web up where they can see all orders a sign drivers and
+        16831 ms  TranscriptRevision  interim: …b up where they can see all orders a sign drivers and track
+        17211 ms  TranscriptRevision  interim: …where they can see all orders a sign drivers and track stat
+        17447 ms  TranscriptRevision  interim: …ere they can see all orders a sign drivers and track status
+        17656 ms  TranscriptRevision  final: …ere they can see all orders a sign drivers and track status
+        18986 ms  TranscriptRevision  interim: How
+        18987 ms  DraftStarted #8  48 words, 170 max tokens
+        18996 ms  DraftCancelled #7  superseded or outdated
+        19242 ms  TranscriptRevision  interim: How would you
+        19404 ms  TranscriptRevision  interim: How would you appro
+        19601 ms  TranscriptRevision  interim: How would you approach something
+        20227 ms  TranscriptRevision  interim: How would you approach something like
+        20844 ms  F8
+        20844 ms  TranscriptRevision  interim: How would you approach something like that
+        21057 ms  TranscriptRevision  final: How would you approach something like that
+        23875 ms  FirstToken #8
+        23875 ms  FirstRenderedAnswer #8
+        29902 ms  DraftCompleted #8
+[tts-en-scn-en08] first partial 952 ms · final 901 ms after speech end · F8 → streaming, first text 1673 ms, complete 10795 ms · drafts 6, cancelled 5
+   heard:  Our unlined store runs unsopify and we sail about two thousand orders a month But inventory lives in a separate warehouse system And every evening some one exports c s b files to keep stock in sink It breaks constantly Could you automate that
+   answer: Sure, I understand that your store currently uses two different systems for inventory management and order processing. This sounds like a good setup.
+   complete answer ready 11826 ms after the customer stopped
+   at F8: last draft (#6) started 5203 ms before F8 and was still generating; last transcript revision 143 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          932 ms  FirstPartialTranscript
+          932 ms  TranscriptRevision  interim: Our un
+          932 ms  IntentDetected  Information
+         1399 ms  TranscriptRevision  interim: Our unlined
+         1618 ms  TranscriptRevision  interim: Our unlined store ru
+         1876 ms  TranscriptRevision  interim: Our unlined store runs
+         2211 ms  TranscriptRevision  interim: Our unlined store runs unsop
+         2594 ms  TranscriptRevision  interim: Our unlined store runs unsopify
+         2870 ms  TranscriptRevision  interim: Our unlined store runs unsopify and we
+         2871 ms  DraftStarted #1  7 words, 110 max tokens
+         3217 ms  TranscriptRevision  interim: Our unlined store runs unsopify and we sail
+         3630 ms  TranscriptRevision  interim: Our unlined store runs unsopify and we sail about
+         3847 ms  TranscriptRevision  interim: Our unlined store runs unsopify and we sail about two thous
+         3847 ms  DraftStarted #2  11 words, 110 max tokens
+         3854 ms  DraftCancelled #1  superseded or outdated
+         4165 ms  TranscriptRevision  interim: … unlined store runs unsopify and we sail about two thousand
+         4442 ms  TranscriptRevision  interim: …d store runs unsopify and we sail about two thousand orders
+         4774 ms  TranscriptRevision  interim: …runs unsopify and we sail about two thousand orders a month
+         5074 ms  TranscriptRevision  final: …runs unsopify and we sail about two thousand orders a month
+         5923 ms  TranscriptRevision  interim: But
+         6159 ms  TranscriptRevision  interim: But invent
+         6160 ms  DraftStarted #3  16 words, 110 max tokens
+         6162 ms  DraftCancelled #2  superseded or outdated
+         6564 ms  TranscriptRevision  interim: But inventory
+         6781 ms  TranscriptRevision  interim: But inventory lives
+         7078 ms  TranscriptRevision  interim: But inventory lives in a se
+         7499 ms  TranscriptRevision  interim: But inventory lives in a separate
+         7780 ms  TranscriptRevision  interim: But inventory lives in a separate wareh
+         8117 ms  TranscriptRevision  interim: But inventory lives in a separate warehouse sy
+         8118 ms  DraftStarted #4  22 words, 110 max tokens
+         8119 ms  DraftCancelled #3  superseded or outdated
+         8558 ms  TranscriptRevision  final: But inventory lives in a separate warehouse system
+         9213 ms  TranscriptRevision  interim: And
+         9529 ms  TranscriptRevision  interim: And every
+         9844 ms  TranscriptRevision  interim: And every evening
+        10172 ms  TranscriptRevision  interim: And every evening some
+        10471 ms  TranscriptRevision  interim: And every evening some one
+        10909 ms  TranscriptRevision  interim: And every evening some one export
+        11307 ms  TranscriptRevision  interim: And every evening some one exports
+        11449 ms  TranscriptRevision  interim: And every evening some one exports c s
+        11450 ms  DraftStarted #5  30 words, 110 max tokens
+        11485 ms  DraftCancelled #4  superseded or outdated
+        11823 ms  TranscriptRevision  interim: And every evening some one exports c s b file
+        12064 ms  TranscriptRevision  interim: And every evening some one exports c s b files to
+        12486 ms  TranscriptRevision  interim: And every evening some one exports c s b files to keep sto
+        12694 ms  TranscriptRevision  interim: And every evening some one exports c s b files to keep stock
+        13041 ms  TranscriptRevision  interim: …y evening some one exports c s b files to keep stock in sin
+        13041 ms  DraftStarted #6  37 words, 110 max tokens
+        13046 ms  DraftCancelled #5  superseded or outdated
+        13413 ms  TranscriptRevision  final: … evening some one exports c s b files to keep stock in sink
+        14443 ms  TranscriptRevision  interim: It
+        14707 ms  TranscriptRevision  interim: It break
+        15078 ms  TranscriptRevision  interim: It breaks con
+        15407 ms  TranscriptRevision  interim: It breaks constant
+        15768 ms  TranscriptRevision  final: It breaks constantly
+        16871 ms  TranscriptRevision  interim: Could
+        17134 ms  TranscriptRevision  interim: Could you
+        17516 ms  TranscriptRevision  interim: Could you autom
+        17931 ms  TranscriptRevision  interim: Could you automate
+        18102 ms  TranscriptRevision  final: Could you automate that
+        18244 ms  F8
+        19917 ms  FirstToken #6
+        19917 ms  FirstRenderedAnswer #6
+        29025 ms  DraftCompleted #6
+[tts-en-scn-en09] first partial 993 ms · final 678 ms after speech end · F8 → streaming, first text 1883 ms, complete 9205 ms · drafts 5, cancelled 4
+   heard:  Our postgress date of bay slows down badly once a table passes fifty million rows Would you shared it Or is there something better to try first
+   answer: Sure, I understand that our PostgreSQL database performance slows down significantly after reaching fifty million rows. Is there anything specific you've noticed or experienced regarding this issue?
+   complete answer ready 10189 ms after the customer stopped
+   at F8: last draft (#5) started 1772 ms before F8 and was still generating; last transcript revision 327 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          973 ms  FirstPartialTranscript
+          973 ms  TranscriptRevision  interim: Our po
+          973 ms  IntentDetected  Information
+         1340 ms  TranscriptRevision  interim: Our postgress
+         1613 ms  TranscriptRevision  interim: Our postgress date
+         2031 ms  TranscriptRevision  interim: Our postgress date of ba
+         2042 ms  DraftStarted #1  5 words, 110 max tokens
+         2202 ms  TranscriptRevision  interim: Our postgress date of bay slow
+         2538 ms  TranscriptRevision  interim: Our postgress date of bay slows down
+         2912 ms  TranscriptRevision  interim: Our postgress date of bay slows down badly
+         2913 ms  DraftStarted #2  8 words, 110 max tokens
+         2916 ms  DraftCancelled #1  superseded or outdated
+         3228 ms  TranscriptRevision  interim: Our postgress date of bay slows down badly on
+         3563 ms  TranscriptRevision  interim: Our postgress date of bay slows down badly once a table
+         4275 ms  TranscriptRevision  interim: … postgress date of bay slows down badly once a table passes
+         4275 ms  DraftStarted #3  12 words, 110 max tokens
+         4279 ms  DraftCancelled #2  superseded or outdated
+         4597 ms  TranscriptRevision  interim: …ress date of bay slows down badly once a table passes fifty
+         4803 ms  TranscriptRevision  interim: …e of bay slows down badly once a table passes fifty million
+         5114 ms  TranscriptRevision  interim: … bay slows down badly once a table passes fifty million row
+         5114 ms  DraftStarted #4  15 words, 110 max tokens
+         5116 ms  DraftCancelled #3  superseded or outdated
+         5379 ms  TranscriptRevision  final: …bay slows down badly once a table passes fifty million rows
+         6847 ms  TranscriptRevision  interim: Would you
+         7107 ms  TranscriptRevision  interim: Would you shared
+         7257 ms  TranscriptRevision  final: Would you shared it
+         8029 ms  TranscriptRevision  interim: Or
+         8373 ms  TranscriptRevision  interim: Or is
+         8673 ms  TranscriptRevision  interim: Or is there something
+         8674 ms  DraftStarted #5  23 words, 110 max tokens
+         8675 ms  DraftCancelled #4  superseded or outdated
+         9063 ms  TranscriptRevision  interim: Or is there something better
+         9301 ms  TranscriptRevision  interim: Or is there something better to
+         9639 ms  TranscriptRevision  interim: Or is there something better to try
+         9893 ms  TranscriptRevision  interim: Or is there something better to try first
+        10118 ms  TranscriptRevision  final: Or is there something better to try first
+        10446 ms  F8
+        12329 ms  FirstToken #5
+        12329 ms  FirstRenderedAnswer #5
+        19628 ms  DraftCompleted #5
+[tts-en-scn-en10] first partial 961 ms · final 717 ms after speech end · F8 → streaming, first text 1998 ms, complete 8847 ms · drafts 3, cancelled 2
+   heard:  Our pods on couver nets keep restarting under load Where would you start looking
+   answer: Sure, I can look into the pods on cover nets and see what might be causing the restarts under load.
+   complete answer ready 9847 ms after the customer stopped
+   at F8: last draft (#3) started 586 ms before F8 and was still generating; last transcript revision 283 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          941 ms  FirstPartialTranscript
+          941 ms  TranscriptRevision  interim: Our pod
+          941 ms  IntentDetected  Information
+         1278 ms  TranscriptRevision  interim: Our pods on
+         1679 ms  TranscriptRevision  interim: Our pods on couver
+         1971 ms  TranscriptRevision  interim: Our pods on couver nets
+         2250 ms  TranscriptRevision  interim: Our pods on couver nets keep re
+         2250 ms  DraftStarted #1  7 words, 110 max tokens
+         2588 ms  TranscriptRevision  interim: Our pods on couver nets keep restarting
+         2913 ms  TranscriptRevision  interim: Our pods on couver nets keep restarting under
+         3235 ms  TranscriptRevision  interim: Our pods on couver nets keep restarting under load
+         3436 ms  TranscriptRevision  final: Our pods on couver nets keep restarting under load
+         4495 ms  TranscriptRevision  interim: Where
+         4496 ms  DraftStarted #2  10 words, 110 max tokens
+         4497 ms  DraftCancelled #1  superseded or outdated
+         4774 ms  TranscriptRevision  interim: Where would
+         5206 ms  TranscriptRevision  interim: Where would you star
+         5552 ms  TranscriptRevision  interim: Where would you start look
+         5552 ms  DraftStarted #3  14 words, 110 max tokens
+         5553 ms  DraftCancelled #2  superseded or outdated
+         5855 ms  TranscriptRevision  final: Where would you start looking
+         6139 ms  F8
+         8137 ms  FirstToken #3
+         8137 ms  FirstRenderedAnswer #3
+        14985 ms  DraftCompleted #3
+[tts-en-scn-en11] first partial 646 ms · final 718 ms after speech end · F8 → streaming, first text 3892 ms, complete 15766 ms · drafts 2, cancelled 1
+   heard:  Should we use graf cuel or rest for our new public a p I
+   answer: Sure, we could look into both options, but I think REST might be more common for modern APIs.
+   complete answer ready 16777 ms after the customer stopped
+   at F8: last draft (#2) started 1394 ms before F8 and was still generating; last transcript revision 307 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          626 ms  FirstPartialTranscript
+          626 ms  TranscriptRevision  interim: Should
+          626 ms  IntentDetected  Question
+          980 ms  TranscriptRevision  interim: Should we
+         1257 ms  TranscriptRevision  interim: Should we use
+         1631 ms  TranscriptRevision  interim: Should we use graf
+         1631 ms  DraftStarted #1  4 words, 110 max tokens
+         2092 ms  TranscriptRevision  interim: Should we use graf cuel
+         2406 ms  TranscriptRevision  interim: Should we use graf cuel or re
+         2620 ms  TranscriptRevision  interim: Should we use graf cuel or rest for
+         2948 ms  TranscriptRevision  interim: Should we use graf cuel or rest for our new
+         2951 ms  DraftStarted #2  10 words, 110 max tokens
+         2955 ms  DraftCancelled #1  superseded or outdated
+         3249 ms  TranscriptRevision  interim: Should we use graf cuel or rest for our new pub
+         3529 ms  TranscriptRevision  interim: Should we use graf cuel or rest for our new public a
+         3862 ms  TranscriptRevision  interim: Should we use graf cuel or rest for our new public a p I
+         4037 ms  TranscriptRevision  final: Should we use graf cuel or rest for our new public a p I
+         4344 ms  F8
+         8236 ms  FirstToken #2
+         8236 ms  FirstRenderedAnswer #2
+        20096 ms  DraftCompleted #2
+[tts-en-scn-en12] first partial 644 ms · final 682 ms after speech end · F8 → streaming, first text 3045 ms, complete 9017 ms · drafts 4, cancelled 3
+   heard:  We get a lot of five hundred and two errors from our inks load balancer during deploys Any idea why
+   answer: I see, it's a common issue with load balancers. Have you checked the logs for any errors or issues?
+   complete answer ready 10000 ms after the customer stopped
+   at F8: last draft (#4) started 906 ms before F8 and was still generating; last transcript revision 320 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          624 ms  FirstPartialTranscript
+          624 ms  TranscriptRevision  interim: We
+          624 ms  IntentDetected  Information
+          990 ms  TranscriptRevision  interim: We get a
+         1468 ms  TranscriptRevision  interim: We get a lot of
+         1624 ms  TranscriptRevision  interim: We get a lot of five
+         1958 ms  TranscriptRevision  interim: We get a lot of five hundred
+         1959 ms  DraftStarted #1  7 words, 110 max tokens
+         2210 ms  TranscriptRevision  interim: We get a lot of five hundred and
+         2617 ms  TranscriptRevision  interim: We get a lot of five hundred and two er
+         2961 ms  TranscriptRevision  interim: We get a lot of five hundred and two errors
+         3232 ms  TranscriptRevision  interim: We get a lot of five hundred and two errors from our
+         3233 ms  DraftStarted #2  12 words, 110 max tokens
+         3239 ms  DraftCancelled #1  superseded or outdated
+         3568 ms  TranscriptRevision  interim: We get a lot of five hundred and two errors from our ink
+         3892 ms  TranscriptRevision  interim: …get a lot of five hundred and two errors from our inks load
+         4175 ms  TranscriptRevision  interim: …t of five hundred and two errors from our inks load balance
+         4176 ms  DraftStarted #3  15 words, 110 max tokens
+         4178 ms  DraftCancelled #2  superseded or outdated
+         4544 ms  TranscriptRevision  interim: … five hundred and two errors from our inks load balancer du
+         4803 ms  TranscriptRevision  interim: …e hundred and two errors from our inks load balancer during
+         5162 ms  TranscriptRevision  interim: …ed and two errors from our inks load balancer during deploy
+         5427 ms  TranscriptRevision  final: …d and two errors from our inks load balancer during deploys
+         6458 ms  TranscriptRevision  interim: Any
+         6754 ms  TranscriptRevision  interim: Any ide
+         6755 ms  DraftStarted #4  19 words, 170 max tokens
+         6765 ms  DraftCancelled #3  superseded or outdated
+         7110 ms  TranscriptRevision  interim: Any idea
+         7341 ms  TranscriptRevision  final: Any idea why
+         7661 ms  F8
+        10706 ms  FirstToken #4
+        10706 ms  FirstRenderedAnswer #4
+        16660 ms  DraftCompleted #4
+[tts-en-scn-en13] first partial 617 ms · final 736 ms after speech end · F8 → streaming, first text 2312 ms, complete 15092 ms · drafts 4, cancelled 3
+   heard:  How would you handle authentication for a react native ap with a note beckoned
+   answer: I'd recommend starting with a simple login screen using React Native's built-in Auth0 or Firebase Authentication. Once you have that in place, you can move on to more secure methods like OAuth2 with an external provider.
+   complete answer ready 16081 ms after the customer stopped
+   at F8: last draft (#4) started 1006 ms before F8 and was still generating; last transcript revision 269 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          597 ms  FirstPartialTranscript
+          597 ms  TranscriptRevision  interim: How
+          597 ms  IntentDetected  Question
+          942 ms  TranscriptRevision  interim: How would you
+         1262 ms  TranscriptRevision  interim: How would you handle
+         1262 ms  DraftStarted #1  4 words, 110 max tokens
+         1660 ms  TranscriptRevision  interim: How would you handle auth
+         1942 ms  TranscriptRevision  interim: How would you handle authentic
+         2248 ms  TranscriptRevision  interim: How would you handle authentication
+         2570 ms  TranscriptRevision  interim: How would you handle authentication for a
+         2913 ms  TranscriptRevision  interim: How would you handle authentication for a react
+         2913 ms  DraftStarted #2  8 words, 170 max tokens
+         2915 ms  DraftCancelled #1  superseded or outdated
+         3205 ms  TranscriptRevision  interim: How would you handle authentication for a react native
+         3532 ms  TranscriptRevision  interim: … would you handle authentication for a react native ap with
+         3533 ms  DraftStarted #3  11 words, 170 max tokens
+         3534 ms  DraftCancelled #2  superseded or outdated
+         3879 ms  TranscriptRevision  interim: … you handle authentication for a react native ap with a not
+         3880 ms  DraftStarted #4  13 words, 170 max tokens
+         3885 ms  DraftCancelled #3  superseded or outdated
+         4260 ms  TranscriptRevision  interim: …andle authentication for a react native ap with a note beck
+         4616 ms  TranscriptRevision  final: …e authentication for a react native ap with a note beckoned
+         4885 ms  F8
+         7197 ms  FirstToken #4
+         7197 ms  FirstRenderedAnswer #4
+        19961 ms  DraftCompleted #4
+[tts-en-scn-en14] first partial 1087 ms · final 874 ms after speech end · F8 → streaming, first text 3621 ms, complete 12994 ms · drafts 3, cancelled 2
+   heard:  Is reedies a good fit for cashing our product catalogue Or is that over kill
+   answer: Reedies sounds like a good fit for your product catalogue, but it might be overkill if you're looking for a simpler solution.
+   complete answer ready 13997 ms after the customer stopped
+   at F8: last draft (#3) started 471 ms before F8 and was still generating; last transcript revision 140 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+         1067 ms  FirstPartialTranscript
+         1067 ms  TranscriptRevision  interim: Is reed
+         1067 ms  IntentDetected  Question
+         1268 ms  TranscriptRevision  interim: Is reedies a
+         1605 ms  TranscriptRevision  interim: Is reedies a good fit
+         1610 ms  DraftStarted #1  5 words, 110 max tokens
+         1982 ms  TranscriptRevision  interim: Is reedies a good fit for
+         2288 ms  TranscriptRevision  interim: Is reedies a good fit for cashing
+         2606 ms  TranscriptRevision  interim: Is reedies a good fit for cashing our
+         2908 ms  TranscriptRevision  interim: Is reedies a good fit for cashing our product
+         2910 ms  DraftStarted #2  9 words, 110 max tokens
+         2913 ms  DraftCancelled #1  superseded or outdated
+         3322 ms  TranscriptRevision  interim: Is reedies a good fit for cashing our product catalo
+         3756 ms  TranscriptRevision  final: Is reedies a good fit for cashing our product catalogue
+         4319 ms  TranscriptRevision  interim: Or
+         4674 ms  TranscriptRevision  interim: Or is
+         4997 ms  TranscriptRevision  interim: Or is that over
+         5282 ms  TranscriptRevision  interim: Or is that over kill
+         5284 ms  DraftStarted #3  15 words, 110 max tokens
+         5286 ms  DraftCancelled #2  superseded or outdated
+         5614 ms  TranscriptRevision  final: Or is that over kill
+         5754 ms  F8
+         9375 ms  FirstToken #3
+         9375 ms  FirstRenderedAnswer #3
+        18737 ms  DraftCompleted #3
+[tts-en-scn-en15] first partial 615 ms · final 792 ms after speech end · F8 → streaming, first text 3522 ms, complete 11661 ms · drafts 4, cancelled 3
+   heard:  We want to move our monolithe to my crow services Is that a good idea for a team of four developers
+   answer: Sure, moving to Crow Services could be beneficial for a team of four developers. How does that fit with your current setup and requirements?
+   complete answer ready 12662 ms after the customer stopped
+   at F8: last draft (#4) started 715 ms before F8 and was still generating; last transcript revision 225 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          592 ms  FirstPartialTranscript
+          592 ms  TranscriptRevision  interim: We
+          592 ms  IntentDetected  Information
+          916 ms  TranscriptRevision  interim: We want
+         1258 ms  TranscriptRevision  interim: We want to move
+         1259 ms  DraftStarted #1  4 words, 110 max tokens
+         1616 ms  TranscriptRevision  interim: We want to move our mo
+         1929 ms  TranscriptRevision  interim: We want to move our monolith
+         2407 ms  TranscriptRevision  interim: We want to move our monolithe to my
+         2408 ms  DraftStarted #2  8 words, 110 max tokens
+         2411 ms  DraftCancelled #1  superseded or outdated
+         2676 ms  TranscriptRevision  interim: We want to move our monolithe to my crow ser
+         2910 ms  TranscriptRevision  interim: We want to move our monolithe to my crow services
+         3125 ms  TranscriptRevision  final: We want to move our monolithe to my crow services
+         4686 ms  TranscriptRevision  interim: Is that a
+         5024 ms  TranscriptRevision  interim: Is that a good ide
+         5025 ms  DraftStarted #3  15 words, 110 max tokens
+         5028 ms  DraftCancelled #2  superseded or outdated
+         5254 ms  TranscriptRevision  interim: Is that a good idea for
+         5595 ms  TranscriptRevision  interim: Is that a good idea for a tea
+         5851 ms  TranscriptRevision  interim: Is that a good idea for a team of
+         6245 ms  TranscriptRevision  interim: Is that a good idea for a team of four de
+         6518 ms  TranscriptRevision  interim: Is that a good idea for a team of four develo
+         6519 ms  DraftStarted #4  21 words, 110 max tokens
+         6520 ms  DraftCancelled #3  superseded or outdated
+         7009 ms  TranscriptRevision  final: Is that a good idea for a team of four developers
+         7234 ms  F8
+        10755 ms  FirstToken #4
+        10755 ms  FirstRenderedAnswer #4
+        18879 ms  DraftCompleted #4
+[tts-en-scn-en16] first partial 1057 ms · final 694 ms after speech end · F8 → streaming, first text 2512 ms, complete 8277 ms · drafts 3, cancelled 2
+   heard:  Our darker images are almost too gigabites How can we make them smaller
+   answer: We can compress the image size by using image optimization tools.
+   complete answer ready 9260 ms after the customer stopped
+   at F8: last draft (#3) started 491 ms before F8 and was still generating; last transcript revision 308 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+         1038 ms  FirstPartialTranscript
+         1038 ms  TranscriptRevision  interim: Our dark
+         1038 ms  IntentDetected  Information
+         1259 ms  TranscriptRevision  interim: Our darker image
+         1571 ms  TranscriptRevision  interim: Our darker images
+         1937 ms  TranscriptRevision  interim: Our darker images are almost
+         2543 ms  TranscriptRevision  interim: Our darker images are almost too gig
+         2544 ms  DraftStarted #1  7 words, 110 max tokens
+         2935 ms  TranscriptRevision  interim: Our darker images are almost too gigabit
+         3352 ms  TranscriptRevision  final: Our darker images are almost too gigabites
+         4341 ms  TranscriptRevision  interim: How
+         4820 ms  TranscriptRevision  interim: How can we
+         4827 ms  DraftStarted #2  10 words, 110 max tokens
+         4841 ms  DraftCancelled #1  superseded or outdated
+         5043 ms  TranscriptRevision  interim: How can we make
+         5323 ms  TranscriptRevision  interim: How can we make them
+         5631 ms  TranscriptRevision  interim: How can we make them small
+         5631 ms  DraftStarted #3  13 words, 110 max tokens
+         5632 ms  DraftCancelled #2  superseded or outdated
+         5814 ms  TranscriptRevision  final: How can we make them smaller
+         6122 ms  F8
+         8634 ms  FirstToken #3
+         8634 ms  FirstRenderedAnswer #3
+        14379 ms  DraftCompleted #3
+[tts-en-scn-en17] first partial 688 ms · final 735 ms after speech end · F8 → streaming, first text 3933 ms, complete 13575 ms · drafts 5, cancelled 4
+   heard:  We need an io's up Actually No Sorry And droid first Most of our drivers use android phones
+   answer: Sure, I understand. We're looking to upgrade our current system to an io's up first. Is uptime or cost the priority for you?
+   complete answer ready 14574 ms after the customer stopped
+   at F8: last draft (#5) started 1833 ms before F8 and was still generating; last transcript revision 277 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          668 ms  FirstPartialTranscript
+          668 ms  TranscriptRevision  interim: We
+          668 ms  IntentDetected  Information
+          957 ms  TranscriptRevision  interim: We need
+         1291 ms  TranscriptRevision  interim: We need an io
+         1292 ms  DraftStarted #1  4 words, 110 max tokens
+         1830 ms  TranscriptRevision  final: We need an io's up
+         2898 ms  TranscriptRevision  interim: Act
+         2899 ms  DraftStarted #2  7 words, 110 max tokens
+         2902 ms  DraftCancelled #1  superseded or outdated
+         3221 ms  TranscriptRevision  interim: Actual
+         3475 ms  TranscriptRevision  final: Actually
+         4196 ms  TranscriptRevision  interim: No
+         4196 ms  DraftStarted #3  8 words, 110 max tokens
+         4198 ms  DraftCancelled #2  superseded or outdated
+         4434 ms  TranscriptRevision  final: No
+         5189 ms  TranscriptRevision  interim: Sor
+         5673 ms  TranscriptRevision  interim: Sorry
+         6042 ms  TranscriptRevision  final: Sorry
+         6216 ms  TranscriptRevision  interim: And
+         6723 ms  TranscriptRevision  interim: And droid
+         7135 ms  TranscriptRevision  interim: And droid first
+         7136 ms  DraftStarted #4  12 words, 110 max tokens
+         7136 ms  DraftCancelled #3  superseded or outdated
+         7448 ms  TranscriptRevision  final: And droid first
+         7940 ms  TranscriptRevision  interim: Most
+         8279 ms  TranscriptRevision  interim: Most of our
+         8599 ms  TranscriptRevision  interim: Most of our dri
+         8600 ms  DraftStarted #5  16 words, 110 max tokens
+         8628 ms  DraftCancelled #4  superseded or outdated
+         9058 ms  TranscriptRevision  interim: Most of our drivers
+         9146 ms  TranscriptRevision  interim: Most of our drivers use and
+         9466 ms  TranscriptRevision  interim: Most of our drivers use android
+         9791 ms  TranscriptRevision  interim: Most of our drivers use android phone
+        10155 ms  TranscriptRevision  final: Most of our drivers use android phones
+        10433 ms  F8
+        14366 ms  FirstToken #5
+        14366 ms  FirstRenderedAnswer #5
+        23993 ms  DraftCompleted #5
+[tts-en-scn-en18] first partial 624 ms · final 695 ms after speech end · F8 → streaming, first text 1937 ms, complete 11852 ms · drafts 3, cancelled 2
+   heard:  The budget is around ten thousand Well May be closer to fifteen if the scope is right
+   answer: Sure, the budget is around ten thousand. Well, it may be closer to fifteen if we need to consider additional features or upgrades.
+   complete answer ready 12840 ms after the customer stopped
+   at F8: last draft (#3) started 1312 ms before F8 and was still generating; last transcript revision 309 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          603 ms  FirstPartialTranscript
+          603 ms  TranscriptRevision  interim: The
+          603 ms  IntentDetected  Information
+          964 ms  TranscriptRevision  interim: The budget
+         1257 ms  TranscriptRevision  interim: The budget is
+         1614 ms  TranscriptRevision  interim: The budget is around
+         1615 ms  DraftStarted #1  4 words, 110 max tokens
+         2120 ms  TranscriptRevision  interim: The budget is around ten
+         2279 ms  TranscriptRevision  interim: The budget is around ten thousa
+         2588 ms  TranscriptRevision  final: The budget is around ten thousand
+         3634 ms  TranscriptRevision  final: Well
+         4437 ms  TranscriptRevision  interim: May be
+         4437 ms  DraftStarted #2  9 words, 110 max tokens
+         4442 ms  DraftCancelled #1  superseded or outdated
+         4572 ms  TranscriptRevision  interim: May be clo
+         4893 ms  TranscriptRevision  interim: May be closer to
+         5243 ms  TranscriptRevision  interim: May be closer to fifteen
+         5563 ms  TranscriptRevision  interim: May be closer to fifteen if
+         5570 ms  DraftStarted #3  13 words, 110 max tokens
+         5572 ms  DraftCancelled #2  superseded or outdated
+         5868 ms  TranscriptRevision  interim: May be closer to fifteen if the scope
+         6255 ms  TranscriptRevision  interim: May be closer to fifteen if the scope is
+         6574 ms  TranscriptRevision  final: May be closer to fifteen if the scope is right
+         6883 ms  F8
+         8819 ms  FirstToken #3
+         8819 ms  FirstRenderedAnswer #3
+        18719 ms  DraftCompleted #3
+[tts-en-scn-en19] first partial 938 ms · final 798 ms after speech end · F8 → streaming, first text 3713 ms, complete 16950 ms · drafts 3, cancelled 2
+   heard:  We use my escuele I mean We used to Now everything is on post grass
+   answer: Sure, it sounds like you're looking for a more comprehensive hosting solution, right?
+   complete answer ready 17951 ms after the customer stopped
+   at F8: last draft (#3) started 487 ms before F8 and was still generating; last transcript revision 212 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          931 ms  FirstPartialTranscript
+          931 ms  TranscriptRevision  interim: We
+          931 ms  IntentDetected  Information
+         1129 ms  TranscriptRevision  interim: We use
+         1351 ms  TranscriptRevision  interim: We use my
+         1600 ms  TranscriptRevision  interim: We use my escue
+         1955 ms  TranscriptRevision  final: We use my escuele
+         2490 ms  DraftStarted #1  4 words, 110 max tokens
+         2717 ms  TranscriptRevision  interim: I
+         3475 ms  TranscriptRevision  final: I mean
+         3829 ms  TranscriptRevision  interim: We
+         4270 ms  TranscriptRevision  interim: We used
+         4519 ms  TranscriptRevision  final: We used to
+         5220 ms  TranscriptRevision  interim: Now
+         5221 ms  DraftStarted #2  10 words, 110 max tokens
+         5225 ms  DraftCancelled #1  superseded or outdated
+         5600 ms  TranscriptRevision  interim: Now everyth
+         5977 ms  TranscriptRevision  interim: Now everything is
+         6145 ms  TranscriptRevision  interim: Now everything is on
+         6486 ms  TranscriptRevision  interim: Now everything is on post
+         6803 ms  TranscriptRevision  interim: Now everything is on post gra
+         6804 ms  DraftStarted #3  15 words, 110 max tokens
+         6806 ms  DraftCancelled #2  superseded or outdated
+         7078 ms  TranscriptRevision  final: Now everything is on post grass
+         7290 ms  F8
+        11002 ms  FirstToken #3
+        11003 ms  FirstRenderedAnswer #3
+        17503 ms  DraftCancelled #3  echoed the customer
+        17756 ms  FirstToken #3
+        24230 ms  DraftCompleted #3
+[tts-en-scn-en20] first partial 725 ms · final 864 ms after speech end · F8 → streaming, first text 2547 ms, complete 9794 ms · drafts 7, cancelled 6
+   heard:  So the problem is that our check out Weight Let me back up Our payment provider is stripe and some payments fail silently Can you look into that
+   answer: Sure, I can look into it. Could you please provide more details on what exactly happens?
+   complete answer ready 10783 ms after the customer stopped
+   at F8: last draft (#7) started 713 ms before F8 and was still generating; last transcript revision 142 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          705 ms  FirstPartialTranscript
+          705 ms  TranscriptRevision  interim: So
+          706 ms  IntentDetected  Information
+          987 ms  TranscriptRevision  interim: So the
+         1289 ms  TranscriptRevision  interim: So the problem
+         1599 ms  TranscriptRevision  interim: So the problem is that
+         1599 ms  DraftStarted #1  5 words, 110 max tokens
+         1926 ms  TranscriptRevision  interim: So the problem is that our
+         2239 ms  TranscriptRevision  interim: So the problem is that our check
+         2504 ms  TranscriptRevision  final: So the problem is that our check out
+         2505 ms  DraftStarted #2  8 words, 110 max tokens
+         2507 ms  DraftCancelled #1  superseded or outdated
+         3594 ms  TranscriptRevision  final: Weight
+         4279 ms  TranscriptRevision  interim: Let
+         4552 ms  TranscriptRevision  interim: Let me
+         4553 ms  DraftStarted #3  11 words, 110 max tokens
+         4554 ms  DraftCancelled #2  superseded or outdated
+         5111 ms  TranscriptRevision  final: Let me back up
+         6240 ms  TranscriptRevision  interim: Our
+         6241 ms  DraftStarted #4  14 words, 110 max tokens
+         6242 ms  DraftCancelled #3  superseded or outdated
+         6520 ms  TranscriptRevision  interim: Our payment
+         6847 ms  TranscriptRevision  interim: Our payment prov
+         7184 ms  TranscriptRevision  interim: Our payment provider
+         7506 ms  TranscriptRevision  interim: Our payment provider is stri
+         7507 ms  DraftStarted #5  18 words, 110 max tokens
+         7511 ms  DraftCancelled #4  superseded or outdated
+         7917 ms  TranscriptRevision  interim: Our payment provider is stripe
+         8129 ms  TranscriptRevision  interim: Our payment provider is stripe and some pa
+         8130 ms  DraftStarted #6  21 words, 110 max tokens
+         8131 ms  DraftCancelled #5  superseded or outdated
+         8499 ms  TranscriptRevision  interim: Our payment provider is stripe and some payments
+         8754 ms  TranscriptRevision  interim: Our payment provider is stripe and some payments fail
+         9130 ms  TranscriptRevision  interim: Our payment provider is stripe and some payments fail sil
+         9498 ms  TranscriptRevision  interim: … payment provider is stripe and some payments fail silently
+         9665 ms  TranscriptRevision  final: … payment provider is stripe and some payments fail silently
+        10690 ms  TranscriptRevision  interim: Can
+        10978 ms  TranscriptRevision  interim: Can you look
+        11372 ms  TranscriptRevision  interim: Can you look into
+        11373 ms  DraftStarted #7  27 words, 110 max tokens
+        11374 ms  DraftCancelled #6  superseded or outdated
+        11642 ms  TranscriptRevision  interim: Can you look into that
+        11944 ms  TranscriptRevision  final: Can you look into that
+        12085 ms  F8
+        14632 ms  FirstToken #7
+        14632 ms  FirstRenderedAnswer #7
+        21862 ms  DraftCompleted #7
+[tts-en-scn-en21] first partial 685 ms · final 752 ms after speech end · F8 → streaming, first text 4085 ms, complete 17338 ms · drafts 4, cancelled 3
+   heard:  We were thinking about H m m O k the real question is whether you can maintain the up after launch
+   answer: Sure, I can maintain the uptime after launch. Just let me know what specific details you have, like the domain names or the service you're using.
+   complete answer ready 18328 ms after the customer stopped
+   at F8: last draft (#4) started 448 ms before F8 and was still generating; last transcript revision 249 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          664 ms  FirstPartialTranscript
+          664 ms  TranscriptRevision  interim: We
+          664 ms  IntentDetected  Information
+         1012 ms  TranscriptRevision  interim: We were think
+         1416 ms  TranscriptRevision  interim: We were thinking
+         1894 ms  TranscriptRevision  final: We were thinking about
+         2369 ms  TranscriptRevision  interim: H
+         2748 ms  TranscriptRevision  interim: H m
+         3044 ms  TranscriptRevision  final: H m m
+         3045 ms  DraftStarted #1  7 words, 110 max tokens
+         3724 ms  TranscriptRevision  interim: O
+         4342 ms  TranscriptRevision  interim: O k
+         4639 ms  TranscriptRevision  interim: O k the
+         4984 ms  TranscriptRevision  interim: O k the real
+         5296 ms  TranscriptRevision  interim: O k the real ques
+         5296 ms  DraftStarted #2  12 words, 110 max tokens
+         5302 ms  DraftCancelled #1  superseded or outdated
+         5658 ms  TranscriptRevision  interim: O k the real question is
+         5967 ms  TranscriptRevision  interim: O k the real question is whether you
+         6328 ms  TranscriptRevision  interim: O k the real question is whether you can
+         6765 ms  TranscriptRevision  interim: O k the real question is whether you can maintain
+         6765 ms  DraftStarted #3  17 words, 110 max tokens
+         6767 ms  DraftCancelled #2  superseded or outdated
+         6934 ms  TranscriptRevision  interim: O k the real question is whether you can maintain the
+         7226 ms  TranscriptRevision  interim: … the real question is whether you can maintain the up after
+         7568 ms  TranscriptRevision  interim: …e real question is whether you can maintain the up after la
+         7910 ms  TranscriptRevision  interim: …al question is whether you can maintain the up after launch
+         7911 ms  DraftStarted #4  21 words, 110 max tokens
+         7913 ms  DraftCancelled #3  superseded or outdated
+         8110 ms  TranscriptRevision  final: …al question is whether you can maintain the up after launch
+         8359 ms  F8
+        12444 ms  FirstToken #4
+        12444 ms  FirstRenderedAnswer #4
+        25686 ms  DraftCompleted #4
+[tts-en-scn-en22] first partial 676 ms · final 690 ms after speech end · F8 → streaming, first text 4047 ms, complete 10927 ms · drafts 2, cancelled 1
+   heard:  We need something that can You know Like Handle the bookings end
+   answer: Sure, I can provide guidance on how to handle the book.
+   complete answer ready 11912 ms after the customer stopped
+   at F8: last draft (#2) started 766 ms before F8 and was still generating; last transcript revision 307 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          656 ms  FirstPartialTranscript
+          656 ms  TranscriptRevision  interim: We
+          656 ms  IntentDetected  Information
+          929 ms  TranscriptRevision  interim: We need
+         1311 ms  TranscriptRevision  interim: We need something
+         1596 ms  TranscriptRevision  interim: We need something that
+         1597 ms  DraftStarted #1  4 words, 110 max tokens
+         2137 ms  TranscriptRevision  final: We need something that can
+         2998 ms  TranscriptRevision  interim: You know
+         3289 ms  TranscriptRevision  final: You know
+         4167 ms  TranscriptRevision  interim: Like
+         4365 ms  TranscriptRevision  final: Like
+         4982 ms  TranscriptRevision  interim: Handle
+         5613 ms  TranscriptRevision  interim: Handle the book
+         5614 ms  DraftStarted #2  11 words, 110 max tokens
+         5617 ms  DraftCancelled #1  superseded or outdated
+         5770 ms  TranscriptRevision  interim: Handle the booking
+         5904 ms  TranscriptRevision  interim: Handle the bookings
+         6073 ms  TranscriptRevision  final: Handle the bookings end
+         6380 ms  F8
+        10427 ms  FirstToken #2
+        10427 ms  FirstRenderedAnswer #2
+        17291 ms  DraftCompleted #2
+[tts-en-scn-en23] first partial 713 ms · final 825 ms after speech end · F8 → streaming, first text 1381 ms, complete 7074 ms · drafts 1, cancelled 0
+   heard:  The dash board should show the sails in the
+   answer: Sure, the dashboard should reflect real-time data and analytics.
+   complete answer ready 8074 ms after the customer stopped
+   at F8: last draft (#1) started 1081 ms before F8 and was still generating; last transcript revision 195 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          695 ms  FirstPartialTranscript
+          695 ms  TranscriptRevision  interim: The
+          695 ms  IntentDetected  Information
+         1100 ms  TranscriptRevision  interim: The dash
+         1249 ms  TranscriptRevision  interim: The dash board
+         1573 ms  TranscriptRevision  interim: The dash board should show
+         1940 ms  TranscriptRevision  interim: The dash board should show the sa
+         1940 ms  DraftStarted #1  7 words, 110 max tokens
+         2248 ms  TranscriptRevision  interim: The dash board should show the sails
+         2590 ms  TranscriptRevision  interim: The dash board should show the sails in the
+         2826 ms  TranscriptRevision  final: The dash board should show the sails in the
+         3021 ms  F8
+         4402 ms  FirstToken #1
+         4403 ms  FirstRenderedAnswer #1
+        10075 ms  DraftCompleted #1
+[tts-en-scn-en24] first partial 656 ms · final 727 ms after speech end · F8 → streaming, first text 1230 ms, complete 10458 ms · drafts 1, cancelled 0
+   heard:  And for the mobile version we were thinking may be
+   answer: Sure, I can help with that. Could you please tell me more about the specific features or functionalities you need for the mobile version?
+   complete answer ready 11463 ms after the customer stopped
+   at F8: last draft (#1) started 1288 ms before F8 and was still generating; last transcript revision 279 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          642 ms  FirstPartialTranscript
+          642 ms  TranscriptRevision  interim: And
+          642 ms  IntentDetected  Information
+         1045 ms  TranscriptRevision  interim: And for the
+         1316 ms  TranscriptRevision  interim: And for the mobile
+         1655 ms  TranscriptRevision  interim: And for the mobile version
+         1877 ms  TranscriptRevision  interim: And for the mobile version we were
+         1878 ms  DraftStarted #1  7 words, 110 max tokens
+         2212 ms  TranscriptRevision  interim: And for the mobile version we were think
+         2562 ms  TranscriptRevision  interim: And for the mobile version we were thinking may
+         2887 ms  TranscriptRevision  final: And for the mobile version we were thinking may be
+         3166 ms  F8
+         4396 ms  FirstToken #1
+         4396 ms  FirstRenderedAnswer #1
+        13623 ms  DraftCompleted #1
+[tts-en-scn-en25] first partial 694 ms · final 820 ms after speech end · F8 → streaming, first text 2556 ms, complete 13269 ms · drafts 4, cancelled 3
+   heard:  Honestly our budget is tight About five thousand dollars Is an envy p with a mobile ap and an admund panel realistic
+   answer: Sure, I understand. A budget of five thousand dollars would be tight for a project like this, especially with mobile app and ADMUNDPA. Is there anything specific about this project that you're looking for?
+   complete answer ready 14262 ms after the customer stopped
+   at F8: last draft (#4) started 1287 ms before F8 and was still generating; last transcript revision 188 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          674 ms  FirstPartialTranscript
+          674 ms  TranscriptRevision  interim: Hon
+          674 ms  IntentDetected  Information
+          966 ms  TranscriptRevision  interim: Honestly
+         1267 ms  TranscriptRevision  interim: Honestly our bud
+         1575 ms  TranscriptRevision  interim: Honestly our budget
+         1965 ms  TranscriptRevision  interim: Honestly our budget is tight
+         1965 ms  DraftStarted #1  5 words, 110 max tokens
+         2226 ms  TranscriptRevision  final: Honestly our budget is tight
+         2867 ms  TranscriptRevision  interim: About
+         3217 ms  TranscriptRevision  interim: About fi
+         3514 ms  TranscriptRevision  interim: About five thous
+         3515 ms  DraftStarted #2  8 words, 110 max tokens
+         3516 ms  DraftCancelled #1  superseded or outdated
+         3791 ms  TranscriptRevision  interim: About five thousand do
+         4190 ms  TranscriptRevision  interim: About five thousand dollar
+         4616 ms  TranscriptRevision  final: About five thousand dollars
+         5599 ms  TranscriptRevision  interim: Is
+         5924 ms  TranscriptRevision  interim: Is an en
+         6266 ms  TranscriptRevision  interim: Is an envy
+         6512 ms  TranscriptRevision  interim: Is an envy p with a
+         6513 ms  DraftStarted #3  15 words, 110 max tokens
+         6545 ms  DraftCancelled #2  superseded or outdated
+         6958 ms  TranscriptRevision  interim: Is an envy p with a mobile
+         7263 ms  TranscriptRevision  interim: Is an envy p with a mobile ap and
+         7526 ms  TranscriptRevision  interim: Is an envy p with a mobile ap and an ad
+         7739 ms  TranscriptRevision  interim: Is an envy p with a mobile ap and an admund pa
+         7740 ms  DraftStarted #4  21 words, 110 max tokens
+         7742 ms  DraftCancelled #3  superseded or outdated
+         8171 ms  TranscriptRevision  interim: Is an envy p with a mobile ap and an admund panel re
+         8575 ms  TranscriptRevision  interim: Is an envy p with a mobile ap and an admund panel realist
+         8839 ms  TranscriptRevision  final: Is an envy p with a mobile ap and an admund panel realistic
+         9027 ms  F8
+        11582 ms  FirstToken #4
+        11582 ms  FirstRenderedAnswer #4
+        22281 ms  DraftCompleted #4
+[tts-en-scn-en26] first partial 834 ms · final 931 ms after speech end · F8 → streaming, first text 2347 ms, complete 8471 ms · drafts 3, cancelled 2
+   heard:  We have an investor demo in six weeks Could we have something working by then
+   answer: Sure, I can work on the demo in six weeks.
+   complete answer ready 9467 ms after the customer stopped
+   at F8: last draft (#3) started 428 ms before F8 and was still generating; last transcript revision 85 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          815 ms  FirstPartialTranscript
+          815 ms  TranscriptRevision  interim: We
+          815 ms  IntentDetected  Information
+          997 ms  TranscriptRevision  interim: We have
+         1246 ms  TranscriptRevision  interim: We have an inve
+         1660 ms  TranscriptRevision  interim: We have an investor de
+         1921 ms  TranscriptRevision  interim: We have an investor demo
+         2249 ms  TranscriptRevision  interim: We have an investor demo in six
+         2250 ms  DraftStarted #1  7 words, 110 max tokens
+         2559 ms  TranscriptRevision  interim: We have an investor demo in six we
+         3050 ms  TranscriptRevision  final: We have an investor demo in six weeks
+         3964 ms  TranscriptRevision  interim: Could
+         4303 ms  TranscriptRevision  interim: Could we have
+         4307 ms  DraftStarted #2  11 words, 110 max tokens
+         4309 ms  DraftCancelled #1  superseded or outdated
+         4590 ms  TranscriptRevision  interim: Could we have something
+         5560 ms  TranscriptRevision  interim: Could we have something working
+         5746 ms  TranscriptRevision  interim: Could we have something working by
+         5746 ms  DraftStarted #3  14 words, 110 max tokens
+         6088 ms  DraftCancelled #2  superseded or outdated
+         6089 ms  TranscriptRevision  final: Could we have something working by then
+         6174 ms  F8
+         8521 ms  FirstToken #3
+         8521 ms  FirstRenderedAnswer #3
+        14625 ms  DraftCompleted #3
+[tts-en-scn-en27] first partial 649 ms · final 792 ms after speech end · F8 → streaming, first text 5125 ms, complete 11417 ms · drafts 4, cancelled 3
+   heard:  The last agency we hired missed every deadline How do you make sure that doesn't happen again
+   answer: To ensure we don't miss deadlines, we'll have regular check-ins, set clear expectations, and stay on top of progress.
+   complete answer ready 12411 ms after the customer stopped
+   at F8: last draft (#4) started 924 ms before F8 and was still generating; last transcript revision 214 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          628 ms  FirstPartialTranscript
+          628 ms  TranscriptRevision  interim: The
+          628 ms  IntentDetected  Information
+          979 ms  TranscriptRevision  interim: The last
+         1405 ms  TranscriptRevision  interim: The last agen
+         1770 ms  TranscriptRevision  interim: The last agency
+         1920 ms  TranscriptRevision  interim: The last agency we hired
+         2406 ms  TranscriptRevision  interim: The last agency we hired miss
+         2690 ms  TranscriptRevision  interim: The last agency we hired missed every
+         2691 ms  DraftStarted #1  7 words, 110 max tokens
+         3029 ms  TranscriptRevision  interim: The last agency we hired missed every dead
+         3371 ms  TranscriptRevision  final: The last agency we hired missed every deadline
+         3371 ms  DraftStarted #2  8 words, 110 max tokens
+         3376 ms  DraftCancelled #1  superseded or outdated
+         4413 ms  TranscriptRevision  interim: How
+         4696 ms  TranscriptRevision  interim: How do you
+         5095 ms  TranscriptRevision  interim: How do you make
+         5096 ms  DraftStarted #3  12 words, 110 max tokens
+         5099 ms  DraftCancelled #2  superseded or outdated
+         5387 ms  TranscriptRevision  interim: How do you make sure
+         5675 ms  TranscriptRevision  interim: How do you make sure that does
+         6062 ms  TranscriptRevision  interim: How do you make sure that doesn't ha
+         6062 ms  DraftStarted #4  17 words, 110 max tokens
+         6063 ms  DraftCancelled #3  superseded or outdated
+         6339 ms  TranscriptRevision  interim: How do you make sure that doesn't happen
+         6772 ms  TranscriptRevision  final: How do you make sure that doesn't happen again
+         6986 ms  F8
+        12111 ms  FirstToken #4
+        12111 ms  FirstRenderedAnswer #4
+        18391 ms  DraftCompleted #4
+[tts-en-scn-en28] first partial 1005 ms · final 1042 ms after speech end · F8 → streaming, first text 1412 ms, complete 6096 ms · drafts 3, cancelled 2
+   heard:  Were worried about security We handle patient data How would you deal with that
+   answer: Sure, I can handle security measures to ensure the protection of patient data.
+   complete answer ready 7095 ms after the customer stopped
+   at F8: last draft (#3) started 1325 ms before F8 and was still generating; last transcript revision 179 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          985 ms  FirstPartialTranscript
+          985 ms  TranscriptRevision  interim: Were wor
+          985 ms  IntentDetected  Question
+         1251 ms  TranscriptRevision  interim: Were worried about
+         1556 ms  TranscriptRevision  interim: Were worried about se
+         1557 ms  DraftStarted #1  4 words, 110 max tokens
+         1953 ms  TranscriptRevision  interim: Were worried about security
+         2134 ms  TranscriptRevision  final: Were worried about security
+         2938 ms  TranscriptRevision  interim: We
+         3370 ms  TranscriptRevision  interim: We handle
+         3601 ms  TranscriptRevision  interim: We handle pati
+         3602 ms  DraftStarted #2  7 words, 110 max tokens
+         3612 ms  DraftCancelled #1  superseded or outdated
+         3861 ms  TranscriptRevision  interim: We handle patient da
+         4188 ms  TranscriptRevision  final: We handle patient data
+         5244 ms  TranscriptRevision  interim: How
+         5534 ms  TranscriptRevision  interim: How would you
+         5534 ms  DraftStarted #3  11 words, 110 max tokens
+         5536 ms  DraftCancelled #2  superseded or outdated
+         5907 ms  TranscriptRevision  interim: How would you deal
+         6237 ms  TranscriptRevision  interim: How would you deal with
+         6681 ms  TranscriptRevision  interim: How would you deal with that
+         6860 ms  F8
+         6901 ms  TranscriptRevision  final: How would you deal with that
+         8271 ms  FirstToken #3
+         8271 ms  FirstRenderedAnswer #3
+        12953 ms  DraftCompleted #3
+[tts-en-scn-en29] first partial 663 ms · final 760 ms after speech end · F8 → streaming, first text 3697 ms, complete 9737 ms · drafts 2, cancelled 1
+   heard:  What happens if you get sick or disappear in the middle of the project
+   answer: If I get sick or dis, I'll take some time off and have someone else handle the call.
+   complete answer ready 10738 ms after the customer stopped
+   at F8: last draft (#2) started 1687 ms before F8 and was still generating; last transcript revision 242 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          643 ms  FirstPartialTranscript
+          643 ms  TranscriptRevision  interim: What
+          643 ms  IntentDetected  Question
+          981 ms  TranscriptRevision  interim: What happen
+         1265 ms  TranscriptRevision  interim: What happens if you
+         1265 ms  DraftStarted #1  4 words, 110 max tokens
+         1719 ms  TranscriptRevision  interim: What happens if you get
+         1952 ms  TranscriptRevision  interim: What happens if you get sick or
+         2573 ms  TranscriptRevision  interim: What happens if you get sick or dis
+         2575 ms  DraftStarted #2  8 words, 110 max tokens
+         2576 ms  DraftCancelled #1  superseded or outdated
+         2728 ms  TranscriptRevision  interim: What happens if you get sick or disappear
+         2914 ms  TranscriptRevision  interim: What happens if you get sick or disappear in the mid
+         3264 ms  TranscriptRevision  interim: What happens if you get sick or disappear in the middle of
+         3537 ms  TranscriptRevision  interim: …ppens if you get sick or disappear in the middle of the pro
+         4019 ms  TranscriptRevision  final: …s if you get sick or disappear in the middle of the project
+         4262 ms  F8
+         7959 ms  FirstToken #2
+         7959 ms  FirstRenderedAnswer #2
+        13997 ms  DraftCompleted #2
+[tts-en-scn-en30] first partial 810 ms · final 738 ms after speech end · F8 → streaming, first text 2289 ms, complete 8295 ms · drafts 4, cancelled 3
+   heard:  Can you integrate our e r p with sales force so sails orders flow automatically
+   answer: Sure, I can integrate your ERP with Salesforce, ensuring orders flow automatically.
+   complete answer ready 9278 ms after the customer stopped
+   at F8: last draft (#4) started 960 ms before F8 and was still generating; last transcript revision 262 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          791 ms  FirstPartialTranscript
+          791 ms  TranscriptRevision  interim: Can
+          791 ms  IntentDetected  Question
+         1015 ms  TranscriptRevision  interim: Can you
+         1293 ms  TranscriptRevision  interim: Can you integrate
+         1599 ms  TranscriptRevision  interim: Can you integrate our
+         1599 ms  DraftStarted #1  4 words, 110 max tokens
+         1957 ms  TranscriptRevision  interim: Can you integrate our e r
+         2282 ms  TranscriptRevision  interim: Can you integrate our e r p with
+         2282 ms  DraftStarted #2  8 words, 110 max tokens
+         2293 ms  DraftCancelled #1  superseded or outdated
+         2583 ms  TranscriptRevision  interim: Can you integrate our e r p with sale
+         2901 ms  TranscriptRevision  interim: Can you integrate our e r p with sales for
+         3252 ms  TranscriptRevision  interim: Can you integrate our e r p with sales force so
+         3564 ms  TranscriptRevision  interim: Can you integrate our e r p with sales force so sails
+         3570 ms  DraftStarted #3  12 words, 110 max tokens
+         3596 ms  DraftCancelled #2  superseded or outdated
+         3859 ms  TranscriptRevision  interim: Can you integrate our e r p with sales force so sails ord
+         4223 ms  TranscriptRevision  interim: …u integrate our e r p with sales force so sails orders flow
+         4520 ms  TranscriptRevision  interim: …tegrate our e r p with sales force so sails orders flow aut
+         4520 ms  DraftStarted #4  15 words, 110 max tokens
+         4523 ms  DraftCancelled #3  superseded or outdated
+         4816 ms  TranscriptRevision  interim: …ate our e r p with sales force so sails orders flow automat
+         5218 ms  TranscriptRevision  final: …r e r p with sales force so sails orders flow automatically
+         5481 ms  F8
+         7769 ms  FirstToken #4
+         7769 ms  FirstRenderedAnswer #4
+        13758 ms  DraftCompleted #4
+[tts-en-scn-en31] first partial 621 ms · final 813 ms after speech end · F8 → streaming, first text 1410 ms, complete 8840 ms · drafts 4, cancelled 3
+   heard:  We want an a I trot but that answers customer questions from our documentation How would that work
+   answer: I'm glad to hear that. If you could provide some more details about your needs, it would help me better understand how to tailor the solution.
+   complete answer ready 9844 ms after the customer stopped
+   at F8: last draft (#4) started 923 ms before F8 and was still generating; last transcript revision 210 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          602 ms  FirstPartialTranscript
+          602 ms  TranscriptRevision  interim: We
+          602 ms  IntentDetected  Information
+          922 ms  TranscriptRevision  interim: We want
+         1282 ms  TranscriptRevision  interim: We want an a
+         1283 ms  DraftStarted #1  4 words, 110 max tokens
+         1598 ms  TranscriptRevision  interim: We want an a I tro
+         1952 ms  TranscriptRevision  interim: We want an a I trot but
+         2305 ms  TranscriptRevision  interim: We want an a I trot but that answer
+         2547 ms  TranscriptRevision  interim: We want an a I trot but that answers
+         2888 ms  TranscriptRevision  interim: We want an a I trot but that answers custom
+         2889 ms  DraftStarted #2  10 words, 110 max tokens
+         2890 ms  DraftCancelled #1  superseded or outdated
+         3228 ms  TranscriptRevision  interim: We want an a I trot but that answers customer que
+         3577 ms  TranscriptRevision  interim: We want an a I trot but that answers customer questions
+         3849 ms  TranscriptRevision  interim: …nt an a I trot but that answers customer questions from our
+         3850 ms  DraftStarted #3  13 words, 110 max tokens
+         3851 ms  DraftCancelled #2  superseded or outdated
+         4225 ms  TranscriptRevision  interim: …n a I trot but that answers customer questions from our doc
+         4517 ms  TranscriptRevision  interim: … trot but that answers customer questions from our document
+         4847 ms  TranscriptRevision  interim: … but that answers customer questions from our documentation
+         4991 ms  TranscriptRevision  final: … but that answers customer questions from our documentation
+         6105 ms  TranscriptRevision  interim: How
+         6440 ms  TranscriptRevision  interim: How would
+         6441 ms  DraftStarted #4  16 words, 110 max tokens
+         6442 ms  DraftCancelled #3  superseded or outdated
+         6764 ms  TranscriptRevision  interim: How would that
+         7154 ms  TranscriptRevision  final: How would that work
+         7364 ms  F8
+         8774 ms  FirstToken #4
+         8774 ms  FirstRenderedAnswer #4
+        16185 ms  DraftCompleted #4
+[tts-en-scn-en32] first partial 620 ms · final 693 ms after speech end · F8 → streaming, first text 922 ms, complete 7599 ms · drafts 1, cancelled 0
+   heard:  Do you sign and d e s
+   answer: Sure, I can sign and document your agreements, usually using standard templates that fit your needs.
+   complete answer ready 8588 ms after the customer stopped
+   at F8: last draft (#1) started 756 ms before F8 and was still generating; last transcript revision 312 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          600 ms  FirstPartialTranscript
+          600 ms  TranscriptRevision  interim: Do
+          600 ms  IntentDetected  Question
+          924 ms  TranscriptRevision  interim: Do you sign
+         1549 ms  TranscriptRevision  interim: Do you sign and d
+         1549 ms  DraftStarted #1  5 words, 110 max tokens
+         1992 ms  TranscriptRevision  final: Do you sign and d e s
+         2305 ms  F8
+         3227 ms  FirstToken #1
+         3227 ms  FirstRenderedAnswer #1
+         9887 ms  DraftCompleted #1
+[tts-en-scn-en33] first partial 973 ms · final 699 ms after speech end · F8 → streaming, first text 464 ms, complete 10267 ms · drafts 6, cancelled 5
+   heard:  Ride now our support team answers around three hundred emiles a day Many are the same questions about delivery times and returns And we'd like to reduce that load without making customers feel ignored What would you suggest
+   answer: Sure, the support team handles around three hundred emails a day, many of which are about delivery times and returns. We'd like to reduce that load without adding more staff.
+   complete answer ready 11254 ms after the customer stopped
+   at F8: last draft (#6) started 4480 ms before F8 and was still generating; last transcript revision 303 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          954 ms  FirstPartialTranscript
+          954 ms  TranscriptRevision  interim: Ride now
+          954 ms  IntentDetected  Information
+         1255 ms  TranscriptRevision  interim: Ride now our
+         1578 ms  TranscriptRevision  interim: Ride now our support
+         1914 ms  TranscriptRevision  interim: Ride now our support team
+         2244 ms  TranscriptRevision  interim: Ride now our support team answer
+         2554 ms  TranscriptRevision  interim: Ride now our support team answers aro
+         2555 ms  DraftStarted #1  7 words, 110 max tokens
+         2913 ms  TranscriptRevision  interim: Ride now our support team answers around three
+         3247 ms  TranscriptRevision  interim: Ride now our support team answers around three hundred
+         3610 ms  TranscriptRevision  interim: Ride now our support team answers around three hundred em
+         3612 ms  DraftStarted #2  10 words, 110 max tokens
+         3616 ms  DraftCancelled #1  superseded or outdated
+         3854 ms  TranscriptRevision  interim: …de now our support team answers around three hundred emiles
+         4211 ms  TranscriptRevision  interim: … our support team answers around three hundred emiles a day
+         4476 ms  TranscriptRevision  final: … our support team answers around three hundred emiles a day
+         5032 ms  TranscriptRevision  interim: Many
+         5307 ms  TranscriptRevision  interim: Many are the
+         5307 ms  DraftStarted #3  15 words, 110 max tokens
+         5310 ms  DraftCancelled #2  superseded or outdated
+         5667 ms  TranscriptRevision  interim: Many are the same
+         5930 ms  TranscriptRevision  interim: Many are the same ques
+         6275 ms  TranscriptRevision  interim: Many are the same questions
+         6608 ms  TranscriptRevision  interim: Many are the same questions about de
+         6900 ms  TranscriptRevision  interim: Many are the same questions about deliver
+         6900 ms  DraftStarted #4  19 words, 110 max tokens
+         6901 ms  DraftCancelled #3  superseded or outdated
+         7255 ms  TranscriptRevision  interim: Many are the same questions about delivery time
+         7570 ms  TranscriptRevision  interim: Many are the same questions about delivery times
+         7866 ms  TranscriptRevision  interim: Many are the same questions about delivery times and return
+         8192 ms  TranscriptRevision  interim: Many are the same questions about delivery times and returns
+         8517 ms  TranscriptRevision  final: Many are the same questions about delivery times and returns
+         9020 ms  TranscriptRevision  interim: And
+         9394 ms  TranscriptRevision  interim: And we'd like
+         9698 ms  TranscriptRevision  interim: And we'd like to re
+        10067 ms  TranscriptRevision  interim: And we'd like to reduce
+        10295 ms  TranscriptRevision  interim: And we'd like to reduce that load
+        10295 ms  DraftStarted #5  30 words, 110 max tokens
+        10297 ms  DraftCancelled #4  superseded or outdated
+        10623 ms  TranscriptRevision  interim: And we'd like to reduce that load without
+        10623 ms  DraftStarted #6  31 words, 110 max tokens
+        10625 ms  DraftCancelled #5  superseded or outdated
+        10947 ms  TranscriptRevision  interim: And we'd like to reduce that load without ma
+        11275 ms  TranscriptRevision  interim: And we'd like to reduce that load without making cu
+        11575 ms  TranscriptRevision  interim: And we'd like to reduce that load without making customers
+        11879 ms  TranscriptRevision  interim: …we'd like to reduce that load without making customers feel
+        12177 ms  TranscriptRevision  interim: …ike to reduce that load without making customers feel ignor
+        12503 ms  TranscriptRevision  final: …e to reduce that load without making customers feel ignored
+        13604 ms  TranscriptRevision  interim: What
+        13939 ms  TranscriptRevision  interim: What would
+        14236 ms  TranscriptRevision  interim: What would you su
+        14597 ms  TranscriptRevision  interim: What would you suggest
+        14800 ms  TranscriptRevision  final: What would you suggest
+        15103 ms  F8
+        15567 ms  FirstToken #6
+        15567 ms  FirstRenderedAnswer #6
+        25354 ms  DraftCompleted #6
+[tts-en-scn-en34] first partial 628 ms · final 800 ms after speech end · F8 → streaming, first text 2014 ms, complete 7397 ms · drafts 2, cancelled 1
+   heard:  If we started in january When with the first version be ready
+   answer: Sure, I can start looking after hosting in January.
+   complete answer ready 8407 ms after the customer stopped
+   at F8: last draft (#2) started 1409 ms before F8 and was still generating; last transcript revision 223 ms before F8
+   timeline:
+            0 ms  FirstCustomerAudio
+          607 ms  FirstPartialTranscript
+          607 ms  TranscriptRevision  interim: If
+          607 ms  IntentDetected  Information
+          923 ms  TranscriptRevision  interim: If we
+         1273 ms  TranscriptRevision  interim: If we started
+         1581 ms  TranscriptRevision  interim: If we started in ja
+         1884 ms  TranscriptRevision  interim: If we started in janu
+         2308 ms  TranscriptRevision  final: If we started in january
+         2880 ms  DraftStarted #1  5 words, 110 max tokens
+         2959 ms  TranscriptRevision  interim: When
+         3336 ms  TranscriptRevision  interim: When with the
+         3611 ms  TranscriptRevision  interim: When with the first
+         3613 ms  DraftStarted #2  9 words, 110 max tokens
+         3614 ms  DraftCancelled #1  superseded or outdated
+         3942 ms  TranscriptRevision  interim: When with the first version
+         4237 ms  TranscriptRevision  interim: When with the first version be
+         4542 ms  TranscriptRevision  interim: When with the first version be read
+         4799 ms  TranscriptRevision  final: When with the first version be ready
+         5022 ms  F8
+         7036 ms  FirstToken #2
+         7036 ms  FirstRenderedAnswer #2
+        12406 ms  DraftCompleted #2
+
+Summary
+  audio start of speech → first partial transcript  P50 688 ms · P95 1100 · P99 n/a (<100 samples) · n=34
+  customer speech end → final transcript            P50 760 ms · P95 1148 · P99 n/a (<100 samples) · n=34
+  AI time to first token (per turn, median draft)   P50 3421 ms · P95 6876 · P99 n/a (<100 samples) · n=34
+  AI complete response (per turn, median draft)     P50 10955 ms · P95 17775 · P99 n/a (<100 samples) · n=34
+  F8 → first visible answer text                    P50 2312 ms · P95 5125 · P99 n/a (<100 samples) · n=34
+  F8 → complete answer                              P50 9737 ms · P95 17338 · P99 n/a (<100 samples) · n=34
+  prepared response available at F8 (Ready)         0/34 (0%); still streaming 34; generated on F8 0
+  drafts started                                    110 (3.2 per turn)
+  drafts cancelled                                  74; unnecessary (cancelled draft still matched the final meaning) 1 (1%)
+  stale drafts rejected by F8                       0; outdated answers published 2
+  customer stops → complete current answer          P50 10189 ms · P95 17951 · P99 n/a (<100 samples) · n=32 (0 = ready before they stopped; 2 turns never completed)
+  state at F8                                       still generating 34
+  valid published answers (answer + 2 questions)    34/34
+  CPU: app pipeline 0.92 cores, local model 2.27 cores (average over 650 s) · RAM: app 215 MB peak, model engine 1864 MB

@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.4.0 (2026-12-02)
+
+Zero-cost speed release. Everything runs on your computer for free, and every number was measured on the 6-vCPU,
+no-GPU development VPS (see DEVELOPMENT_STATUS.md and docs/HARDWARE.md). No paid API was called during
+development.
+
+### Added
+
+- **Three free operating modes** (Settings → Assistant): Maximum Speed, Balanced (default) and Maximum Quality.
+  - All three are local, with no cloud dependency.
+  - Settings from earlier versions are kept as **Custom** until a mode is chosen.
+- **Per-turn timeline.** Exact timestamps of every step:
+  - first customer audio;
+  - first partial transcript;
+  - intent detected;
+  - each transcript revision;
+  - draft start, first token, cancellation and completion;
+  - F8 and the first rendered answer.
+
+  It explains, per turn, why an answer was or was not ready at F8.
+- **Echo guard.** An "answer" that only repeats the customer's words counts as unusable and is regenerated once. It
+  is never shown as a prepared answer.
+- **Optional speculative decoding** (a draft model setting), off by default. On the test VPS it gave no measurable
+  gain.
+- **Benchmarks:**
+  - 102 customer inquiries (34 each in English, Portuguese and Spanish: short, long, technical, corrections,
+    interruptions, incomplete sentences);
+  - 34 spoken English turns for the end-to-end test;
+  - interleaved raw-throughput runs;
+  - a v0.3.0 baseline reproduced from the v0.3.0 tag itself.
+
+### Changed
+
+- **Compact answer format for the local engine:**
+  - one line, "answer - question? - question?", enforced by a grammar;
+  - output dropped from about 95 to about 56 tokens per answer (P50), and the complete answer arrived in about half
+    the time;
+  - the grammar bounds each part by word count, so the two follow-up questions are never cut off.
+- **Default model file:** Qwen2.5 1.5B Q4_0 instead of Q4_K_M. llama.cpp repacks Q4_0 for AVX2, which made it about
+  17% faster here (median of five interleaved rounds).
+- **Answer length:** short answers by default (1–2 sentences for simple questions), with output budgets of 110–600
+  tokens depending on the question and mode.
+- **Prompt:** the rule against repeating the customer now also appears at the end of every request, where small models
+  attend most. Echoes fell from 27/102 to 8/102.
+
+### Measured but not adopted
+
+- **Qwen2.5 0.5B and Qwen3 0.6B:** about twice as fast, but they failed the quality benchmark (too many echoes,
+  wrong-language answers, missing concepts).
+- **Qwen3 1.7B:** not better than Qwen2.5 1.5B on the 102 inquiries.
+- **Granite 4.0 1B:** slowest of the candidates.
+- **Character-length grammar bounds:** sampling became 5–8 times slower.
+- **Multi-line answer format:** the model kept appending questions until the token limit.
+- **Reserving CPU cores for speech:** slower in v0.3 tests.
+- **GPU (CUDA/Vulkan):** cannot be tested; there is no GPU on the development VPS.
+
 ## 0.3.0 (2026-12-02)
 
 Performance and quality release. Every number below was measured on the 6-vCPU test machine; see

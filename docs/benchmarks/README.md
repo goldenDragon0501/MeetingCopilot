@@ -13,6 +13,14 @@ tool that produced them is `tools/AIVoiceCopilot.LiveBench`.
 | `2026-12-02-e2e-*.txt` | The real-time pipeline (speech → engine → model → F8) on 6 customer turns, before and after. |
 | `2026-12-02-ui-simulation-metrics-v0.3.csv` | Metrics from the offline UI simulation (mock model). |
 | Earlier files | The 0.1 and 0.2 offline benchmarks. |
+| `2026-12-02-v0.4-raw-throughput.csv` | 0.4: `llama-bench` generation and prompt speed for 9 model/quantization pairs, 5 interleaved rounds, with the CPU load at each run. |
+| `2026-12-02-v0.4-llm-*.txt` | 0.4: real inference on the 102 inquiries (en/pt/es), every answer printed. `v03-*` is the v0.3.0 prompt and model; `*-final` are the v0.4 candidates; `*-echo-retest*` are prompt experiments on the 27 echo-prone turns. |
+| `2026-12-02-v0.4-speculative-decoding.txt` | 0.4: A/B with and without the 0.5B draft model. |
+| `2026-12-02-v0.4-e2e-*.txt` | 0.4: real-time end to end on 34 spoken English turns, with the full timeline of every turn and its state at F8. `v030` was produced by the v0.3.0 tag's own code. `-run2` is the second round, after the early-restart fix. |
+
+The 0.4 test cases are in `tools/AIVoiceCopilot.LiveBench/LlmScenarios.cs` (102 inquiries). The spoken versions of
+the English ones are made with `scripts/make-scenario-turns.ps1` (see `LiveBench export-scenarios`). To score
+end-to-end answers, run `LiveBench score-e2e <files>`.
 
 ## Test audio
 

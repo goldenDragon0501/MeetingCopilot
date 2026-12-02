@@ -1,0 +1,117 @@
+End-to-end benchmark: after (0.3) · speech=sherpa:sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-320ms-int8-2026-06-11 · model=qwen2.5-1.5b-instruct-q4_k_m.gguf · F8 1000 ms after the customer stops · 34 turns (2026-12-02 17:56)
+[tts-en-scn-en01] first partial 1701 ms · final 4939 ms after speech end · F8 → streaming, first text 13954 ms, complete 33404 ms · drafts 4, cancelled 2
+   heard:  How much would a simple landing page cost
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en02] first partial 1946 ms · final 2871 ms after speech end · F8 → generated on F8, first text 4477 ms, complete 27760 ms · drafts 3, cancelled 1
+   heard:  Do you work with React
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en03] first partial 1738 ms · final 5400 ms after speech end · F8 → generated on F8, first text 7075 ms, complete 25890 ms · drafts 2, cancelled 0
+   heard:  Can you start next week
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en04] first partial 1290 ms · final 2720 ms after speech end · F8 → streaming, first text 3795 ms, complete 22295 ms · drafts 2, cancelled 0
+   heard:  Do you do mobile apps too
+   answer: Yes, we do mobile app development. What would you like the mobile app to look like for you?
+[tts-en-scn-en05] first partial 1720 ms · final 3536 ms after speech end · F8 → generated on F8, first text 4234 ms, complete 19129 ms · drafts 2, cancelled 0
+   heard:  What's your hourly rate
+   answer: It's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en06] first partial 3588 ms · final 3360 ms after speech end · F8 → generated on F8, first text -1 ms, complete -1 ms · drafts 1, cancelled 0
+   heard:  You hear me okay
+   answer: 
+[tts-en-scn-en07] first partial 2382 ms · final 24335 ms after speech end · F8 → streaming, first text 34402 ms, complete 50809 ms · drafts 8, cancelled 6
+   heard:  We're a midsize logistics company and right now are dispatchers juggle spreadsheets, phone calls, and WhatsApp messages to assign deliveries Which is getting chaotic as we grow We'd like a single web app where they can see all orders, assign drivers, and track status How would you approach something like that
+   answer: We're juggling spreadsheets, phone calls, and WhatsApp messages to assign deliveries. That sounds like a lot of work. Would you say you need a more streamlined solution?
+[tts-en-scn-en08] first partial 2340 ms · final 21678 ms after speech end · F8 → streaming, first text 20958 ms, complete 44376 ms · drafts 6, cancelled 4
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month But inventory lives in a separate warehouse system And every evening someone export CSV files to keep stock in sync It breaks constantly Could you automate that
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en09] first partial 3451 ms · final 12657 ms after speech end · F8 → streaming, first text 12329 ms, complete 25594 ms · drafts 7, cancelled 5
+   heard:  Our postgress database slows down badly once a table passes fifty million rows Would you shard it Or is there something better to try first
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en10] first partial 1525 ms · final 3834 ms after speech end · F8 → streaming, first text 4796 ms, complete 20175 ms · drafts 2, cancelled 0
+   heard:  Our pods on Kubernets keep restarting under load Where would you start looking
+   answer: We're seeing a lot of restarts due to resource limits. It could be related to the number of pods or the memory allocation.
+[tts-en-scn-en11] first partial 1795 ms · final 4004 ms after speech end · F8 → streaming, first text 7612 ms, complete 22677 ms · drafts 5, cancelled 3
+   heard:  Should we use GraphQL or REST for our new public API
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en12] first partial 1695 ms · final 6068 ms after speech end · F8 → streaming, first text 7318 ms, complete 21630 ms · drafts 4, cancelled 2
+   heard:  We get a lot of five hundred and two errors from our Ink's load balancer during deploys Any idea why
+   answer: That's interesting. Do you have an idea where those errors are originating?
+[tts-en-scn-en13] first partial 1627 ms · final 8716 ms after speech end · F8 → streaming, first text 9946 ms, complete 25617 ms · drafts 5, cancelled 3
+   heard:  How would you handle authentication for a react native app with a node backend
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en14] first partial 1733 ms · final 6281 ms after speech end · F8 → streaming, first text 8053 ms, complete 23566 ms · drafts 4, cancelled 2
+   heard:  Is Reedy's a good fit for caching our product catalog Or is that overkill
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en15] first partial 1356 ms · final 7857 ms after speech end · F8 → streaming, first text 8036 ms, complete 17957 ms · drafts 5, cancelled 3
+   heard:  We want to move our monolith to microservices Is that a good idea for a team of four developers
+   answer: We're looking to migrate our monolith to a microservices architecture. It's a common transition for large applications to improve scalability and maintainability.
+[tts-en-scn-en16] first partial 1478 ms · final 3087 ms after speech end · F8 → streaming, first text 3489 ms, complete 16274 ms · drafts 4, cancelled 2
+   heard:  Our Docker images are almost two gigabytes How can we make them smaller
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en17] first partial 1761 ms · final 10412 ms after speech end · F8 → streaming, first text 10164 ms, complete 27644 ms · drafts 6, cancelled 4
+   heard:  We need an IOS app Actually No sorry Android first Most of our drivers use Android phones
+   answer: That's right. For an iOS app, we'd start by ensuring the app is mobile-friendly and has a seamless user experience. We could also consider incorporating features that are common in iOS apps like push notifications, location-based services, or integration with popular third-party services. Would you like to confirm that iOS 12 or later is a requirement, or should we proceed with that as a general guideline?
+[tts-en-scn-en18] first partial 1685 ms · final 6818 ms after speech end · F8 → streaming, first text 7053 ms, complete 21244 ms · drafts 4, cancelled 2
+   heard:  The budget is around ten thousand Well Maybe closer to fifteen if the scope is right
+   answer: That's a good starting point. To get started, we'll need to know how much budget is available, and we can then build out from there.
+[tts-en-scn-en19] first partial 2016 ms · final 6601 ms after speech end · F8 → streaming, first text 6058 ms, complete 18474 ms · drafts 3, cancelled 1
+   heard:  We use MySQL I mean We used to now everything is on Postgres
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en20] first partial 1467 ms · final 8802 ms after speech end · F8 → streaming, first text 8396 ms, complete 19262 ms · drafts 7, cancelled 5
+   heard:  So the problem is that our checkout Wait Let me back up Our payment provider is Stripe and some payments fail silently Can you look into that
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en21] first partial 705 ms · final 8008 ms after speech end · F8 → streaming, first text 7215 ms, complete 18479 ms · drafts 5, cancelled 3
+   heard:  We were thinking about HM Okay The real question is whether you can maintain the app after launch
+   answer: That's a good point. For the initial setup, I'd recommend focusing on the key metrics that are most important to you. It's like building a foundation, so make sure it's solid before adding more layers.
+[tts-en-scn-en22] first partial 1407 ms · final 5099 ms after speech end · F8 → streaming, first text 4375 ms, complete 16335 ms · drafts 2, cancelled 0
+   heard:  We need something that can You know Like Handle the bookings
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en23] first partial 880 ms · final 3698 ms after speech end · F8 → generated on F8, first text 4309 ms, complete 16101 ms · drafts 2, cancelled 0
+   heard:  The dashboard should show the sales and the
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en24] first partial 1134 ms · final 2095 ms after speech end · F8 → streaming, first text 2721 ms, complete 13785 ms · drafts 1, cancelled 0
+   heard:  And for the mobile version we were thinking maybe
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en25] first partial 1057 ms · final 8086 ms after speech end · F8 → streaming, first text 7812 ms, complete 20142 ms · drafts 5, cancelled 3
+   heard:  Honestly, our budget is tight About five thousand dollars Is an MVP with a mobile app and an admin panel realistic
+   answer: So, you're saying your budget is tight and you're thinking about five features. That makes sense, and it's a common concern. When you say tight, do you mean financially or from a technical standpoint?
+[tts-en-scn-en26] first partial 1865 ms · final 6385 ms after speech end · F8 → streaming, first text 6060 ms, complete 18393 ms · drafts 3, cancelled 1
+   heard:  We have an investor demo in six weeks Could we have something working by then
+   answer: That's right. Six weeks from now, you'll have a fully polished investor demo ready for your next presentation. What else would you like to prepare for that timeline?
+[tts-en-scn-en27] first partial 1510 ms · final 5318 ms after speech end · F8 → streaming, first text 5294 ms, complete 15292 ms · drafts 4, cancelled 2
+   heard:  The last agency we hired missed every deadline How do you make sure that doesn't happen again
+   answer: We've seen similar issues before. It's important to establish a clear timeline and hold everyone accountable. We'd need to ensure that all deadlines are communicated and tracked effectively.
+[tts-en-scn-en28] first partial 1693 ms · final 6665 ms after speech end · F8 → streaming, first text 8016 ms, complete 18029 ms · drafts 4, cancelled 2
+   heard:  We're worried about security We handle patient data How would you deal with that
+   answer: We've heard about security concerns and handling patient data. How are you currently addressing these issues? Are there any specific security protocols or tools you're implementing?
+[tts-en-scn-en29] first partial 1632 ms · final 3452 ms after speech end · F8 → streaming, first text 3878 ms, complete 14297 ms · drafts 2, cancelled 1
+   heard:  What happens if you get sick or disappear in the middle of the project
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en30] first partial 965 ms · final 3527 ms after speech end · F8 → streaming, first text 3793 ms, complete 20536 ms · drafts 4, cancelled 2
+   heard:  Can you integrate our ERP with Salesforce so Sales Orders flow automatically
+   answer: That sounds like a solid integration project. We can start by establishing the data mapping between the ERP and Salesforce fields. Once that’s set up, we can begin the development phase.
+[tts-en-scn-en31] first partial 1174 ms · final 5409 ms after speech end · F8 → streaming, first text 5422 ms, complete 15591 ms · drafts 5, cancelled 3
+   heard:  We want an AI chot bit that answers customer questions from our documentation How would that work
+   answer: That sounds like a good starting point. Can you tell me more about your specific use case and what kind of questions you'd like the AI to answer?
+[tts-en-scn-en32] first partial 1126 ms · final 2117 ms after speech end · F8 → streaming, first text 2537 ms, complete 12631 ms · drafts 2, cancelled 0
+   heard:  Do you sign NDAs
+   answer: Yes, I do sign NDs. Typically, I handle these as part of the contract process. Do you have any specific questions or concerns about signing NDs?
+[tts-en-scn-en33] first partial 1281 ms · final 13006 ms after speech end · F8 → streaming, first text 12312 ms, complete 23683 ms · drafts 6, cancelled 4
+   heard:  Right now our support team answers around three hundred emails a day Many are the same questions about delivery times and returns And we'd like to reduce that load without making customers feel ignored What would you suggest
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-scn-en34] first partial 1133 ms · final 3349 ms after speech end · F8 → streaming, first text 3880 ms, complete 13556 ms · drafts 3, cancelled 1
+   heard:  If we started in January When would the first version be ready
+   answer: We'd start in January. When would you like the reporting dashboard to be live?
+
+Summary
+  audio start of speech → first partial transcript  P50 1627 ms · P95 3451 · P99 n/a (<100 samples) · n=34
+  customer speech end → final transcript            P50 5400 ms · P95 21678 · P99 n/a (<100 samples) · n=34
+  AI time to first token (per turn, median draft)   P50 6516 ms · P95 13956 · P99 n/a (<100 samples) · n=34
+  AI complete response (per turn, median draft)     P50 21986 ms · P95 48499 · P99 n/a (<100 samples) · n=34
+  F8 → first visible answer text                    P50 7053 ms · P95 20958 · P99 n/a (<100 samples) · n=33
+  F8 → complete answer                              P50 20142 ms · P95 44376 · P99 n/a (<100 samples) · n=33
+  prepared response available at F8 (Ready)         0/34 (0%); still streaming 29; generated on F8 4
+  drafts started                                    132 (3.9 per turn)
+  drafts cancelled                                  67; unnecessary (cancelled draft still matched the final meaning) 0 (0%)
+  stale drafts rejected by F8                       0; outdated answers published 31
+  valid published answers (answer + 2 questions)    33/34
+  CPU: app pipeline 1.24 cores, local model 2.12 cores (average over 1053 s) · RAM: app 819 MB peak, model engine 1807 MB
