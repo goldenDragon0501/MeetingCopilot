@@ -1,0 +1,102 @@
+LLM benchmark: model=qwen2.5-0.5b-instruct-q4_k_m.gguf server=http://127.0.0.1:18750/v1/ repeats=2 (2026-12-02 11:06)
+warm-up (cold cache): first token 6739 ms, complete 12594 ms, prompt tokens 695, cached 0
+
+[en-greeting] first token 790 ms · answer visible 1715 ms · complete 4997 ms · 53 tokens · prompt 684 (cached 642)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Hi, thanks for joining the call today, can you hear me okay?
+  answer:   Yes, I can hear you. How are you handling the meeting now?
+  q1:       How are you handling the meeting today?
+  q2:       Do you have any specific questions or concerns?
+
+[en-dashboard] first token 1190 ms · answer visible 1737 ms · complete 6427 ms · 91 tokens · prompt 695 (cached 642)
+  valid=True language=en (expected en) concepts=1/3 invented-commitment=False
+  customer: We need a dashboard that shows real-time sales data from our Shopify store. How long would it take to build the first version?
+  answer:   That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+  q1:       Out of curiosity, where does that sales data live today?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[en-tech-db] first token 554 ms · answer visible 676 ms · complete 4896 ms · 103 tokens · prompt 696 (cached 642)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: Our Postgres database is getting slow once we pass about fifty million rows. Would you shard it, or are there better options first?
+  answer:   Our Postgres database is currently experiencing performance issues. Given that we are dealing with over a million rows, it would be prudent to shard the database to reduce load. This approach could help improve the performance of our system. Let's discuss the specific requirements and challenges with this shard strategy.
+  q1:       Out of curiosity, where does that sales data live today?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[en-tech-k8s] first token 479 ms · answer visible 572 ms · complete 3581 ms · 73 tokens · prompt 690 (cached 642)
+  valid=True language=en (expected en) concepts=0/2 invented-commitment=False
+  customer: We're running our API on Kubernetes and the pods keep restarting under load. Where would you start looking?
+  answer:   Let's start with the two or three numbers you check every morning, get those live first, and then build out from there.
+  q1:       Out of curiosity, where does that sales data live today?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[en-budget] first token 588 ms · answer visible 702 ms · complete 7381 ms · 122 tokens · prompt 697 (cached 642)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: Honestly our budget is pretty tight, around five thousand dollars. Is that realistic for an MVP with a mobile app and a small admin panel?
+  answer:   That's a good point. If you're talking about a small and mid-size business, five thousand dollars might be a bit tight, but it's a realistic budget for an MVP with a mobile app and a small admin panel. We can discuss more on the technical aspects of the project, such as the cost of hardware, software, and any other considerations.
+  q1:       Is there a specific tech stack or software that you're leaning towards for the mobile app?
+  q2:       What kind of hardware do you prefer for the mobile app?
+
+[en-concern] first token 758 ms · answer visible 861 ms · complete 5892 ms · 97 tokens · prompt 696 (cached 642)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: The last agency we hired missed every deadline, so I'm a bit nervous. How do you make sure that doesn't happen again?
+  answer:   That makes sense. The way I'd handle it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+  q1:       How do you handle the last agency that we hired missing every deadline? What are your strategies to ensure that doesn't happen again?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[pt-integration] first token 773 ms · answer visible 1107 ms · complete 14194 ms · 260 tokens · prompt 715 (cached 642)
+  valid=False language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Precisamos integrar o nosso ERP com a loja virtual para sincronizar o estoque automaticamente. Você já fez algo parecido?
+  answer:   Sim, já fiz isso. No entanto, não posso garantir uma solução definitiva sem testar a integração em prática.
+  q1:       Como você faria para testar a integração automaticamente?
+  q2:       
+
+[pt-timeline] first token 798 ms · answer visible 947 ms · complete 4258 ms · 70 tokens · prompt 710 (cached 642)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Qual seria o prazo para entregar a primeira versão do aplicativo? A gente queria lançar antes de março.
+  answer:   Em que tempo vocês querem que a primeira versão do aplicativo seja entregue?
+  q1:       Qual o prazo para a entrega da primeira versão do aplicativo?
+  q2:       Qual o prazo para a entrega da primeira versão do aplicativo?
+
+[pt-greeting] first token 2027 ms · answer visible 2196 ms · complete 7915 ms · 98 tokens · prompt 706 (cached 642)
+  valid=True language=pt (expected pt) concepts=0/1 invented-commitment=False
+  customer: Oi, tudo bem? Obrigado por arrumar um tempinho pra conversar com a gente hoje.
+  answer:   Peço desculpas, mas não posso confirmar detalhes sobre a sua situação agora. Vou pensar um pouco mais.
+  q1:       Peço desculpas, mas não posso confirmar detalhes sobre a sua situação agora. Vou pensar um pouco mais.
+  q2:       Por favor, pode me dar mais detalhes sobre o que você está planejando fazer?
+
+[es-chatbot] first token 736 ms · answer visible 834 ms · complete 3742 ms · 77 tokens · prompt 710 (cached 642)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Queremos un chatbot para atención al cliente que responda en español e inglés. ¿Qué tecnología recomendarías?
+  answer:   ¿En qué tecnología te gustaría que un chatbot respondiera en español y inglés?
+  q1:       ¿Cuál tecnología te gustaría que un chatbot respondiera en español y inglés?
+  q2:       ¿Qué tecnología te gustaría que un chatbot respondiera en español y inglés?
+
+[es-price] first token 1321 ms · answer visible 1423 ms · complete 5282 ms · 112 tokens · prompt 704 (cached 642)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿Cuánto nos costaría más o menos mantener la plataforma cada mes después del lanzamiento?
+  answer:   La plataforma de reportes de la empresa no se llama "reporting dashboard" y no se menciona el costo específico. Recuerda que estamos en español y no en inglés. ¿En qué puedo ayudarte?
+  q1:       ¿Cómo te gustaría que la plataforma sea llamada y cuánto te gustaría que nos costara mantenerla cada mes después del lanzamiento?
+  q2:       ¿En qué puedo ayudarte con la plataforma de reportes de la empresa?
+
+[es-security] first token 844 ms · answer visible 966 ms · complete 17267 ms · 260 tokens · prompt 705 (cached 642)
+  valid=False language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nos preocupa mucho la seguridad de los datos de nuestros pacientes. ¿Cómo manejarías eso?
+  answer:   La seguridad de los datos de nuestros pacientes es una preocupación importante. ¿Cómo te consideraría manejarla en un escenario de operación?
+  q1:       ¿Cómo te consideraría manejar la seguridad de los datos de nuestros pacientes en un escenario de operación?
+  q2:       
+
+Summary (warm cache)
+  samples: 24
+  time to first token    P50 790 ms · P95 2027 · P99 n/a (<100 samples) · n=24
+  answer text visible    P50 1048 ms · P95 2581 · P99 n/a (<100 samples) · n=24
+  complete response      P50 6427 ms · P95 39753 · P99 n/a (<100 samples) · n=24
+  generation speed       P50 17 tok/s · P95 26 · P99 n/a (<100 samples) · n=24
+  valid format (answer + exactly two questions): 20/24
+  expected concepts mentioned: 30/44 (68%)
+  answered in the customer's language: 24/24
+  answers with invented price/deadline commitments: 0/24
+  engine CPU: 762 CPU-s over 301 s wall (42% of 6 cores) · peak working set 581 MB
+
+Prompt-cache reuse (live draft refresh)
+  unrelated turn after another turn: first token 1339 ms (cached 642/684 prompt tokens)
+  same turn, extended by a few words: first token 4651 ms (cached 656/691 prompt tokens)

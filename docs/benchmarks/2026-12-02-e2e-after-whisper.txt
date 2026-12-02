@@ -1,0 +1,33 @@
+End-to-end benchmark: after (0.3) · speech=whisper · model=qwen2.5-1.5b-instruct-q4_k_m · F8 1000 ms after the customer stops · 6 turns (2026-12-02 12:19)
+[tts-en-turn01] first partial 6103 ms · final 4704 ms after speech end · F8 → streaming, first text 2075 ms, complete 24273 ms · drafts 3, cancelled 1
+   heard:  We run a small logistics company with about 40 drivers. Right now everything lives in spreadsheets, and it is getting messy. How long would it take to build a simple dispatch app?
+   answer: That's a good start. Right now everything lives in spreadsheets. The way I'd approach it is to start by moving that data to a central, secure cloud storage system. This will make it easier to manage and share across the team.
+[tts-en-turn02] first partial 1381 ms · final 4111 ms after speech end · F8 → streaming, first text 1617 ms, complete 18878 ms · drafts 5, cancelled 3
+   heard:  Our online store is unshopify. We sell around 2000 orders a month. We want a dashboard that shows sales and stock in real time. Is that something you have done before?
+   answer: It sounds like you're looking for a custom dashboard to manage your sales data and orders. The dashboard should be customizable to fit your needs, and it should be accessible from any device, including mobile. Would that be something you'd want from day one?
+[tts-en-turn03] first partial 1310 ms · final 2873 ms after speech end · F8 → streaming, first text 199 ms, complete 13152 ms · drafts 6, cancelled 4
+   heard:  The current app is written in React Native. It crashes a lot on older Android phones. Actually, the bigger problem is the login. Users get logged out every day. Where would you start?
+   answer: That makes sense. The biggest issue is the login process, and the crashes on older Android phones seem to be related to that. It might be worth checking if the login flow is optimized for older devices.
+[tts-en-turn04] first partial 797 ms · final 2150 ms after speech end · F8 → streaming, first text 1175 ms, complete 45068 ms · drafts 4, cancelled 3
+   heard:  We are a clinic with three locations. We need online booking for patients. and reminders by text message. Security is really important to us. How would you handle patient data?
+   answer: I'd start by building a robust system that integrates with your existing booking system. For reminders, we could use a third-party service that sends SMS and email notifications. Security is crucial, so we'd need to ensure that the system is encrypted and that user data is protected. We could also consider adding features like two-factor authentication and data encryption to enhance security.
+[tts-en-turn05] first partial 1013 ms · final 2223 ms after speech end · F8 → streaming, first text 1404 ms, complete 17045 ms · drafts 6, cancelled 5
+   heard:  RAPI runs on Cuba Ernets in AWS. Under heavy load the pods keep restarting. and response times go up to several seconds. What would you check first?
+   answer: That makes sense, and it's a very common issue. To address this, we might want to monitor the pods closely for any errors or bottlenecks. We could also consider scaling the pods more dynamically to handle the load more efficiently.
+[tts-en-turn06] first partial 825 ms · final 2581 ms after speech end · F8 → streaming, first text 1198 ms, complete 19457 ms · drafts 5, cancelled 3
+   heard:  We have a budget of around $15,000. We need a mobile app and a small admin panel. Do you think that is realistic for a first version?
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+
+Summary
+  audio start of speech → first partial transcript  P50 1013 ms · P95 n/a (<20 samples; max 6103) · P99 n/a (<100 samples) · n=6
+  customer speech end → final transcript            P50 2581 ms · P95 n/a (<20 samples; max 4704) · P99 n/a (<100 samples) · n=6
+  AI time to first token (per turn, median draft)   P50 1708 ms · P95 n/a (<20 samples; max 5644) · P99 n/a (<100 samples) · n=6
+  AI complete response (per turn, median draft)     P50 22239 ms · P95 n/a (<20 samples; max 46067) · P99 n/a (<100 samples) · n=6
+  F8 → first visible answer text                    P50 1198 ms · P95 n/a (<20 samples; max 2075) · P99 n/a (<100 samples) · n=6
+  F8 → complete answer                              P50 18878 ms · P95 n/a (<20 samples; max 45068) · P99 n/a (<100 samples) · n=6
+  prepared response available at F8 (Ready)         0/6 (0%); still streaming 6; generated on F8 0
+  drafts started                                    29 (4.8 per turn)
+  drafts cancelled                                  19; unnecessary (cancelled draft still matched the final meaning) 0 (0%)
+  stale drafts rejected by F8                       0; outdated answers published 4
+  valid published answers (answer + 2 questions)    6/6
+  CPU: app pipeline 0.60 cores, local model 2.06 cores (average over 233 s) · RAM: app 240 MB peak, model engine 1171 MB

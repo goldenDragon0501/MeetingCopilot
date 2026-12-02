@@ -1,0 +1,138 @@
+LLM benchmark: model=qwen2.5-1.5b-instruct-q4_k_m server=http://127.0.0.1:18731/v1/ repeats=2 (2026-12-02 10:49)
+warm-up (cold cache): first token 9551 ms, complete 15535 ms, prompt tokens 610, cached 0
+
+[en-greeting] first token 695 ms · answer visible 695 ms · complete 3100 ms · 32 tokens · prompt 599 (cached 557)
+  valid=False language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Hi, thanks for joining the call today, can you hear me okay?
+  answer:   spoken answer
+Hello, thanks for joining the call today. I'm here, and I can hear you just fine. How can I assist you today?
+  q1:       
+  q2:       
+
+[en-dashboard] first token 765 ms · answer visible 995 ms · complete 7863 ms · 71 tokens · prompt 610 (cached 557)
+  valid=False language=? (expected en) concepts=3/3 invented-commitment=False
+  customer: We need a dashboard that shows real-time sales data from our Shopify store. How long would it take to build the first version?
+  answer:   spoken answer
+  q1:       Out of curiosity, how long have you been working on dashboards and real-time data analytics for Shopify stores?
+  q2:       
+
+[en-tech-db] first token 944 ms · answer visible 944 ms · complete 11128 ms · 88 tokens · prompt 611 (cached 557)
+  valid=False language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: Our Postgres database is getting slow once we pass about fifty million rows. Would you shard it, or are there better options first?
+  answer:   spoken answer
+First, let's consider the options available. Sharding is a common solution to handle a large database. Would you like to explore that option first, or are there other improvements you'd like to look into?
+
+first follow-up question
+How many rows do you expect to reach before the database slows down further?
+
+second follow-up question
+What is the current performance of your Postgres database before it starts to slow down?
+  q1:       
+  q2:       
+
+[en-tech-k8s] first token 1025 ms · answer visible 1025 ms · complete 17218 ms · 113 tokens · prompt 605 (cached 557)
+  valid=False language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: We're running our API on Kubernetes and the pods keep restarting under load. Where would you start looking?
+  answer:   spoken answer
+Thank you for your feedback. To address the issue with your Kubernetes pods restarting under load, I'd recommend starting by reviewing your pod and service configurations. Ensure they are properly aligned to handle the current workload. Additionally, consider optimizing your pod and service specifications to better handle high load conditions. Would you like to explore these options further?
+
+follow-up question 1
+How are you currently managing your pod and service configurations?
+
+follow-up question 2
+Do you have any specific metrics or data points you'd like to share to better diagnose the issue?
+  q1:       
+  q2:       
+
+[en-budget] first token 2000 ms · answer visible 2000 ms · complete 15699 ms · 66 tokens · prompt 612 (cached 557)
+  valid=False language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: Honestly our budget is pretty tight, around five thousand dollars. Is that realistic for an MVP with a mobile app and a small admin panel?
+  answer:   spoken answer
+It sounds like you're looking for a solution that fits your budget. Let's talk about how we can create a project that meets your needs within your budget. How do you envision the MVP being set up? Would you prefer a mobile app with a small admin panel, or do you have any other requirements?
+  q1:       
+  q2:       
+
+[en-concern] first token 1382 ms · answer visible 1382 ms · complete 32747 ms · 114 tokens · prompt 611 (cached 557)
+  valid=False language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: The last agency we hired missed every deadline, so I'm a bit nervous. How do you make sure that doesn't happen again?
+  answer:   spoken answer
+I understand your concern about past experiences. It's important to have a clear plan and timeline from the start. How would you like to approach this project? Would you prefer we discuss the requirements upfront, or do you have some specific details in mind?
+
+customer_just_said
+The last agency we hired missed every deadline, so I'm a bit nervous. How do you make sure that doesn't happen again?
+
+follow-up question
+What do you hope to achieve with this project? Are there any particular milestones or deadlines that are crucial to you?
+  q1:       
+  q2:       
+
+[pt-integration] first token 3583 ms · answer visible 4761 ms · complete 21065 ms · 67 tokens · prompt 615 (cached 557)
+  valid=True language=? (expected pt) concepts=2/2 invented-commitment=False
+  customer: Precisamos integrar o nosso ERP com a loja virtual para sincronizar o estoque automaticamente. Você já fez algo parecido?
+  answer:   spoken answer
+  q1:       Out of curiosity, have you worked on integrating an ERP system with a virtual store for automatic stock synchronization before?
+  q2:       How does this integration work for you? Do you have any specific requirements or constraints you'd like to mention?
+
+[pt-timeline] first token 1078 ms · answer visible 1078 ms · complete 10815 ms · 71 tokens · prompt 610 (cached 557)
+  valid=True language=en (expected pt) concepts=1/2 invented-commitment=False
+  customer: Qual seria o prazo para entregar a primeira versão do aplicativo? A gente queria lançar antes de março.
+  answer:   spoken answer
+The first week of March is a good timeframe for releasing the initial version of the app. Let me know if that works for you.
+  q1:       How do you handle the timeline for a project like this?
+  q2:       Is there anything else you'd want to see in the first week?
+
+[pt-greeting] first token 1133 ms · answer visible 1133 ms · complete 49073 ms · 139 tokens · prompt 606 (cached 557)
+  valid=True language=en (expected pt) concepts=0/1 invented-commitment=False
+  customer: Oi, tudo bem? Obrigado por arrumar um tempinho pra conversar com a gente hoje.
+  answer:   Hello there, thank you for taking the time to speak with us today. Yes, everything's going well. How are you handling things today? Is there anything specific you'd like to discuss or any questions you have? Let me know.
+  q1:       What kind of projects do you usually work on, and how long do you typically take to complete them?
+  q2:       When you say "we'll need to wait for approval," do you mean that we'll have to wait until a review is done or that we'll have to wait until approval is received?
+
+[es-chatbot] first token 1225 ms · answer visible 1225 ms · complete 35755 ms · 143 tokens · prompt 610 (cached 557)
+  valid=False language=en (expected es) concepts=1/2 invented-commitment=False
+  customer: Queremos un chatbot para atención al cliente que responda en español e inglés. ¿Qué tecnología recomendarías?
+  answer:   spoken answer
+Hello, thank you for reaching out. I understand you're looking for a chatbot for customer support. For that, I'd recommend integrating a combination of Node.js and React with a backend that uses PostgreSQL for storage. We could use Kubernetes for managing the chatbot's environment and integrate it with Azure for scalability and accessibility. The chatbot can handle multiple languages including Spanish and English, ensuring a seamless experience for your customers. Would this work for you?
+
+First follow-up question: 
+What do you think about integrating Node.js and React with PostgreSQL for the backend? 
+
+Second follow-up question:
+Is there a specific language you're interested in, or do you prefer to handle everything in English?
+  q1:       
+  q2:       
+
+[es-price] first token 1109 ms · answer visible 1109 ms · complete 8924 ms · 60 tokens · prompt 604 (cached 557)
+  valid=False language=en (expected es) concepts=0/1 invented-commitment=False
+  customer: ¿Cuánto nos costaría más o menos mantener la plataforma cada mes después del lanzamiento?
+  answer:   spoken answer
+Thank you for your question. To give you a better idea, I would like to confirm if you're referring to the monthly subscription cost after the launch of our platform. Once we have a clearer understanding, I can provide an approximate range based on the services we'll be providing.
+  q1:       
+  q2:       
+
+[es-security] first token 965 ms · answer visible 965 ms · complete 10114 ms · 74 tokens · prompt 605 (cached 557)
+  valid=False language=en (expected es) concepts=0/2 invented-commitment=False
+  customer: Nos preocupa mucho la seguridad de los datos de nuestros pacientes. ¿Cómo manejarías eso?
+  answer:   spoken answer
+I understand that you're concerned about the security of our patients' data. Would you like to discuss how we can implement robust security measures from the start? Or perhaps we could look at ways to integrate data encryption and access controls to ensure the highest level of protection.
+
+first follow-up question
+How do you typically approach implementing such measures in new projects?
+  q1:       
+  q2:       
+
+Summary (warm cache)
+  samples: 24
+  time to first token    P50 965 ms · P95 2000 · P99 n/a (<100 samples) · n=24
+  answer text visible    P50 1078 ms · P95 2507 · P99 n/a (<100 samples) · n=24
+  complete response      P50 11128 ms · P95 35755 · P99 n/a (<100 samples) · n=24
+  generation speed       P50 8 tok/s · P95 11 · P99 n/a (<100 samples) · n=24
+  valid format (answer + exactly two questions): 8/24
+  expected concepts mentioned: 28/44 (64%)
+  answered in the customer's language: 9/24
+  answers with invented price/deadline commitments: 0/24
+  engine CPU: 1204 CPU-s over 371 s wall (54% of 6 cores) · peak working set 1799 MB
+
+Prompt-cache reuse (live draft refresh)
+  unrelated turn after another turn: first token 737 ms (cached 557/599 prompt tokens)
+  same turn, extended by a few words: first token 593 ms (cached 571/606 prompt tokens)

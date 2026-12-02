@@ -1,0 +1,114 @@
+STT benchmark: provider=whisper 0.2.0 timings clips=34 endpoint=650-650 ms interim=700 ms keyterms=0 (2026-12-02 11:26)
+[tts-en-tech01] first partial 1235 ms · final after speech end 1543 ms · RTF 0.69 · CPU 1.93 cores · WER 0.0% · terms 3/3
+   ref: We deploy the API on Kubernetes and store everything in PostgreSQL.
+   hyp: We deploy the API on Kubernetes and store everything in PostgreSQL.
+[tts-en-tech02] first partial 957 ms · final after speech end 1632 ms · RTF 0.63 · CPU 1.81 cores · WER 0.0% · terms 3/3
+   ref: The front end is React with TypeScript, and the mobile app uses React Native.
+   hyp: The front end is react with TypeScript, and the mobile app uses React Native.
+[tts-en-tech03] first partial 1119 ms · final after speech end 1452 ms · RTF 0.62 · CPU 1.73 cores · WER 9.1% · terms 2/2
+   ref: Our Shopify store syncs orders to the ERP every fifteen minutes.
+   hyp: Our Shopify store syncs orders to the ERP every 15 minutes.
+[tts-en-tech04] first partial 3611 ms · final after speech end 1422 ms · RTF 0.73 · CPU 2.06 cores · WER 16.7% · terms 3/3
+   ref: Can you integrate Stripe payments and send webhooks to our Node service?
+   hyp: Can you integrate Stripe payments and send web hooks to our Node service?
+[tts-en-tech05] first partial 922 ms · final after speech end 1503 ms · RTF 0.59 · CPU 1.64 cores · WER 8.3% · terms 1/2
+   ref: We cache sessions in Redis and run the workers in Docker containers.
+   hyp: We cache sessions in Readies and run the workers in Docker containers.
+[tts-en-tech06] first partial 1075 ms · final after speech end 1472 ms · RTF 0.57 · CPU 1.62 cores · WER 0.0% · terms 2/2
+   ref: The data pipeline uses Kafka and writes to a Snowflake warehouse.
+   hyp: The data pipeline uses Kafka and writes to a snowflake warehouse.
+[tts-en-tech07] first partial 7941 ms · final after speech end 5587 ms · RTF 1.40 · CPU 3.71 cores · WER 0.0% · terms 3/3
+   ref: We need single sign-on with Azure Active Directory and OAuth.
+   hyp: We need single sign-on with Azure Active Directory and OAuth.
+[tts-en-tech08] first partial 1318 ms · final after speech end 1502 ms · RTF 0.63 · CPU 1.70 cores · WER 30.0% · terms 2/2
+   ref: The dashboard should query BigQuery and refresh every thirty seconds.
+   hyp: The dashboard should query big query and refresh every 30 seconds.
+[tts-en-tech09] first partial 967 ms · final after speech end 5145 ms · RTF 1.20 · CPU 3.43 cores · WER 0.0% · terms 3/3
+   ref: Our GraphQL gateway sits in front of three microservices on AWS Lambda.
+   hyp: Our GraphQL gateway sits in front of three microservices on AWS Lambda.
+[tts-en-tech10] first partial 944 ms · final after speech end 1191 ms · RTF 0.55 · CPU 1.43 cores · WER 10.0% · terms 2/3
+   ref: Would you use Flutter or Kotlin for the Android version?
+   hyp: Would you use flutter or coatlin for the Android version?
+[ds-en-6930-75918-0005] first partial 1797 ms · final after speech end 2698 ms · RTF 0.98 · CPU 2.70 cores · WER 3.0%
+   ref: THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS
+   hyp: The Count had thrown himself back on his seat, leaning his shoulders against the partition of the tent and remained thus. His face buried in his hands with heaving chest and raised. Restless limbs.
+[ds-en-6930-75918-0015] first partial 20538 ms · final after speech end 15728 ms · RTF 2.64 · CPU 4.90 cores · WER 11.8%
+   ref: THUS IT IS THAT THE HONOR OF THREE IS SAVED OUR COUNTRY'S OUR MASTER'S AND OUR OWN
+   hyp: Thus, it is that the honor of three is saved, our country, our masters, and our own.
+[ds-en-6930-75918-0020] first partial 1453 ms · final after speech end 1189 ms · RTF 0.89 · CPU 2.41 cores · WER 5.3%
+   ref: BRAGELONNE WATCHED FOR SOME TIME THE CONDUCT OF THE TWO LOVERS LISTENED TO THE LOUD AND UNCIVIL SLUMBERS OF MANICAMP WHO SNORED AS IMPERIOUSLY AS THOUGH HE WAS WEARING HIS BLUE AND GOLD INSTEAD OF HIS VIOLET SUIT
+   hyp: Braggelon watched for some time the conduct of the two lovers listened to the loud and uncivil slumbers of Manicamp who snored as empirously as though he was wearing his blue and gold. instead of his violet suit.
+[ds-en-3575-170457-0031] first partial 5051 ms · final after speech end 2794 ms · RTF 0.95 · CPU 2.61 cores · WER 55.6%
+   ref: ON AUGUST TWENTY SEVENTH EIGHTEEN THIRTY SEVEN SHE WRITES
+   hyp: On August 27, 1837 she writes,
+[ds-en-3575-170457-0041] first partial 1826 ms · final after speech end 3526 ms · RTF 1.03 · CPU 2.75 cores · WER 10.2%
+   ref: SHE WAS GONE OUT INTO THE VILLAGE ON SOME ERRAND WHEN AS SHE WAS DESCENDING THE STEEP STREET HER FOOT SLIPPED ON THE ICE AND SHE FELL IT WAS DARK AND NO ONE SAW HER MISCHANCE TILL AFTER A TIME HER GROANS ATTRACTED THE ATTENTION OF A PASSER BY
+   hyp: She was gone out into the village on some errand when, as she was descending the steep street her foot slipped on the ice and she fell. He was dark and no one saw her mischance till after a time her groans had gone. attracted the attention of a passerby.
+[ds-en-3575-170457-0051] first partial 1307 ms · final after speech end 1804 ms · RTF 0.79 · CPU 2.22 cores · WER 5.3%
+   ref: AT TEA TIME THEY WERE SAD AND SILENT AND THE MEAL WENT AWAY UNTOUCHED BY ANY OF THE THREE
+   hyp: At T-time, they were sad and silent, and the meal went away untouched by any of the three.
+[ds-en-1284-1181-0003] first partial 4388 ms · final after speech end 2164 ms · RTF 0.93 · CPU 2.25 cores · WER 0.0%
+   ref: THE HAIR WAS OF BROWN YARN AND HUNG DOWN ON HER NECK IN SEVERAL NEAT BRAIDS
+   hyp: The hair was of brown yarn and hung down on her neck in several neat braids.
+[ds-en-1284-1181-0008] first partial 1085 ms · final after speech end 2498 ms · RTF 0.84 · CPU 2.18 cores · WER 300.0%
+   ref: I THINK THAT WILL DO SHE CONTINUED FOR THE OTHER QUALITIES ARE NOT NEEDED IN A SERVANT
+   hyp: "I think that will do," she continued, "for the other qualities are not needed in a servant." "I think that will do," she continued, "for the other qualities are not needed in a servant." "I think that will do," she continued, "for the other qualities are not needed in a servant." "I think that will do," she continued, "for the other qualities are not needed in a servant."
+[ds-es-11266_10604_000005] first partial 1115 ms · final after speech end 1505 ms · RTF 0.70 · CPU 1.95 cores · WER 12.0%
+   ref: como todas las penas aunque tantas son una sola pena una sola infinita soberana la pena de vivir llevando al todo temblando ante la nada
+   hyp: como todas las penas, aunque tantas, son una sola pena, una sola infinita. Así que, vamos. la pena de vivir llevando al todo, temblando ante la nada.
+[ds-es-11266_10604_000025] first partial 1748 ms · final after speech end 1422 ms · RTF 0.82 · CPU 1.94 cores · WER 24.0%
+   ref: ve la tierra te arranca de quien fue tu ideal tu dios tu gloria pero él tu triste amo te tendrá en la otra vida
+   hyp: V. La tierra te arranca de quien fue tu ideal, tu Dios, tu gloria. pero en... Tú tristeam te tendrá la otra vida.
+[ds-es-11266_10604_000030] first partial 1957 ms · final after speech end 2795 ms · RTF 0.90 · CPU 1.98 cores · WER 23.3%
+   ref: donde esas que llamamos leyes se alzan cual escarpadas rocas en que buscando aquellas su refugio pronto perecen rotas es el dolor del árbol de la vida la savia vigorosa
+   hyp: donde esas que llamamos leyes sea al sangual carpadas rocas en que buscando aquella su refugio pronto perezan rotas. Es el dolor del árbol de la vida, la sabia vigorosa.
+[ds-es-4096_1378_000016] first partial 2894 ms · final after speech end 2341 ms · RTF 1.01 · CPU 2.58 cores · WER 12.8%
+   ref: pues en metad de aquellos banquetes sazonados y de aquellas bebidas de nieve me parecía a mí que estaba metido entre las estrechezas de la hambre porque no lo gozaba con la libertad que lo gozara si fueran míos
+   hyp: Pues en metad de aquellos banquetes sazonados y de aquellas bebidas de nieve me parecía a mí que estaba metido entre las estrechas del hambre, porque no lo gozara con la la libertad que lo gozara si fueran míos.
+[ds-es-4096_1378_000026] first partial 2341 ms · final after speech end 2635 ms · RTF 1.03 · CPU 2.55 cores · WER 31.2%
+   ref: vinieren a dar en ellas si gustáis señor de ser nuestro huésped seréis agasajado liberal y cortésmente porque por agora en este sitio no ha de entrar la pesadumbre ni la melancolía
+   hyp: Vine a en Adar en ellas. Si gustáis, señor, de ser nuestro Wespett, seréis agasajado liberal y cortesmente, porque por ahora, en este sitio, no adentrar la pesadumbra. Ni la melancolía.
+[ds-es-4096_1378_000031] first partial 2015 ms · final after speech end 3665 ms · RTF 1.10 · CPU 2.75 cores · WER 3.7%
+   ref: advierte sancho dijo don quijote que el amor ni mira respetos ni guarda términos de razón en sus discursos y tiene la misma condición que la muerte
+   hyp: "Advierte, Sancho", dijo Don Quijote, que "el amor, ni miras respetos, ni guarda términos de razón en sus discursos, y tiene la misma condición que la muerte".
+[ds-es-3503_2162_000035] first partial 1047 ms · final after speech end 3410 ms · RTF 1.07 · CPU 2.84 cores · WER 10.0%
+   ref: y como no había libros entonces ni teatros la diversión era oír al aeda que cantaba en la lira las peleas de los dioses y las batallas de los hombres
+   hyp: Y como no había libros, entonces, Niteatros, la diversión era oír al Aeda que cantaba en la lira las peleas de los dioses y las patallas de los hombres.
+[ds-es-3503_2162_000050] first partial 1231 ms · final after speech end 2091 ms · RTF 0.90 · CPU 2.30 cores · WER 2.9%
+   ref: desde los muros han visto la pelea el padre y la madre los griegos vienen sobre el muerto y lo lancean y lo vuelven con los pies de un lado a otro y se burlan
+   hyp: Desde los muros han visto la pelea, el padre y la madre. los criegos vienen sobre el muerto y lo lancean y lo vuelven con los pies de un lado a otro y se burlan.
+[ds-pt-11247_10229_000025] first partial 1441 ms · final after speech end 1369 ms · RTF 0.89 · CPU 2.15 cores · WER 16.7%
+   ref: maria não se queixava aos antigos tormentos juntava o desprezo e o ódio dos novos patrões e ainda assim se agarrava a essas raras migalhas de uma desdenhosa condescendência humana
+   hyp: Maria não se queixava, aos antigos tormentos, juntava o desprezo e o ó dos novos patrões. E ainda assim se agarrava a essas rares migalhas de uma desdejada com descendência humana.
+[ds-pt-11247_10229_000035] first partial 1209 ms · final after speech end 2366 ms · RTF 0.95 · CPU 2.37 cores · WER 0.0%
+   ref: fazendo parte de uma guarnição exigira dos moradores da casa onde se acampara uns cobertores e essa extorsão além do que era permitido reclamar ele ia pagando com a vida
+   hyp: fazendo parte de uma guarnição exigira dos moradores da casa onde se acampara uns cobertores E essa extorsão, além do que era permitido reclamar, ele ia pagando com a vida.
+[ds-pt-12670_13511_000006] first partial 1293 ms · final after speech end 7968 ms · RTF 1.34 · CPU 3.26 cores · WER 41.4%
+   ref: rasgae oh rasgae por um momento o manto de frieza com que vos cobris por que tenho um favor supremo a solicitar-vos uma confissão dilacerante a fazer-vos
+   hyp: "Ras gai" "O" "Ras gai" por um momento o manto da frieza com que vos cobris, porque tem o favor supremo a solicitar-vos, uma confissão de lacerante a fazer-vos.
+[ds-pt-12670_13511_000011] first partial 967 ms · final after speech end 3888 ms · RTF 1.04 · CPU 2.68 cores · WER 12.5%
+   ref: é possível porque todos os verdadeiros artistas têm sentido estas taciturnas horas de misantropia incurável e este profundíssimo desgosto da ordem regular das cousas
+   hyp: É possível, porque todos os verdadeiros artistas têm sentido estas tassitunas horas de misantropia incurável e este profundíssimo desgosto ta ordem regular das curzes.
+[ds-pt-12670_13511_000026] first partial 937 ms · final after speech end 2038 ms · RTF 0.87 · CPU 2.36 cores · WER 7.7%
+   ref: o cuidado que se havia tomado de estender por todos os corredores uma espessa cama de palha e feno a fisionomia alterada dos criados que atravessavam maquinalmente as câmaras e os corredores como para fugirem a um indomável terror
+   hyp: o cuidado que se havia tomado, distender por todos os corredores uma espessa cama de palha e feno. a fisionomia alterada dos criados que atravessavam machinalmente as câmaras e os corredores, como para fugirem a um indomável terror.
+[ds-pt-7925_6390_000026] first partial 1123 ms · final after speech end 1459 ms · RTF 0.82 · CPU 1.99 cores · WER 35.3%
+   ref: o padre júlio maria tem publicado apostrofes pensamentos a paixão a graça e etc pensamentos e máximas
+   hyp: o padre Júlio Maria tem publicado apóstrofis, pensamentos, apaichan, agraça, etc. Pensamentos e máximas
+[ds-pt-7925_6390_000041] first partial 1348 ms · final after speech end 2512 ms · RTF 0.96 · CPU 2.07 cores · WER 17.2%
+   ref: e à proporção que a educação e a civilização avançavam pela cidade dentro esses ciganos recuavam e se iam embrenhando como se fossem antípodas da civilização e bons costumes
+   hyp: e a proporção que a educação e a civilização avançavam pela cidade dentro. estes siganos recuavam e se iam embrenhando como se fosse antípadas da civilização e bons costumes.
+[ds-pt-7925_6390_000051] first partial 1389 ms · final after speech end 2944 ms · RTF 0.95 · CPU 2.34 cores · WER 4.5%
+   ref: entre violetas e rosas pequenino e risonho as mãozinhas cruzadas sobre o peito dedê de cinco meses dorme para todo o sempre
+   hyp: Entre violetas e rosas, pequenino e risonho, as mãozinhas cruzadas sobre o peito, dede de cinco meses, dorme para todo o sempre.
+
+Summary
+  en            WER 33.8% (67/198 words, 8 clips)
+  en-technical  WER 7.0% (8/114 words, 10 clips) · technical terms recognised 24/26
+  es            WER 14.8% (36/243 words, 8 clips)
+  pt            WER 15.9% (35/220 words, 8 clips)
+  audio start of speech → first partial   P50 1307 ms · P95 7941 · P99 n/a (<100 samples) · n=34
+  speech end → final transcript           P50 2164 ms · P95 7968 · P99 n/a (<100 samples) · n=34
+  real-time factor (processing / audio)   0.95
+  CPU while listening                     2.41 cores on average (of 6)
+  working set of the benchmark process    140 MB (peak 231 MB; 31 MB before models)

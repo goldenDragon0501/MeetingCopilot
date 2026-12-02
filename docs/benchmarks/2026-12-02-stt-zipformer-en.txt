@@ -1,0 +1,64 @@
+STT benchmark: provider=sherpa:sherpa-onnx-streaming-zipformer-en-2023-06-26  clips=18 endpoint=300-650 ms interim=450 ms keyterms=0 (2026-12-02 11:38)
+[tts-en-tech01] first partial 647 ms · final after speech end 616 ms · RTF 0.22 · CPU 1.05 cores · WER 54.5% · terms 1/3
+   ref: We deploy the API on Kubernetes and store everything in PostgreSQL.
+   hyp: We deploy the a p I on covernets and store everything in post grascue
+[tts-en-tech02] first partial 659 ms · final after speech end 625 ms · RTF 0.19 · CPU 0.95 cores · WER 14.3% · terms 3/3
+   ref: The front end is React with TypeScript, and the mobile app uses React Native.
+   hyp: The front end is react with typescript and the mobile abuses react native
+[tts-en-tech03] first partial 933 ms · final after speech end 597 ms · RTF 0.17 · CPU 0.83 cores · WER 63.6% · terms 1/2
+   ref: Our Shopify store syncs orders to the ERP every fifteen minutes.
+   hyp: Our shop if I store sinks orders to the e r p every fifteen minutes
+[tts-en-tech04] first partial 623 ms · final after speech end 598 ms · RTF 0.17 · CPU 0.82 cores · WER 16.7% · terms 1/3
+   ref: Can you integrate Stripe payments and send webhooks to our Node service?
+   hyp: Can you integrate stripe payments and send webooks to our note service
+[tts-en-tech05] first partial 627 ms · final after speech end 632 ms · RTF 0.17 · CPU 0.79 cores · WER 16.7% · terms 1/2
+   ref: We cache sessions in Redis and run the workers in Docker containers.
+   hyp: We cash sessions in reedies and run the workers in docker containers
+[tts-en-tech06] first partial 691 ms · final after speech end 610 ms · RTF 0.22 · CPU 0.99 cores · WER 63.6% · terms 1/2
+   ref: The data pipeline uses Kafka and writes to a Snowflake warehouse.
+   hyp: The date of pipe line uses kalfka and writes to a snow flake warehouse
+[tts-en-tech07] first partial 645 ms · final after speech end 872 ms · RTF 0.19 · CPU 0.89 cores · WER 18.2% · terms 2/3
+   ref: We need single sign-on with Azure Active Directory and OAuth.
+   hyp: We need single sign on with azure active directory and o f
+[tts-en-tech08] first partial 658 ms · final after speech end 648 ms · RTF 0.18 · CPU 0.86 cores · WER 40.0% · terms 2/2
+   ref: The dashboard should query BigQuery and refresh every thirty seconds.
+   hyp: The dash board should query big query and refresh every thirty seconds
+[tts-en-tech09] first partial 938 ms · final after speech end 641 ms · RTF 0.21 · CPU 0.96 cores · WER 58.3% · terms 0/3
+   ref: Our GraphQL gateway sits in front of three microservices on AWS Lambda.
+   hyp: Our grau gateway sits in front of three micro surfaces on a u s lamba
+[tts-en-tech10] first partial 637 ms · final after speech end 680 ms · RTF 0.20 · CPU 0.98 cores · WER 10.0% · terms 2/3
+   ref: Would you use Flutter or Kotlin for the Android version?
+   hyp: Would you use flutter or coatland for the android version
+[ds-en-6930-75918-0005] first partial 1291 ms · final after speech end 130 ms · RTF 0.21 · CPU 1.00 cores · WER 6.1%
+   ref: THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS
+   hyp: The count had thrown himself back on his seat leaning his shoulders against the partition of the tent and remained thus his face buried in his hands with heaving chest and Slimbs
+[ds-en-6930-75918-0015] first partial 1294 ms · final after speech end 595 ms · RTF 0.22 · CPU 1.03 cores · WER 11.8%
+   ref: THUS IT IS THAT THE HONOR OF THREE IS SAVED OUR COUNTRY'S OUR MASTER'S AND OUR OWN
+   hyp: Thus it is that the honor of three is saved our country our masters and our own
+[ds-en-6930-75918-0020] first partial 953 ms · final after speech end 594 ms · RTF 0.22 · CPU 1.04 cores · WER 5.3%
+   ref: BRAGELONNE WATCHED FOR SOME TIME THE CONDUCT OF THE TWO LOVERS LISTENED TO THE LOUD AND UNCIVIL SLUMBERS OF MANICAMP WHO SNORED AS IMPERIOUSLY AS THOUGH HE WAS WEARING HIS BLUE AND GOLD INSTEAD OF HIS VIOLET SUIT
+   hyp: Bragelon watched for some time the conduct of the two lovers listened to the loud and uncivil slumbers of manicamp who snored as imperiously as though he was wearing his blue and go Instead of his violet suit
+[ds-en-3575-170457-0031] first partial 627 ms · final after speech end 596 ms · RTF 0.17 · CPU 0.84 cores · WER 0.0%
+   ref: ON AUGUST TWENTY SEVENTH EIGHTEEN THIRTY SEVEN SHE WRITES
+   hyp: On august twenty seventh eighteen thirty seven she writes
+[ds-en-3575-170457-0041] first partial 1275 ms · final after speech end 615 ms · RTF 0.22 · CPU 0.97 cores · WER 0.0%
+   ref: SHE WAS GONE OUT INTO THE VILLAGE ON SOME ERRAND WHEN AS SHE WAS DESCENDING THE STEEP STREET HER FOOT SLIPPED ON THE ICE AND SHE FELL IT WAS DARK AND NO ONE SAW HER MISCHANCE TILL AFTER A TIME HER GROANS ATTRACTED THE ATTENTION OF A PASSER BY
+   hyp: She was gone out into the village on some errand when as she was descending the steep street her foot slipped on the ice and she fell it was dark and no one saw her mischance till after a time her groans Attracted the attention of a passer by
+[ds-en-3575-170457-0051] first partial 662 ms · final after speech end 605 ms · RTF 0.19 · CPU 0.85 cores · WER 0.0%
+   ref: AT TEA TIME THEY WERE SAD AND SILENT AND THE MEAL WENT AWAY UNTOUCHED BY ANY OF THE THREE
+   hyp: At tea time they were sad and silent and the meal went away untouched by any of the three
+[ds-en-1284-1181-0003] first partial 638 ms · final after speech end 638 ms · RTF 0.22 · CPU 1.03 cores · WER 0.0%
+   ref: THE HAIR WAS OF BROWN YARN AND HUNG DOWN ON HER NECK IN SEVERAL NEAT BRAIDS
+   hyp: The hair was of brown yarn and hung down on her neck in several neat braids
+[ds-en-1284-1181-0008] first partial 636 ms · final after speech end 614 ms · RTF 0.19 · CPU 0.96 cores · WER 0.0%
+   ref: I THINK THAT WILL DO SHE CONTINUED FOR THE OTHER QUALITIES ARE NOT NEEDED IN A SERVANT
+   hyp: I think that will do she continued For the other qualities are not needed in a servant
+
+Summary
+  en            WER 3.0% (6/198 words, 8 clips)
+  en-technical  WER 35.1% (40/114 words, 10 clips) · technical terms recognised 14/26
+  audio start of speech → first partial   P50 658 ms · P95 n/a (<20 samples; max 1294) · P99 n/a (<100 samples) · n=18
+  speech end → final transcript           P50 614 ms · P95 n/a (<20 samples; max 872) · P99 n/a (<100 samples) · n=18
+  real-time factor (processing / audio)   0.20
+  CPU while listening                     0.95 cores on average (of 6)
+  working set of the benchmark process    78 MB (peak 195 MB; 31 MB before models)

@@ -1,0 +1,102 @@
+LLM benchmark: model=qwen2.5-1.5b-instruct-q4_k_m server=http://127.0.0.1:18731/v1/ repeats=2 (2026-12-02 10:59)
+warm-up (cold cache): first token 5882 ms, complete 20223 ms, prompt tokens 695, cached 397
+
+[en-greeting] first token 733 ms · answer visible 1106 ms · complete 10586 ms · 70 tokens · prompt 684 (cached 642)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Hi, thanks for joining the call today, can you hear me okay?
+  answer:   Hi, thanks for joining the call today. I can hear you fine. How are you handling the call today?
+  q1:       Out of curiosity, where does that sales data live today?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[en-dashboard] first token 1153 ms · answer visible 1540 ms · complete 11905 ms · 85 tokens · prompt 695 (cached 642)
+  valid=True language=en (expected en) concepts=2/3 invented-commitment=False
+  customer: We need a dashboard that shows real-time sales data from our Shopify store. How long would it take to build the first version?
+  answer:   That sounds like a straightforward requirement. I'd estimate a first version could be ready within two weeks, but we'll need to confirm the exact scope and features to get a more accurate timeline.
+  q1:       Out of curiosity, where does that sales data live today?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[en-tech-db] first token 1517 ms · answer visible 1982 ms · complete 12453 ms · 92 tokens · prompt 696 (cached 642)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: Our Postgres database is getting slow once we pass about fifty million rows. Would you shard it, or are there better options first?
+  answer:   That makes sense. Sharding can be a good option, especially if the data is distributed across multiple servers. Are you currently using any other database management systems or have you considered other options?
+  q1:       Out of curiosity, what's the current load on your database?
+  q2:       Is there a specific reason you're looking to shard the database, or are you open to other options?
+
+[en-tech-k8s] first token 783 ms · answer visible 1032 ms · complete 9142 ms · 86 tokens · prompt 690 (cached 642)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: We're running our API on Kubernetes and the pods keep restarting under load. Where would you start looking?
+  answer:   That's a great starting point. Let's look at the pod logs and network configuration to see if there's any obvious issues. If that doesn't reveal the problem, we can then dive into the Kubernetes dashboard for more insights.
+  q1:       Are there any specific error messages in the pod logs?
+  q2:       Do the pods have any network-related issues?
+
+[en-budget] first token 1457 ms · answer visible 1955 ms · complete 11401 ms · 89 tokens · prompt 697 (cached 642)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: Honestly our budget is pretty tight, around five thousand dollars. Is that realistic for an MVP with a mobile app and a small admin panel?
+  answer:   That's reasonable, and we can certainly build something within that budget. The MVP should include the core functionalities and a basic mobile app with an admin panel. We can discuss pricing and more details during the next call.
+  q1:       How do you handle scalability and updates for the MVP?
+  q2:       What would a basic mobile app with an admin panel look like for you?
+
+[en-concern] first token 860 ms · answer visible 1178 ms · complete 10141 ms · 94 tokens · prompt 696 (cached 642)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: The last agency we hired missed every deadline, so I'm a bit nervous. How do you make sure that doesn't happen again?
+  answer:   That's a valid concern. We focus on two-week milestones to ensure we're on track. We'll provide a demo at the end of each to show we're meeting expectations. Let's discuss your project in more detail to ensure we're on the right track.
+  q1:       How do you handle unexpected delays in projects?
+  q2:       What would you like your project to look like for you?
+
+[pt-integration] first token 1181 ms · answer visible 1464 ms · complete 12851 ms · 115 tokens · prompt 715 (cached 642)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Precisamos integrar o nosso ERP com a loja virtual para sincronizar o estoque automaticamente. Você já fez algo parecido?
+  answer:   Sim, já trabalhei em integrar sistemas ERP com lojas virtuais para sincronizar o estoque automaticamente. Como você pode imaginar, é um processo que envolve várias etapas, mas com a tecnologia atual, isso é muito fácil e rápido. Vamos discutir detalhes mais específicos para garantir que esteja tudo bem.
+  q1:       Qual o ERP que você está integrando?
+  q2:       Qual o sistema de loja virtual que você está usando?
+
+[pt-timeline] first token 1044 ms · answer visible 1521 ms · complete 10452 ms · 88 tokens · prompt 710 (cached 642)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Qual seria o prazo para entregar a primeira versão do aplicativo? A gente queria lançar antes de março.
+  answer:   Entendido. O prazo inicial para lançar o aplicativo antes de março seria de duas semanas. Você quer que eu seja o primeiro a lançar ou vocês podem esperar um pouco mais?
+  q1:       Qual prazo vocês preferem?
+  q2:       Quais outras funcionalidades vocês gostariam de incluir antes de março?
+
+[pt-greeting] first token 1118 ms · answer visible 1608 ms · complete 8555 ms · 67 tokens · prompt 706 (cached 642)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Oi, tudo bem? Obrigado por arrumar um tempinho pra conversar com a gente hoje.
+  answer:   Sim, tudo bem! E você, qual é o seu problema hoje? Como posso ajudar?
+  q1:       Qual problema específico você está enfrentando hoje?
+  q2:       Como você imagina que o problema se resolverá com nossas soluções?
+
+[es-chatbot] first token 1059 ms · answer visible 1595 ms · complete 14182 ms · 106 tokens · prompt 710 (cached 642)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Queremos un chatbot para atención al cliente que responda en español e inglés. ¿Qué tecnología recomendarías?
+  answer:   La tecnología que recomendaría es una integración con Amazon Lex y integración con Amazon SNS para la notificación de mensajes. Además, podríamos usar Amazon DynamoDB para almacenar la base de datos de los clientes.
+  q1:       ¿Podrías especificar cómo funcionaría la integración con Amazon SNS para notificar mensajes?
+  q2:       ¿Cómo podrías implementar la base de datos de los clientes utilizando Amazon DynamoDB?
+
+[es-price] first token 1698 ms · answer visible 2163 ms · complete 12287 ms · 90 tokens · prompt 704 (cached 642)
+  valid=True language=es (expected es) concepts=0/1 invented-commitment=False
+  customer: ¿Cuánto nos costaría más o menos mantener la plataforma cada mes después del lanzamiento?
+  answer:   Lo siento por la confusión, pero necesito un poco más de contexto para poder aportar una estimación. ¿Podrías especificar qué tipo de plataforma se está hablando de?
+  q1:       ¿Qué tipo de plataforma se está refiriendo?
+  q2:       ¿Qué tipo de servicios de hosting y hosting de base de datos se están utilizando?
+
+[es-security] first token 1102 ms · answer visible 1416 ms · complete 11391 ms · 92 tokens · prompt 705 (cached 642)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nos preocupa mucho la seguridad de los datos de nuestros pacientes. ¿Cómo manejarías eso?
+  answer:   Entiendo la importancia de la seguridad de los datos de nuestros pacientes. Como se maneja la protección de los datos de los pacientes en una aplicación, por ejemplo?
+  q1:       ¿Cómo se protege la información personal en una aplicación?
+  q2:       ¿Cómo se garantiza la privacidad y seguridad de los datos de los pacientes en una plataforma que maneja datos personales?
+
+Summary (warm cache)
+  samples: 24
+  time to first token    P50 1132 ms · P95 1538 · P99 n/a (<100 samples) · n=24
+  answer text visible    P50 1491 ms · P95 2107 · P99 n/a (<100 samples) · n=24
+  complete response      P50 12161 ms · P95 18973 · P99 n/a (<100 samples) · n=24
+  generation speed       P50 9 tok/s · P95 10 · P99 n/a (<100 samples) · n=24
+  valid format (answer + exactly two questions): 24/24
+  expected concepts mentioned: 34/44 (77%)
+  answered in the customer's language: 24/24
+  answers with invented price/deadline commitments: 0/24
+  engine CPU: 1184 CPU-s over 324 s wall (61% of 6 cores) · peak working set 1641 MB
+
+Prompt-cache reuse (live draft refresh)
+  unrelated turn after another turn: first token 791 ms (cached 642/684 prompt tokens)
+  same turn, extended by a few words: first token 635 ms (cached 656/691 prompt tokens)

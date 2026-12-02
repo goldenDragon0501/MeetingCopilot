@@ -4,15 +4,39 @@
 
 | Project | Target | Responsibility |
 |---|---|---|
-| `src/AIVoiceCopilot.Core` | `net10.0` | Platform-independent logic: transcript store and paragraph flow, streaming speech segmentation, turn analysis and live understanding, predictive engine, response buffer, prompts and parsing, memory, knowledge retrieval, metrics, model catalog, settings model, demo script, mock AI. No I/O dependencies. |
-| `src/AIVoiceCopilot.Infrastructure` | `net10.0-windows10.0.19041.0` | Windows and engine adapters: WASAPI capture (NAudio), Whisper recognition (Whisper.net / whisper.cpp), local llama.cpp server management, OpenAI-compatible streaming client, model downloads, Credential Manager, SQLite, settings file and migration, meeting-window discovery. |
+| `src/AIVoiceCopilot.Core` | `net10.0` | Platform-independent logic. See the list below. |
+| `src/AIVoiceCopilot.Infrastructure` | `net10.0-windows10.0.19041.0` | Windows and engine adapters. See the list below. |
 | `src/AIVoiceCopilot.App` | `net10.0-windows10.0.19041.0`, WPF | UI, view models, global hotkeys, DWM video thumbnails, session orchestration, settings with model downloads, snapshot and speech self-test modes. |
 | `tests/AIVoiceCopilot.Tests` | xUnit | Unit and integration tests, including real WASAPI activation and real Whisper recognition on the host. |
-| `tools/AIVoiceCopilot.Benchmarks` | console | Stopwatch-based P50/P95/P99 benchmarks and speculation scenarios. |
+| `tools/AIVoiceCopilot.Benchmarks` | console | Offline P50/P95/P99 micro-benchmarks (buffer, engine, mock pipeline). |
+| `tools/AIVoiceCopilot.LiveBench` | console | Real benchmarks: local model inference, speech providers on identical audio, and the end-to-end pipeline. |
 
-Every dependency is open source: NAudio (MIT), Whisper.net and whisper.cpp (MIT), Microsoft.Data.Sqlite (MIT) and
-the llama.cpp server (MIT, bundled as a separate program). The models are openly licensed: Whisper is MIT, and
-Qwen2.5 and Qwen3 are Apache 2.0. No proprietary SDK or cloud API is used.
+**Core** (no I/O dependencies) contains:
+
+- transcript store and paragraph flow;
+- speech sessions: Whisper re-recognition, true streaming, adaptive endpointing;
+- turn analysis, semantic change detection and live understanding;
+- the predictive engine and response buffer;
+- prompts, language detection and response parsing;
+- memory, knowledge retrieval and metrics;
+- the model catalog and settings model;
+- the demo script and the mock AI.
+
+**Infrastructure** contains:
+
+- WASAPI capture (NAudio);
+- Sherpa-ONNX streaming recognition;
+- Whisper recognition (Whisper.net / whisper.cpp);
+- the Deepgram Flux client (optional);
+- local llama.cpp server management;
+- the OpenAI-compatible streaming client and the tiered local/cloud provider;
+- model downloads (`.gguf`, `.bin`, `.tar.bz2`);
+- Credential Manager, SQLite, the settings file and its migration;
+- meeting-window discovery.
+
+By default every component is open source and every model is openly licensed (see THIRD-PARTY-NOTICES.md). Two
+proprietary cloud providers are optional and off by default: Deepgram Flux for speech, and a cloud
+OpenAI-compatible API for complex questions.
 
 ## Data flow
 
@@ -23,157 +47,217 @@ Qwen2.5 and Qwen3 are Apache 2.0. No proprietary SDK or cloud API is used.
                        Gate pump: noise gate + echo guard + mute (silence is zeroed, so the stream stays continuous)
                           │
                           ▼
-                       StreamingSpeechSession (energy VAD → utterances)
-                          │  every ~0.7 s of new speech: re-recognise the utterance → interim text
-                          │  after 650 ms of silence (or 12 s): recognise once more → final text
-                          ▼
-                       WhisperRecognizer (whisper.cpp, encoder context sized to the audio, one pass at a time)
-                          │  TranscriptUpdate
- Microphone (optional) ─► same pipeline, separate channel, Speaker.User
+              ┌─ IncrementalSpeechSession ── SherpaOnnxRecognizer (true streaming, each chunk decoded once)
+   speech ────┼─ StreamingSpeechSession ─── WhisperRecognizer (re-recognises the growing utterance)
+   provider   └─ DeepgramFluxSession ────── Deepgram Flux WebSocket (optional cloud; Flux detects end of turn)
+                          │  TranscriptUpdate (interim, final; end of utterance after an adaptive 300–650 ms silence)
+ Microphone (optional) ─► same pipeline, Speaker.User (context only; not shown in the transcript by default)
                           ▼
                        PredictiveEngine  ◄── EngineCommand (F8…Ctrl+F9 via RegisterHotKey, UI buttons)
                           │  single consumer over one bounded channel (ordered, lock-free turn state)
-                          ├─► TranscriptStore (dedupe, revisions) ──► TranscriptFlow ──► paragraphs (customer left, you right)
+                          ├─► TranscriptStore (dedupe, revisions) ──► TranscriptFlow ──► customer paragraphs
                           ├─► TurnAnalyzer ──► LiveUnderstanding (headline, focus sentence, signals, key terms)
                           ├─► KnowledgeBase (BM25), ConversationMemory (facts + recent turns)
                           └─► AI request task ──► IAiProvider stream ──► StreamingResponseParser
-                                                     │
+                                                     │  (local llama.cpp; strong tier optionally to a cloud API)
                                                      ▼
-                                              ResponseBuffer (RAM)
+                                              ResponseBuffer (RAM, revision-checked)
                               LiveChanged ──► live draft (top half, streams while the customer talks)
                               RevealedChanged ──► final response + 2 follow-ups (bottom half, after F8)
 ```
 
-## Speech recognition (Whisper, on this computer)
+## Speech recognition
 
-Whisper is a batch model, so `StreamingSpeechSession` turns it into a streaming recognizer:
+The provider is chosen in Settings → Speech. If the chosen provider is not ready (model not downloaded, no key),
+the Whisper fallback is used (`SpeechProviderPlan`).
 
-- **Utterance detection.** A 20 ms chunk is speech when its level is at or above `SpeechThresholdDb` (−45 dBFS
-  by default). A 240 ms pre-roll keeps the first syllable.
-- **Live text.** While someone speaks, the growing utterance is recognised again about every 700 ms and published
-  as interim text, so words appear as they are said.
-- **Final text.** After 650 ms of silence, or at 12 s for long monologues, the utterance is recognised once more and
-  published as a final result. A silence-ended final carries `SpeechFinal`, which raises the end-of-turn score.
-- **Speed.** `WhisperRecognizer` shrinks Whisper's encoder context to the audio length, in 128-frame buckets. On the
-  test CPU this made a 9.5 s clip take about 2 s instead of about 4.8 s. Recognition passes are serialised across
-  channels because they are CPU-bound.
-- **Falling behind.** When recognition falls behind real time, interim passes are skipped; finals are never skipped.
-- **Noise.** Whisper's annotations (`[BLANK_AUDIO]`, `(music)`) and noise-only outputs are dropped. If an interim
-  guess turns out to be noise, an empty final withdraws it (`TranscriptChangeKind.InterimRemoved`).
+### Sherpa-ONNX streaming
 
-## Language model (open models)
+`SherpaOnnxRecognizer` runs a streaming transducer through sherpa-onnx (Apache 2.0) and ONNX Runtime (MIT), using
+one of two models:
+
+- **Zipformer English** (Apache 2.0, int8 encoder): the English model;
+- **Nemotron 3.5 streaming 0.6B** (OpenMDW, int8, 320 ms chunks): multilingual, covering English, Spanish,
+  Portuguese and other languages. It is chosen automatically for non-English languages.
+
+`IncrementalSpeechSession` feeds every 20 ms chunk to the decoder exactly once. The decoder keeps its own state, so
+partial text appears as soon as the model emits it, and the accumulated audio is never transcribed again. At the
+end of an utterance the decoder is flushed (0.6 s of tail padding) and a fresh stream starts.
+
+Technical vocabulary (Settings → Speech) is passed to the recognizer as hotwords (contextual biasing with modified
+beam search). The terms are tokenised against the model's own `tokens.txt`, so no extra vocabulary file is needed.
+
+### Whisper
+
+Whisper is a batch model. `StreamingSpeechSession` re-recognises the growing utterance about every 450 ms of new
+speech to produce interim text, and recognises it once more at the end of the utterance. It shrinks Whisper's
+encoder context to the audio length. When recognition falls behind real time, interim passes are skipped; finals
+are never skipped.
+
+### Deepgram Flux (optional cloud)
+
+`DeepgramFluxSession` streams 80 ms frames to `wss://api.deepgram.com/v2/listen`:
+
+- `flux-general-en` for English, `flux-general-multi` with a language hint otherwise;
+- technical terms are sent as `keyterm` parameters.
+
+Flux reports partial text (`Update`) and decides the end of turn itself (`EndOfTurn`), which becomes a final with
+`SpeechFinal`. Audio leaves the computer, so the app labels this provider as proprietary and off by default.
+
+### Adaptive end of utterance (all local providers)
+
+An energy detector (−45 dBFS, 240 ms pre-roll) finds speech. `AdaptiveEndpointing` picks the silence that ends an
+utterance from the words so far:
+
+| Words so far | Silence (default range 300–650 ms) |
+|---|---|
+| Ends with a question mark | 300 ms (the minimum) |
+| Ends a sentence | about 420 ms |
+| Unclear | about 475 ms |
+| Trails off on "and", "because", "um", or the pt/es equivalents | 650 ms (the maximum) |
+
+The range is configurable in Settings → Speech.
+
+## Language model
 
 There are three providers (`AiProviderKind`):
 
 - **LocalEngine** (default). `LocalLlmEngine` starts the bundled llama.cpp `llama-server.exe`:
   - with the selected GGUF model, one process per model file;
   - on `127.0.0.1` at a free port;
-  - inside a kill-on-close job object, so the engine never outlives the app.
+  - inside a kill-on-close job object;
+  - with a single request slot (`-np 1`), so every request reuses the cached prompt prefix.
 
-  The app then talks to it over the OpenAI-compatible API. Running the engine as a separate process means a native
-  crash cannot take the UI down, and CPU, CUDA and Vulkan builds are interchangeable. The model is loaded when a live
-  session starts, so the first answer does not wait for it. Requests add `cache_prompt` (prefix reuse) and
-  `chat_template_kwargs.enable_thinking=false`, so Qwen3 does not spend seconds reasoning.
-- **OpenAICompatible**: your own Ollama, llama.cpp, vLLM or LocalAI server. The API key is optional. For Qwen3 model
-  names, `/no_think` is appended. `<think>` blocks are always stripped by the parser.
+  The model is loaded when a live session starts and **stays loaded** between requests. Requests add:
+  - `cache_prompt` (prefix reuse);
+  - `chat_template_kwargs.enable_thinking=false`;
+  - a **GBNF grammar** that only allows `<answer>…</answer>`, then `<q1>…</q1>`, then `<q2>…</q2>`.
+- **OpenAICompatible**: your own Ollama, llama.cpp, vLLM or LocalAI server. The API key is optional.
 - **Mock**: offline scripted provider for the simulation, tests and benchmarks.
 
-`ModelCatalog` pins the download URLs of the models and of the llama.cpp release (`b12918`). Downloads go to
-`%LOCALAPPDATA%\AIVoiceCopilot\models` (`.part` file, then rename). The CPU engine ships inside the release zip;
-the Vulkan GPU build can be downloaded from Settings.
+The cloud model for complex questions is optional (`AiSettings.CloudForComplex`). When it is enabled,
+`TieredAiProvider` routes requests by tier:
 
-`RuntimeCheck` warns when the system `msvcp140.dll` is older than 14.40. Current whisper.cpp and llama.cpp builds
-are compiled with Visual Studio 17.10 or later, and crash with an access violation on older runtimes. This was
-observed on the build machine.
+- strong-tier requests (complex questions and F9) go to a cloud OpenAI-compatible API;
+- everything else stays on the local model.
+
+`ModelCatalog` pins the download URLs:
+
+- Whisper models;
+- Sherpa streaming models (`.tar.bz2`, extracted with SharpZipLib and System.Formats.Tar);
+- Qwen2.5 0.5B / 1.5B, Qwen3 1.7B and Qwen3 4B;
+- llama.cpp release `b12918` (CPU and Vulkan).
 
 ## Predictive engine: live draft and final response
 
 The engine handles transcript updates and commands one at a time, in order. AI requests run concurrently and write
-only to the thread-safe `ResponseBuffer`.
+only to the thread-safe `ResponseBuffer`. Every draft carries its turn id, the transcript revision and the exact
+customer text it was built from (its basis), and has its own cancellation token.
 
 1. **Turn tracking.** A customer turn is the customer's final segments since the turn began, plus the live interim.
-   A new turn starts when the customer speaks after any of these:
-   - you revealed the answer;
-   - you spoke;
-   - a pause longer than 8 s.
-2. **End-of-turn scoring** (`TurnAnalyzer`, about 9 µs) combines:
+   A new turn starts only when:
+   - you speak (with the consented microphone used for context); or
+   - the customer pauses for more than 8 s.
+
+   **F8 is a publication event, not a conversation boundary.** If the customer keeps talking after F8, the same
+   turn continues. When their meaning changes, an updated answer is prepared in the background, and the published
+   one stays on screen until the next F8.
+2. **End-of-turn scoring** (`TurnAnalyzer`, microseconds) combines:
    - question marks and question openers (English, Spanish, Portuguese);
    - end-of-speech flags and silence;
    - trailing conjunctions;
    - a mid-utterance penalty.
-3. **Live drafting** (`PredictionSettings.LiveDrafting`, on by default). A draft starts as soon as the turn has at
-   least `LiveMinWords` (7) words, even mid-sentence.
-   - While the customer keeps talking, new material is folded in by restarting the draft, at most once every
-     `LiveRefreshIntervalMs` (1.8 s). This gives a slow local model time to stream something useful.
-   - Between refreshes, the previous draft stays on screen, dimmed when it is outdated.
-4. **End-of-turn preparation.** When the turn ends, a stale draft is restarted immediately (400 ms rate limit), so the
-   final answer reflects everything that was said.
-5. **Model routing.** Complex questions and F9 go to the strong model when one is configured; everything else goes
-   to the fast model.
-6. **Invalidation.** `BasisComparer.IsMaterialChange` treats a draft as stale when any of these is true:
-   - at least two new content words arrived (fillers are ignored);
-   - a question appeared;
-   - content similarity dropped below 0.7.
-7. **Publication (F8).** `ResponseBuffer.TryReveal` checks the draft's turn and basis against the current turn text:
+3. **Adaptive start.** A live draft starts mid-sentence:
+   - after `LiveMinWordsMin` (4) words once the customer asks something, makes a request or raises a concern, or
+     mentions a budget, timeline, technology or decision;
+   - otherwise after `LiveMinWordsMax` (7) words.
+
+   Speculative preparation at the end of a turn waits `DebounceMs` (100 ms) of quiet unless the end-of-turn score is
+   already high.
+4. **Semantic restarts** (`BasisComparer.ChangesMeaning`) replace the fixed 1.8 s refresh of 0.2. A running draft is
+   cancelled and restarted only when new speech changes what a good answer would say:
+   - a new question;
+   - a correction or negation ("actually", "not", "instead", and the pt/es equivalents);
+   - a new concrete fact: a number, budget, timeline, technology, requirement or decision;
+   - substantial new content: at least 3 content words and 30% of the draft's basis;
+   - earlier words rewritten (content similarity below 0.7).
+
+   Elaborations and fillers keep the current draft running, so a slow local model gets to finish it. When a restart
+   is needed it happens immediately, subject only to a 150 ms guard (`MinRestartIntervalMs`).
+
+   The 0.2 behaviour (`SemanticRestart = false` with `FixedRefreshIntervalMs = 1800`) is kept only for before/after
+   benchmarks.
+5. **Model routing.** Complex questions and F9 go to the strong model (local, or cloud when enabled). Everything
+   else goes to the fast local model.
+6. **Publication (F8).** `ResponseBuffer.TryReveal` re-checks the current draft against the current turn text:
    - Ready → shown instantly (no request);
    - Generating → shown while it streams;
    - outdated or missing → a fresh request, shown as it streams.
 
-   The live draft is a preview; only F8 publishes, and never an outdated draft.
-8. **Validation.** A response is valid only with an answer and exactly two follow-up questions. A malformed response
+   An outdated draft (same turn but meaning changed) is rejected and counted (`buffer.stale_rejected`), so an
+   outdated answer is never published.
+7. **Validation.** A response is valid only with an answer and exactly two follow-up questions. A malformed response
    is retried once, then marked Failed.
 
-Buffer states: `Listening → Analyzing → Generating → Ready → Published`, plus `Invalidated` and `Failed`.
-`LiveChanged` carries the current draft's content for the top half. `RevealedChanged` carries the published response
-for the bottom half.
+Metrics:
+
+| Metric | Meaning |
+|---|---|
+| `stt.final_latency_ms` | Recognition time for a final |
+| `stt.stream_decode_ms` | Decode time per 20 ms chunk |
+| `ai.time_to_first_token_ms` | Request → first token |
+| `ai.complete_ms` | Request → complete response |
+| `reveal.f8_to_first_text_ms` | F8 → answer text on screen |
+| `buffer.reveal_hit` / `_streaming` / `_miss` | Prepared-response availability |
+| `buffer.invalidations` | Draft cancellations |
+| `buffer.stale_rejected` | Outdated drafts refused at F8 |
 
 ## Prompting
 
 - **System prompt.** It is constant, so prefix caching works. It asks for:
-  - a **formal yet conversational** voice: polished and warm, with contractions and smooth spoken transitions;
-  - a brief acknowledgement before the answer;
-  - 2 to 4 sentences with no lists or markdown;
-  - the customer's language;
-  - no invented facts about you, your prices or deadlines;
-  - two follow-up questions that sound like a native speaker on a call, with example openings and phrasing to avoid;
-  - output as `<answer>…</answer><q1>…</q1><q2>…</q2>`.
+  - a formal yet conversational voice;
+  - a brief acknowledgement, then 2 to 4 sentences;
+  - no invented facts;
+  - two native-sounding follow-up questions.
+
+  It ends with a concrete example of the three-tag format. Small models copied the previous placeholder text
+  ("spoken answer") verbatim.
 - **User message.** Ordered from stable to volatile: profile, meeting topic, reference material, conversation memory,
-  what the customer just said, and per-request instructions. When the customer may still be mid-thought, the model is
-  told to respond to what has been said so far.
+  what the customer just said, and per-request instructions.
+  - `LanguageGuess` detects Portuguese and Spanish turns, and the instructions then name the language explicitly.
+  - Non-English questions are told to use native openings rather than the English examples.
 
 ## Live transcript
 
-`TranscriptFlow` turns segment changes into speaker paragraphs:
-
-- consecutive segments from the same person join into one flowing paragraph;
-- a new paragraph starts when the other person speaks, or after a 25 s pause.
-
-`ParagraphText` renders a paragraph as one text block: finished sentences solid, words still being recognised in
-italics. Double-clicking a sentence edits that segment. The list follows the newest words; scrolling up pauses
-following and shows *Jump to live*.
+`TranscriptFlow` groups segments into speaker paragraphs. By default only the customer is shown. Your own consented
+speech is used for context and turn-taking; the **Show me** toggle shows it on the right. Interim words are
+italic. The list follows the newest words, and scrolling up pauses following and shows *Jump to live*.
 
 ## User interface
 
+Dark navy and cyan, in three columns:
+
 - **Left column:**
-  - the customer's video, filling the column;
-  - a compact card with your self-view (half size, on the left);
-  - the follow-up questions below the card.
+  - the customer's video;
+  - a compact half-size self-view card;
+  - the follow-up questions.
 - **Centre:**
-  - the live understanding strip and live draft (top half);
+  - the live understanding strip and the live draft (top half);
   - the final response (bottom half);
   - the action bar.
+- **Right:** the customer transcript.
 
-  The live draft can be switched off, which gives the final response the whole area.
-- **Right:** the transcript paragraphs.
-- **Text size:** a window-wide scale (applied to the AI, transcript and follow-up panels, not to the video
-  thumbnails), plus separate sizes for the answer, the transcript and the follow-ups.
-- **Look:** a lighter indigo theme with aurora gradients (teal, sky, violet, rose), translucent glass panels, flowing
-  wave lines and sparkles in the background. All of these are static vector shapes; the only animations are opacity
-  pulses.
+Text size is adjustable window-wide and per panel.
+
+Settings exposes every timing used in this document:
+
+- **Speech:** provider, streaming model, end-of-sentence silence min/max, Whisper refresh, speech level and keyterms.
+- **Assistant:** start words for questions and for small talk, request debounce, restart guard, and semantic restarts.
+- **AI:** local models, your own server, and the optional cloud model.
 
 ## Audio capture and video
 
-These are unchanged from 0.1:
+These are unchanged:
 
 - WASAPI process loopback of the meeting app's process tree, with device loopback and microphone as alternatives;
 - format conversion by the Windows audio engine;
@@ -185,14 +269,18 @@ These are unchanged from 0.1:
 
 - Capture threads only copy and enqueue. Gate, recognition, engine and AI each run as separate tasks connected by
   bounded channels.
+- The two speech channels share one streaming model and decode one at a time.
 - The UI receives state through `Dispatcher.InvokeAsync`. The transcript list is virtualized.
 - `LatencyMetrics` keeps a ring of 4,096 samples per metric. Percentiles are computed on demand.
 
 ## Security and privacy
 
-- Speech recognition and the default language model run on this computer, so audio and transcripts never leave it.
-  The optional self-hosted server is one you control.
-- An optional server key is stored in Windows Credential Manager, never in files.
+- By default, speech recognition and the language model run on this computer, so audio and transcripts never leave
+  it.
+- The optional cloud providers are off by default and clearly labelled:
+  - **Deepgram Flux** sends audio to Deepgram;
+  - the **cloud model** receives the customer's words for complex questions only.
+- Keys are stored in Windows Credential Manager, never in files.
 - Raw audio is never written. Transcript persistence (SQLite) is opt-in and can be deleted.
 - A consent dialog appears before every live session, and a LIVE indicator shows while listening. Nothing is spoken or
   sent to the customer automatically. There is no hidden or stealth mode.

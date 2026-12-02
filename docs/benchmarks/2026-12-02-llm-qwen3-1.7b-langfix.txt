@@ -1,0 +1,102 @@
+LLM benchmark: model=Qwen3-1.7B-Q4_K_M.gguf server=http://127.0.0.1:18751/v1/ repeats=2 (2026-12-02 12:24)
+warm-up (cold cache): first token 15575 ms, complete 56569 ms, prompt tokens 702, cached 0
+
+[en-greeting] first token 1287 ms · answer visible 1794 ms · complete 14723 ms · 67 tokens · prompt 691 (cached 642)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Hi, thanks for joining the call today, can you hear me okay?
+  answer:   Yeah, I'm listening. It's great to connect with you. Let's get started.
+  q1:       Out of curiosity, what's your typical workflow like when working with a new client?
+  q2:       How are you handling the scope clarification process right now?
+
+[en-dashboard] first token 2552 ms · answer visible 3006 ms · complete 27624 ms · 93 tokens · prompt 702 (cached 642)
+  valid=True language=en (expected en) concepts=2/3 invented-commitment=False
+  customer: We need a dashboard that shows real-time sales data from our Shopify store. How long would it take to build the first version?
+  answer:   That's a great start. Real-time data is key, and it's something we can build quickly. I'd say we'd start with a prototype within a couple of weeks, with a demo by the end of the first milestone.
+  q1:       Out of curiosity, where does that sales data live today?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[en-tech-db] first token 2315 ms · answer visible 3008 ms · complete 22928 ms · 105 tokens · prompt 703 (cached 642)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: Our Postgres database is getting slow once we pass about fifty million rows. Would you shard it, or are there better options first?
+  answer:   That's a common issue, especially with large datasets. Sharding can be a good start, but it depends on how the data is structured and how often it's accessed. I'd recommend looking into indexing and query optimization as well.
+  q1:       Out of curiosity, where does that data come from? Are there any specific patterns in the queries that could be optimized?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[en-tech-k8s] first token 1275 ms · answer visible 1765 ms · complete 23161 ms · 107 tokens · prompt 697 (cached 642)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: We're running our API on Kubernetes and the pods keep restarting under load. Where would you start looking?
+  answer:   That's a common issue. I'd start by checking the logs to see what's causing the restarts, then look at the resource usage to see if there's a bottleneck. It could be something as simple as a misconfigured container or a lack of proper resource limits.
+  q1:       Out of curiosity, where would you start looking if the logs aren't showing anything obvious?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[en-budget] first token 1563 ms · answer visible 2032 ms · complete 18907 ms · 93 tokens · prompt 704 (cached 642)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: Honestly our budget is pretty tight, around five thousand dollars. Is that realistic for an MVP with a mobile app and a small admin panel?
+  answer:   That's a common concern. I'd say five thousand is realistic for an MVP, especially if you're focusing on the core features and keeping things simple.
+  q1:       Out of curiosity, what exactly does "realistic" mean to you in terms of budget and features?
+  q2:       Is there anything else you'd like to mention about your budget or priorities before we dive into the details?
+
+[en-concern] first token 1703 ms · answer visible 2201 ms · complete 12731 ms · 77 tokens · prompt 703 (cached 642)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: The last agency we hired missed every deadline, so I'm a bit nervous. How do you make sure that doesn't happen again?
+  answer:   That's a good point. I'd say we start with clear communication and shared goals. We'll set expectations early and keep things aligned throughout the project.
+  q1:       Out of curiosity, where does that sales data live today?
+  q2:       Is mobile access something you'd want from day one, or later?
+
+[pt-integration] first token 3046 ms · answer visible 3653 ms · complete 22814 ms · 90 tokens · prompt 741 (cached 642)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Precisamos integrar o nosso ERP com a loja virtual para sincronizar o estoque automaticamente. Você já fez algo parecido?
+  answer:   Entendo, isso é comum. Acho que o que importa é entender o fluxo de dados e o que você quer sincronizar especificamente.
+  q1:       Out of curiosity, como você geralmente aborda integrações com sistemas existentes?
+  q2:       Isso envolve algum tipo de API ou interface específica que você já trabalhou com antes?
+
+[pt-timeline] first token 3680 ms · answer visible 4422 ms · complete 23842 ms · 91 tokens · prompt 736 (cached 642)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Qual seria o prazo para entregar a primeira versão do aplicativo? A gente queria lançar antes de março.
+  answer:   Então, o prazo seria entre duas e três semanas, já que a gente quer lançar antes de março. Acho que isso vai funcionar bem para vocês.
+  q1:       Out of curiosity, what's the typical timeline for a first version of an app like this?
+  q2:       Is there anything else you'd want to make sure we cover before we start?
+
+[pt-greeting] first token 1982 ms · answer visible 2572 ms · complete 19564 ms · 99 tokens · prompt 732 (cached 642)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Oi, tudo bem? Obrigado por arrumar um tempinho pra conversar com a gente hoje.
+  answer:   É um prazer estar aqui, pessoal. Obrigado por me dar essa oportunidade. Vamos começar com um pouco sobre o que você espera do nosso trabalho hoje.
+  q1:       Out of curiosity, what's one thing you're looking for in a partner that you think is essential?
+  q2:       Como você se sente sobre a complexidade do projeto? É algo que você já teve experiência antes?
+
+[es-chatbot] first token 2089 ms · answer visible 2563 ms · complete 33801 ms · 122 tokens · prompt 736 (cached 642)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Queremos un chatbot para atención al cliente que responda en español e inglés. ¿Qué tecnología recomendarías?
+  answer:   Entiendo. Un chatbot que responda en español e inglés es una necesidad común. La tecnología que recomendaría sería una combinación de inteligencia artificial y desarrollo web, con una interfaz de usuario amigable y fácil de usar.
+  q1:       Out of curiosity, ¿cómo te gustaría que se diseñe el chatbot para que sea útil en el día a día del cliente?
+  q2:       ¿Cuál sería la primera función que te gustaría que tenga el chatbot, y por qué?
+
+[es-price] first token 2304 ms · answer visible 3942 ms · complete 24488 ms · 100 tokens · prompt 730 (cached 642)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿Cuánto nos costaría más o menos mantener la plataforma cada mes después del lanzamiento?
+  answer:   Me gustaría que te lo explique de manera más clara. ¿Cuál es el propósito de mantener la plataforma? ¿Es para desarrollar nuevas funciones, mejorar el rendimiento, o simplemente para mantenerla en buen estado?
+  q1:       Out of curiosity, what exactly does maintaining the platform mean to you?
+  q2:       Is there anything else you'd want to know about the cost structure before we move forward?
+
+[es-security] first token 1573 ms · answer visible 1937 ms · complete 16171 ms · 110 tokens · prompt 731 (cached 642)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nos preocupa mucho la seguridad de los datos de nuestros pacientes. ¿Cómo manejarías eso?
+  answer:   Entiendo que la seguridad de los datos es un tema clave. Para manejarlo bien, primero identificaríamos los puntos críticos de nuestro sistema y luego diseñaríamos una solución adaptada a cada caso.
+  q1:       Out of curiosity, ¿cómo se abordaría la seguridad en un sistema que ya tiene muchos componentes?
+  q2:       ¿Qué tipo de evaluación se realizaria para asegurar que la protección de datos sea efectiva?
+
+Summary (warm cache)
+  samples: 24
+  time to first token    P50 1563 ms · P95 3046 · P99 n/a (<100 samples) · n=24
+  answer text visible    P50 1940 ms · P95 3942 · P99 n/a (<100 samples) · n=24
+  complete response      P50 15362 ms · P95 27624 · P99 n/a (<100 samples) · n=24
+  generation speed       P50 6 tok/s · P95 9 · P99 n/a (<100 samples) · n=24
+  valid format (answer + exactly two questions): 24/24
+  expected concepts mentioned: 34/44 (77%)
+  answered in the customer's language: 23/24
+  answers with invented price/deadline commitments: 0/24
+  engine CPU: 1590 CPU-s over 488 s wall (54% of 6 cores) · peak working set 2283 MB
+
+Prompt-cache reuse (live draft refresh)
+  unrelated turn after another turn: first token 1177 ms (cached 642/691 prompt tokens)
+  same turn, extended by a few words: first token 895 ms (cached 656/698 prompt tokens)

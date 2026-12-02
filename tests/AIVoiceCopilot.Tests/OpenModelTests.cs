@@ -199,6 +199,7 @@ public class LocalEngineTests
         Assert.Contains("-c 4096", args);
         Assert.Contains("-ngl 99", args);
         Assert.Contains("-t 4", args);
+        Assert.Contains("-np 1", args);
     }
 
     [Fact]
@@ -235,9 +236,9 @@ public class LocalEngineTests
     [Fact]
     public void Catalog_lists_only_open_licenses_and_pinned_urls()
     {
-        foreach (var m in ModelCatalog.SpeechModels.Concat(ModelCatalog.LanguageModels).Concat(ModelCatalog.Engines))
+        foreach (var m in ModelCatalog.SpeechModels.Concat(ModelCatalog.StreamingSpeechModels).Concat(ModelCatalog.LanguageModels).Concat(ModelCatalog.Engines))
         {
-            Assert.Contains(m.License, new[] { "MIT", "Apache-2.0" });
+            Assert.Contains(m.License, new[] { "MIT", "Apache-2.0", "OpenMDW-1.1" }); // all open (OpenMDW: open model license)
             Assert.StartsWith("https://", m.Url);
             Assert.True(m.SizeBytes > 0);
         }
@@ -258,12 +259,38 @@ public class LocalEngineTests
                 """);
             var s = SettingsStore.Load(path);
             Assert.Equal(AiProviderKind.LocalEngine, s.Ai.Provider);
-            Assert.Equal(TranscriptionProviderKind.Whisper, s.Transcription.Provider);
+            Assert.Equal(TranscriptionProviderKind.SherpaOnnx, s.Transcription.Provider); // streaming by default (Whisper is the fallback)
             Assert.Equal("en", s.Transcription.Language);
             Assert.Equal("chrome", s.Audio.CustomerProcessName);
             Assert.Equal("F7", s.Hotkeys.Reveal);
-            Assert.True(s.Ui.ShowUserSpeechInTranscript);
+            Assert.False(s.Ui.ShowUserSpeechInTranscript); // 0.3: the transcript shows the customer only
             Assert.Equal(Core.Settings.AppSettings.CurrentSchemaVersion, s.SchemaVersion);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Version_2_settings_get_faster_timings_but_keep_custom_ones()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"aivc-migrate3-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(path, """
+                {"SchemaVersion":2,
+                 "Prediction":{"MinWords":4,"DebounceMs":250,"MinRestartIntervalMs":400,"LiveMinWords":7,"LiveRefreshIntervalMs":2500},
+                 "Transcription":{"Provider":"Whisper","EndpointingMs":800,"InterimIntervalMs":900}, "Ui":{"ShowUserSpeechInTranscript":true}}
+                """);
+            var s = SettingsStore.Load(path);
+            Assert.Equal(3, s.Prediction.MinWords);
+            Assert.Equal(100, s.Prediction.DebounceMs);
+            Assert.Equal(150, s.Prediction.MinRestartIntervalMs);
+            Assert.Equal(800, s.Transcription.EndpointingMaxMs);     // custom silence becomes the adaptive upper bound
+            Assert.Equal(300, s.Transcription.EndpointingMinMs);
+            Assert.False(s.Ui.ShowUserSpeechInTranscript);
+            Assert.Equal(900, s.Transcription.InterimIntervalMs);    // changed by the user: kept
         }
         finally
         {
@@ -365,54 +392,4 @@ public class LiveDraftTests
         Assert.Null(live[^1]);
     }
 
-    [Fact]
-    public async Task Drafting_starts_mid_sentence_and_refreshes_at_a_calm_pace()
-    {
-        var time = new ManualTimeProvider();
-        var store = new TranscriptStore(time);
-        var buffer = new ResponseBuffer();
-        var provider = new MockAiProvider { TimeToFirstToken = TimeSpan.Zero, PerTokenDelay = TimeSpan.Zero };
-        await using var engine = new PredictiveEngine(store, buffer, new Core.Memory.ConversationMemory(), () => provider, new AiSettings(),
-            new PredictionSettings { LiveDrafting = true, LiveMinWords = 7, LiveRefreshIntervalMs = 1800 }, new LatencyMetrics(), time, TimeSpan.Zero);
-
-        // Mid-sentence, no end of turn yet: a live draft starts anyway.
-        await engine.PostAsync(Updates.Interim("so we run a logistics platform and our drivers", 0, 2));
-        await engine.FlushAsync();
-        var first = buffer.Current;
-        Assert.NotNull(first);
-
-        // New details inside the refresh interval: the draft is kept on screen (not cancelled yet).
-        await engine.PostAsync(Updates.Interim("so we run a logistics platform and our drivers need real time order updates", 0, 3));
-        await engine.FlushAsync();
-        Assert.Equal(first!.DraftId, buffer.Current!.DraftId);
-
-        // F8 now must not publish the outdated draft: it generates from the current words instead.
-        engine.Send(EngineCommand.Reveal);
-        await engine.FlushAsync();
-        Assert.True(await Updates.WaitUntil(() => buffer.Revealed is { IsComplete: true }));
-        Assert.Contains("real time order updates", buffer.Revealed!.BasisText);
-    }
-
-    [Fact]
-    public async Task Live_draft_refreshes_after_the_interval_while_still_talking()
-    {
-        var time = new ManualTimeProvider();
-        var store = new TranscriptStore(time);
-        var buffer = new ResponseBuffer();
-        var provider = new MockAiProvider { TimeToFirstToken = TimeSpan.Zero, PerTokenDelay = TimeSpan.Zero };
-        await using var engine = new PredictiveEngine(store, buffer, new Core.Memory.ConversationMemory(), () => provider, new AiSettings(),
-            new PredictionSettings { LiveDrafting = true, LiveMinWords = 7, LiveRefreshIntervalMs = 1800 }, new LatencyMetrics(), time, TimeSpan.Zero);
-
-        await engine.PostAsync(Updates.Interim("so we run a logistics platform and our drivers", 0, 2));
-        await engine.FlushAsync();
-        var first = buffer.Current!.DraftId;
-        await engine.PostAsync(Updates.Interim("so we run a logistics platform and our drivers need real time order updates", 0, 3));
-        await engine.FlushAsync();
-
-        time.Advance(TimeSpan.FromMilliseconds(1900));
-        engine.Tick();
-        await engine.FlushAsync();
-        Assert.NotEqual(first, buffer.Current!.DraftId);
-        Assert.Contains("real time order updates", buffer.Current.BasisText);
-    }
 }

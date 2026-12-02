@@ -1,0 +1,33 @@
+End-to-end benchmark: after (0.3) · speech=sherpa:sherpa-onnx-streaming-zipformer-en-2023-06-26 · model=qwen2.5-1.5b-instruct-q4_k_m · F8 1000 ms after the customer stops · 6 turns (2026-12-02 12:07)
+[tts-en-turn01] first partial 609 ms · final 708 ms after speech end · F8 → streaming, first text 1011 ms, complete 7938 ms · drafts 6, cancelled 5
+   heard:  We run a small logistic's company with about forty drivers Ride now everything lives in spread sheets and it is getting messy How long would it take to build a simple dispatch up
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-turn02] first partial 922 ms · final 573 ms after speech end · F8 → streaming, first text 1176 ms, complete 8868 ms · drafts 7, cancelled 6
+   heard:  Are unlined store is unshopified We sail around two thousand orders a month We want a dashboard that shows sails and stock in real time Is that something you have done before
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-turn03] first partial 654 ms · final 663 ms after speech end · F8 → streaming, first text 507 ms, complete 10769 ms · drafts 8, cancelled 7
+   heard:  The current ap is written in react native It crashes a lot on older and drood phones Actually the bigger problem is the loggan users get locked out every day Where would you start
+   answer: That makes sense, and it's a very common issue. The way I'd approach it is to start by understanding the specific functionality and user base you're targeting. Then, we can optimize the react native app for older and older devices, focusing on performance and stability. Next, let's discuss how we can prevent users from being locked out daily.
+[tts-en-turn04] first partial 627 ms · final 587 ms after speech end · F8 → streaming, first text 513 ms, complete 6985 ms · drafts 6, cancelled 5
+   heard:  We are a clinic with three locations We need onlined booking for patience And reminders by text message Security is really important to us How would you handle patient data
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-turn05] first partial 945 ms · final 665 ms after speech end · F8 → streaming, first text 128 ms, complete 6190 ms · drafts 6, cancelled 5
+   heard:  R a p I runs on cuba garnets in a w Under heavy load the pods keep re starting and response times go up to several seconds What would you check first
+   answer: Under heavy load, the pods keep restarting, and response times can go up to several seconds.
+[tts-en-turn06] first partial 619 ms · final 641 ms after speech end · F8 → streaming, first text 0 ms, complete 6277 ms · drafts 7, cancelled 6
+   heard:  We have a budget of around fifteen thousand dollars We need a mobile up and a small adminent panel Do you think that is realistic for a first version
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+
+Summary
+  audio start of speech → first partial transcript  P50 627 ms · P95 n/a (<20 samples; max 945) · P99 n/a (<100 samples) · n=6
+  customer speech end → final transcript            P50 641 ms · P95 n/a (<20 samples; max 708) · P99 n/a (<100 samples) · n=6
+  AI time to first token (per turn, median draft)   P50 1467 ms · P95 n/a (<20 samples; max 2352) · P99 n/a (<100 samples) · n=6
+  AI complete response (per turn, median draft)     P50 8377 ms · P95 n/a (<20 samples; max 11868) · P99 n/a (<100 samples) · n=6
+  F8 → first visible answer text                    P50 507 ms · P95 n/a (<20 samples; max 1176) · P99 n/a (<100 samples) · n=6
+  F8 → complete answer                              P50 6985 ms · P95 n/a (<20 samples; max 10769) · P99 n/a (<100 samples) · n=6
+  prepared response available at F8 (Ready)         0/6 (0%); still streaming 6; generated on F8 0
+  drafts started                                    40 (6.7 per turn)
+  drafts cancelled                                  34; unnecessary (cancelled draft still matched the final meaning) 0 (0%)
+  stale drafts rejected by F8                       0; outdated answers published 0
+  valid published answers (answer + 2 questions)    6/6
+  CPU: app pipeline 1.22 cores, local model 3.21 cores (average over 152 s) · RAM: app 214 MB peak, model engine 1304 MB

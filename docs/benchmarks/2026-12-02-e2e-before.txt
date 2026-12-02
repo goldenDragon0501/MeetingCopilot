@@ -1,0 +1,33 @@
+End-to-end benchmark: before (0.2.0 logic) · speech=whisper · model=qwen2.5-1.5b-instruct-q4_k_m · F8 1000 ms after the customer stops · 6 turns (2026-12-02 12:01)
+[tts-en-turn01] first partial 1293 ms · final 2867 ms after speech end · F8 → streaming, first text 1218 ms, complete 27743 ms · drafts 7, cancelled 5
+   heard:  We run a small logistics company with about 40 drivers. Right now everything lives in spreadsheets, and it is getting messy. How long would it take to build a simple dispatch app?
+   answer: That's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-turn02] first partial 1012 ms · final 2527 ms after speech end · F8 → streaming, first text 1219 ms, complete 10452 ms · drafts 9, cancelled 7
+   heard:  Our online store is unshopify. We sell around 2000 orders a month. We want a dashboard that shows sales and stock in real time. Is that something you have done before?
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-turn03] first partial 1012 ms · final 1892 ms after speech end · F8 → generated on F8, first text 1297 ms, complete 9822 ms · drafts 8, cancelled 6
+   heard:  The current app is written in React Native. It crashes a lot on older Android phones. Actually, the bigger problem is the login. Users get logged out every day. Where would you start?
+   answer: React Native sounds like a good platform to start with, but the login issue is critical. I'd recommend focusing on fixing the login problem first. Once that's resolved, we can then look into improving the overall app performance.
+[tts-en-turn04] first partial 1315 ms · final 1806 ms after speech end · F8 → streaming, first text 552 ms, complete 9297 ms · drafts 9, cancelled 7
+   heard:  We are a clinic with three locations. We need online booking for patients, and reminders by text message. Security is really important to us. How would you handle patient data?
+   answer: That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.
+[tts-en-turn05] first partial 940 ms · final 7043 ms after speech end · F8 → streaming, first text 0 ms, complete 9365 ms · drafts 6, cancelled 4
+   heard:  Under heavy load the pods keep restarting, and response times go up to several seconds. What would you check first?
+   answer: That sounds like a complex setup. Under heavy load, how would you handle the performance of RAPI on AWS?
+[tts-en-turn06] first partial 1514 ms · final 1937 ms after speech end · F8 → streaming, first text 436 ms, complete 19557 ms · drafts 8, cancelled 6
+   heard:  We have a budget of around $15,000. We need a mobile app and a small admin panel. Do you think that is realistic for a first version?
+   answer: That sounds reasonable. The app and admin panel are definitely within your budget. Let's discuss the details to ensure everything fits smoothly.
+
+Summary
+  audio start of speech → first partial transcript  P50 1012 ms · P95 n/a (<20 samples; max 1514) · P99 n/a (<100 samples) · n=6
+  customer speech end → final transcript            P50 1937 ms · P95 n/a (<20 samples; max 7043) · P99 n/a (<100 samples) · n=6
+  AI time to first token (per turn, median draft)   P50 1181 ms · P95 n/a (<20 samples; max 1434) · P99 n/a (<100 samples) · n=6
+  AI complete response (per turn, median draft)     P50 10919 ms · P95 n/a (<20 samples; max 20924) · P99 n/a (<100 samples) · n=6
+  F8 → first visible answer text                    P50 552 ms · P95 n/a (<20 samples; max 1297) · P99 n/a (<100 samples) · n=6
+  F8 → complete answer                              P50 9822 ms · P95 n/a (<20 samples; max 27743) · P99 n/a (<100 samples) · n=6
+  prepared response available at F8 (Ready)         0/6 (0%); still streaming 5; generated on F8 1
+  drafts started                                    47 (7.8 per turn)
+  drafts cancelled                                  35; unnecessary (cancelled draft still matched the final meaning) 1 (3%)
+  stale drafts rejected by F8                       1; outdated answers published 1
+  valid published answers (answer + 2 questions)    3/6
+  CPU: app pipeline 0.92 cores, local model 3.35 cores (average over 181 s) · RAM: app 244 MB peak, model engine 1327 MB

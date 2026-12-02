@@ -20,6 +20,8 @@ Copy-Item $source $target -Force
 foreach ($f in "uninstall.ps1", "LICENSE", "THIRD-PARTY-NOTICES.md", "README.md") {
     Copy-Item (Join-Path $PSScriptRoot $f) $target -Force -ErrorAction SilentlyContinue
 }
+# Native libraries beside the exe (sherpa-onnx streaming speech: sherpa-onnx-c-api.dll, onnxruntime.dll).
+Get-ChildItem $PSScriptRoot -Filter *.dll -ErrorAction SilentlyContinue | Copy-Item -Destination $target -Force
 # Native libraries that stay beside the exe: whisper.cpp (speech) in runtimes, llama.cpp (language model) in engine.
 foreach ($dir in "runtimes", "engine") {
     $src = Join-Path $PSScriptRoot $dir
