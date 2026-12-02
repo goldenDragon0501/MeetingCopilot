@@ -1,10 +1,14 @@
 namespace AIVoiceCopilot.Core.AI;
 
+/// <summary>All providers run open models. No proprietary cloud service is required.</summary>
 public enum AiProviderKind
 {
+    /// <summary>Offline scripted simulator (demo, tests).</summary>
     Mock,
-    Anthropic,
-    OpenAI,
+    /// <summary>Built-in local engine: the app runs the open-source llama.cpp server with an open GGUF model.</summary>
+    LocalEngine,
+    /// <summary>Any OpenAI-compatible server you run yourself (Ollama, llama.cpp, vLLM, LocalAI, LM Studio...).</summary>
+    OpenAICompatible,
 }
 
 public enum ModelTier

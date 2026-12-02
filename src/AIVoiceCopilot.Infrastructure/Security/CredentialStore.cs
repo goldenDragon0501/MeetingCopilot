@@ -5,15 +5,12 @@ namespace AIVoiceCopilot.Infrastructure.Security;
 
 public static class CredentialNames
 {
-    public const string Anthropic = "Anthropic";
-    public const string OpenAI = "OpenAI";
-    public const string Deepgram = "Deepgram";
+    /// <summary>Optional key for a self-hosted OpenAI-compatible server (most local servers need none).</summary>
+    public const string AiServer = "AIServer";
 
     public static string EnvironmentVariable(string name) => name switch
     {
-        Anthropic => "ANTHROPIC_API_KEY",
-        OpenAI => "OPENAI_API_KEY",
-        Deepgram => "DEEPGRAM_API_KEY",
+        AiServer => "AIVOICE_SERVER_API_KEY",
         _ => name.ToUpperInvariant() + "_API_KEY",
     };
 }

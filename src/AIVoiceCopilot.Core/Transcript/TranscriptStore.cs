@@ -24,6 +24,7 @@ public sealed class TranscriptStore
     private long _nextId = 1;
     private long _revision;
     private long _customerRevision;
+    private TranscriptSegment? _removedInterim;
 
     public TranscriptStore(TimeProvider? time = null) => _time = time ?? TimeProvider.System;
 
@@ -43,12 +44,20 @@ public sealed class TranscriptStore
     public TranscriptChange Apply(TranscriptUpdate update)
     {
         TranscriptChange change;
+        TranscriptSegment? removed;
+        long revision;
         lock (_gate)
         {
+            _removedInterim = null;
             change = ApplyLocked(update);
+            removed = _removedInterim;
+            revision = _revision;
         }
         if (change.Kind is not (TranscriptChangeKind.DuplicateIgnored or TranscriptChangeKind.EmptyIgnored))
             Changed?.Invoke(change);
+        // An interim guess was withdrawn (empty or duplicate final): views must drop it too.
+        if (removed is not null)
+            Changed?.Invoke(new TranscriptChange(TranscriptChangeKind.InterimRemoved, removed.Clone(), revision, update.SpeechFinal));
         return change;
     }
 
@@ -58,7 +67,7 @@ public sealed class TranscriptStore
         if (text.Length == 0)
         {
             // An empty final means the provider dropped its interim guess; clear it.
-            if (u.IsFinal && _interims.Remove(u.Speaker)) BumpRevision(u.Speaker);
+            if (u.IsFinal && _interims.Remove(u.Speaker, out var dropped)) { BumpRevision(u.Speaker); _removedInterim = dropped; }
             return new TranscriptChange(TranscriptChangeKind.EmptyIgnored, null, _revision, u.SpeechFinal);
         }
 
@@ -90,7 +99,7 @@ public sealed class TranscriptStore
         if (IsDuplicateFinal(u, text))
         {
             DuplicatesIgnored++;
-            if (_interims.Remove(u.Speaker)) BumpRevision(u.Speaker);
+            if (_interims.Remove(u.Speaker, out var dropped)) { BumpRevision(u.Speaker); _removedInterim = dropped; }
             return new TranscriptChange(TranscriptChangeKind.DuplicateIgnored, null, _revision, u.SpeechFinal);
         }
 

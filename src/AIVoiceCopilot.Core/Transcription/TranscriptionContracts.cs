@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using AIVoiceCopilot.Core.AI;
 using AIVoiceCopilot.Core.Audio;
 using AIVoiceCopilot.Core.Transcript;
 
@@ -6,28 +7,39 @@ namespace AIVoiceCopilot.Core.Transcription;
 
 public enum TranscriptionProviderKind
 {
+    /// <summary>Scripted transcript for the offline demo.</summary>
     Simulation,
-    Deepgram,
+    /// <summary>Open-source Whisper (whisper.cpp) running on this computer. No audio leaves the machine.</summary>
+    Whisper,
 }
 
 public sealed class TranscriptionSettings
 {
-    public TranscriptionProviderKind Provider { get; set; } = TranscriptionProviderKind.Simulation;
+    public TranscriptionProviderKind Provider { get; set; } = TranscriptionProviderKind.Whisper;
 
-    /// <summary>"multi" enables code-switching multilingual recognition on Deepgram Nova-3; or an ISO code such as "en", "es".</summary>
+    /// <summary>"multi" (or "auto") detects the language automatically; or an ISO code such as "en", "es".</summary>
     public string Language { get; set; } = "multi";
 
-    public string DeepgramModel { get; set; } = "nova-3";
+    /// <summary>Whisper model file in the models folder.</summary>
+    public string WhisperModelFile { get; set; } = ModelCatalog.WhisperBase.FileName;
 
-    /// <summary>Silence (ms) after which the provider marks speech as final.</summary>
-    public int EndpointingMs { get; set; } = 300;
+    /// <summary>Level (dBFS) above which a 20 ms chunk counts as speech.</summary>
+    public double SpeechThresholdDb { get; set; } = -45;
 
-    public int UtteranceEndMs { get; set; } = 1000;
+    /// <summary>Silence (ms) after speech that ends an utterance and produces a final result.</summary>
+    public int EndpointingMs { get; set; } = 650;
 
-    /// <summary>Domain vocabulary to boost (product names, technologies, customer names).</summary>
+    /// <summary>How often (ms of new speech) the live, still-changing text is refreshed while someone talks.</summary>
+    public int InterimIntervalMs { get; set; } = 700;
+
+    /// <summary>Longest utterance before a final result is forced (keeps latency and CPU bounded).</summary>
+    public int MaxUtteranceMs { get; set; } = 12000;
+
+    /// <summary>CPU threads for recognition (0 = automatic).</summary>
+    public int Threads { get; set; }
+
+    /// <summary>Domain vocabulary to recognise more reliably (product names, technologies, people).</summary>
     public List<string> Keyterms { get; set; } = new();
-
-    public bool Diarize { get; set; }
 }
 
 public enum TranscriptionStatus
@@ -48,7 +60,7 @@ public interface ITranscriptionSession : IAsyncDisposable
 
     /// <summary>
     /// Streams audio from <paramref name="audio"/> and writes updates to <paramref name="sink"/> until cancelled.
-    /// Implementations reconnect automatically and must not re-emit finals already delivered.
+    /// Implementations must not re-emit finals already delivered.
     /// </summary>
     Task RunAsync(ChannelReader<AudioChunk> audio, Func<TranscriptUpdate, ValueTask> sink, CancellationToken cancellationToken);
 }

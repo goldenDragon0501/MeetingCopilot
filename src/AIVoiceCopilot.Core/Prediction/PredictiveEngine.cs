@@ -29,6 +29,18 @@ public sealed class PredictionSettings
     /// <summary>Minimum spacing between restarts caused by new customer content (caps API churn).</summary>
     public int MinRestartIntervalMs { get; set; } = 400;
 
+    /// <summary>
+    /// Live drafting: start writing a response while the customer is still talking (not only at the end of their
+    /// turn) and refresh it as they add information. The draft is shown as a live preview; F8 publishes the final one.
+    /// </summary>
+    public bool LiveDrafting { get; set; } = true;
+
+    /// <summary>Words needed before live drafting starts mid-sentence.</summary>
+    public int LiveMinWords { get; set; } = 7;
+
+    /// <summary>Minimum spacing between live-draft refreshes while the customer is mid-sentence.</summary>
+    public int LiveRefreshIntervalMs { get; set; } = 1800;
+
     /// <summary>Customer silence after which new customer speech starts a new turn.</summary>
     public int TurnGapMs { get; set; } = 8000;
 
@@ -225,7 +237,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
         }
         if (change.Kind == TranscriptChangeKind.EmptyIgnored)
         {
-            // Text-less end-of-speech marker (e.g. Deepgram UtteranceEnd): raises the end-of-turn score.
+            // Text-less end-of-speech marker (an empty final after a pause): raises the end-of-turn score.
             if (u.Speaker == Speaker.Customer && u.SpeechFinal)
             {
                 _lastSpeechFinal = true;
@@ -316,15 +328,21 @@ public sealed class PredictiveEngine : IAsyncDisposable
         var draftForTurn = current is not null && current.TurnId == _turnId &&
                            current.State is BufferState.Generating or BufferState.Ready or BufferState.Published;
 
+        // While the customer is mid-sentence, live drafts refresh at a calmer pace so each one has time to stream.
+        var liveMode = _settings.LiveDrafting && midUtterance;
+        var restartInterval = liveMode ? Math.Max(_settings.MinRestartIntervalMs, _settings.LiveRefreshIntervalMs) : _settings.MinRestartIntervalMs;
+
         if (draftForTurn)
         {
             if (current!.State == BufferState.Published) return; // already shown; next customer speech opens a new turn
             if (!BasisComparer.IsMaterialChange(current.BasisText, text, _settings.MinNewContentTokens)) return;
 
             // The customer added relevant information: the prepared draft is stale.
-            if (MsSinceLastGeneration() < _settings.MinRestartIntervalMs)
+            if (MsSinceLastGeneration() < restartInterval)
             {
-                if (_buffer.Invalidate()) _metrics.Increment(MetricNames.Invalidations);
+                // Live mode keeps the outdated preview on screen until its refresh starts; F8 still never
+                // publishes it, because reveal re-checks the draft against the current conversation.
+                if (!liveMode && _buffer.Invalidate()) _metrics.Increment(MetricNames.Invalidations);
                 return; // a tick will restart it shortly
             }
             if (_buffer.Invalidate()) _metrics.Increment(MetricNames.Invalidations);
@@ -333,11 +351,12 @@ public sealed class PredictiveEngine : IAsyncDisposable
         if (!_settings.SpeculativeGeneration) { _buffer.SetAnalyzing(); return; }
         if (analysis.WordCount < _settings.MinWords && analysis.Intent != InquiryIntent.Greeting) { _buffer.SetAnalyzing(); return; }
         if (text == _failedBasis && _failuresForBasis >= 2) return;
-        if (MsSinceLastGeneration() < _settings.MinRestartIntervalMs) return;
+        if (MsSinceLastGeneration() < restartInterval) return;
 
         var quietMs = _time.GetElapsedTime(_lastTranscriptChange).TotalMilliseconds;
         var start = analysis.EndOfTurnScore >= _settings.CommitThreshold ||
-                    (analysis.EndOfTurnScore >= _settings.SpeculativeThreshold && quietMs >= _settings.DebounceMs);
+                    (analysis.EndOfTurnScore >= _settings.SpeculativeThreshold && quietMs >= _settings.DebounceMs) ||
+                    (_settings.LiveDrafting && analysis.WordCount >= _settings.LiveMinWords);
         if (start)
         {
             _metrics.Record(MetricNames.EndOfTurn, silenceMs);

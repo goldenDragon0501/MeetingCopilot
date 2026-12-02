@@ -6,6 +6,7 @@ namespace AIVoiceCopilot.Core.Metrics;
 public static class MetricNames
 {
     public const string AudioCapture = "audio.capture_ms";
+    /// <summary>Time to recognise an utterance on this computer (interim and final passes).</summary>
     public const string Transcription = "stt.final_latency_ms";
     public const string EndOfTurn = "turn.end_detection_ms";
     public const string AiFirstToken = "ai.time_to_first_token_ms";

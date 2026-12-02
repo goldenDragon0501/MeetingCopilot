@@ -1,0 +1,82 @@
+namespace AIVoiceCopilot.Core.AI;
+
+public enum ModelKind
+{
+    /// <summary>Whisper speech-recognition weights (ggml format, used by whisper.cpp).</summary>
+    Speech,
+    /// <summary>Instruction-tuned language model (GGUF format, used by llama.cpp).</summary>
+    Language,
+    /// <summary>The llama.cpp server program itself (a zip of open-source binaries).</summary>
+    Engine,
+}
+
+/// <summary>A downloadable open component. Every entry is open source or openly licensed (MIT / Apache 2.0).</summary>
+public sealed record ModelInfo(
+    ModelKind Kind,
+    string FileName,
+    string DisplayName,
+    string Url,
+    long SizeBytes,
+    string License,
+    string Notes)
+{
+    public string SizeText => SizeBytes >= 1_000_000_000 ? $"{SizeBytes / 1e9:0.0} GB" : $"{SizeBytes / 1e6:0} MB";
+    public override string ToString() => $"{DisplayName} · {SizeText}";
+}
+
+/// <summary>
+/// Open models and engine builds the app can download. Versions are pinned, so the same files can always be
+/// fetched again later; you can also copy any compatible file into the models folder yourself.
+/// </summary>
+public static class ModelCatalog
+{
+    private const string Whisper = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/";
+
+    /// <summary>Pinned llama.cpp release used by the built-in engine.</summary>
+    public const string EngineVersion = "b12918";
+
+    public static readonly ModelInfo WhisperTiny = new(ModelKind.Speech, "ggml-tiny-q5_1.bin",
+        "Whisper Tiny (fastest, multilingual)", Whisper + "ggml-tiny-q5_1.bin", 32_152_673, "MIT",
+        "For slower computers. Lower accuracy.");
+
+    public static readonly ModelInfo WhisperBase = new(ModelKind.Speech, "ggml-base-q5_1.bin",
+        "Whisper Base (balanced, multilingual)", Whisper + "ggml-base-q5_1.bin", 59_707_625, "MIT",
+        "Recommended default.");
+
+    public static readonly ModelInfo WhisperSmall = new(ModelKind.Speech, "ggml-small-q5_1.bin",
+        "Whisper Small (most accurate, multilingual)", Whisper + "ggml-small-q5_1.bin", 190_085_487, "MIT",
+        "Needs a fast CPU or a GPU for live use.");
+
+    public static readonly ModelInfo DefaultFastLlm = new(ModelKind.Language, "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "Qwen2.5 1.5B Instruct (fast)",
+        "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        1_117_320_736, "Apache-2.0", "Recommended default for live answers on a CPU.");
+
+    public static readonly ModelInfo TinyLlm = new(ModelKind.Language, "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "Qwen2.5 0.5B Instruct (fastest)",
+        "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        491_400_032, "Apache-2.0", "For slower computers. Simpler answers.");
+
+    public static readonly ModelInfo StrongLlm = new(ModelKind.Language, "Qwen3-4B-Q4_K_M.gguf",
+        "Qwen3 4B (stronger reasoning)",
+        "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf",
+        2_497_280_256, "Apache-2.0", "Optional, for complex questions and F9. Best with a GPU.");
+
+    public static readonly ModelInfo EngineCpu = new(ModelKind.Engine, "llama-cpu",
+        $"llama.cpp {EngineVersion} (CPU)",
+        $"https://github.com/ggml-org/llama.cpp/releases/download/{EngineVersion}/llama-{EngineVersion}-bin-win-cpu-x64.zip",
+        25_556_016, "MIT", "Runs on any x64 CPU.");
+
+    public static readonly ModelInfo EngineVulkan = new(ModelKind.Engine, "llama-vulkan",
+        $"llama.cpp {EngineVersion} (GPU, Vulkan)",
+        $"https://github.com/ggml-org/llama.cpp/releases/download/{EngineVersion}/llama-{EngineVersion}-bin-win-vulkan-x64.zip",
+        38_084_869, "MIT", "Uses an AMD, NVIDIA or Intel GPU. Set GPU layers in Settings.");
+
+    public static IReadOnlyList<ModelInfo> SpeechModels { get; } = new[] { WhisperTiny, WhisperBase, WhisperSmall };
+    public static IReadOnlyList<ModelInfo> LanguageModels { get; } = new[] { TinyLlm, DefaultFastLlm, StrongLlm };
+    public static IReadOnlyList<ModelInfo> Engines { get; } = new[] { EngineCpu, EngineVulkan };
+
+    public static ModelInfo? Find(string fileName) =>
+        SpeechModels.Concat(LanguageModels).Concat(Engines)
+            .FirstOrDefault(m => string.Equals(m.FileName, fileName, StringComparison.OrdinalIgnoreCase));
+}

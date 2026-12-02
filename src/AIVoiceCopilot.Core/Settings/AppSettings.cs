@@ -45,11 +45,19 @@ public sealed class AudioSettings
 
 public sealed class UiSettings
 {
-    public double ResponseFontSize { get; set; } = 22;
+    public double ResponseFontSize { get; set; } = 21;
     public double TranscriptFontSize { get; set; } = 15;
+    public double FollowUpFontSize { get; set; } = 15;
+
+    /// <summary>Scales all interface text (0.85 to 1.5), on top of the per-panel sizes.</summary>
+    public double TextScale { get; set; } = 1.0;
+
+    /// <summary>Show the live draft (prepared while the customer speaks) above the final response.</summary>
+    public bool ShowLiveDraft { get; set; } = true;
     public string Layout { get; set; } = "Balanced";
     public bool ShowWaveform { get; set; } = true;
-    public bool ShowUserSpeechInTranscript { get; set; }
+    /// <summary>Show your own speech (microphone) on the right side of the transcript.</summary>
+    public bool ShowUserSpeechInTranscript { get; set; } = true;
     public string CustomerName { get; set; } = "Customer";
     public string ProfileInitials { get; set; } = "ME";
 }
@@ -65,6 +73,11 @@ public sealed class PrivacySettings
 
 public sealed class AppSettings
 {
+    public const int CurrentSchemaVersion = 2;
+
+    /// <summary>Settings format version (2 = open models only).</summary>
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
+
     public AiSettings Ai { get; set; } = new();
     public PredictionSettings Prediction { get; set; } = new();
     public TranscriptionSettings Transcription { get; set; } = new();

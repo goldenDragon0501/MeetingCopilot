@@ -4,43 +4,59 @@ namespace AIVoiceCopilot.Core.AI;
 
 public sealed class AiSettings
 {
-    public AiProviderKind Provider { get; set; } = AiProviderKind.Mock;
+    public AiProviderKind Provider { get; set; } = AiProviderKind.LocalEngine;
 
-    /// <summary>Anthropic model for straightforward inquiries.</summary>
-    public string AnthropicFastModel { get; set; } = "claude-haiku-5-5";
+    // ---- Built-in local engine (llama.cpp server + open GGUF model files in the models folder)
 
-    /// <summary>Anthropic model for complex technical inquiries and F9 detailed answers.</summary>
-    public string AnthropicStrongModel { get; set; } = "claude-opus-5-5";
+    /// <summary>GGUF file for everyday answers. Default: Qwen2.5 1.5B Instruct (Apache 2.0), fast on a CPU.</summary>
+    public string LocalFastModelFile { get; set; } = ModelCatalog.DefaultFastLlm.FileName;
 
-    /// <summary>OpenAI (or OpenAI-compatible) model ids. Defaults are placeholders: set them to models your account can use.</summary>
-    public string OpenAiFastModel { get; set; } = "gpt-5-mini";
-    public string OpenAiStrongModel { get; set; } = "gpt-5";
+    /// <summary>Optional GGUF file for complex questions and F9. Empty = always use the fast model.</summary>
+    public string LocalStrongModelFile { get; set; } = string.Empty;
 
-    /// <summary>Base URL for the OpenAI-compatible Chat Completions endpoint (lets other compatible providers plug in).</summary>
-    public string OpenAiBaseUrl { get; set; } = "https://api.openai.com/v1/";
+    /// <summary>CPU threads for the engine (0 = automatic).</summary>
+    public int EngineThreads { get; set; }
 
-    /// <summary>When false, the fast model is always used (lowest latency and cost).</summary>
+    /// <summary>Layers to offload to the GPU when a GPU build of llama.cpp is installed (0 = CPU only).</summary>
+    public int EngineGpuLayers { get; set; }
+
+    public int EngineContextSize { get; set; } = 4096;
+
+    // ---- Self-hosted OpenAI-compatible server (Ollama, llama.cpp, vLLM, LocalAI...)
+
+    /// <summary>Base URL of the server's OpenAI-compatible API. Default: Ollama on this computer.</summary>
+    public string ServerBaseUrl { get; set; } = "http://127.0.0.1:11434/v1/";
+    public string ServerFastModel { get; set; } = "qwen2.5:1.5b";
+    public string ServerStrongModel { get; set; } = "qwen3:4b";
+
+    /// <summary>When false, the fast model is always used (lowest latency).</summary>
     public bool UseStrongModelForComplex { get; set; } = true;
 
-    /// <summary>Anthropic effort level for the fast route ("low" keeps time to first token small).</summary>
-    public string FastEffort { get; set; } = "low";
-    public string StrongEffort { get; set; } = "medium";
+    /// <summary>Sampling temperature. Low values keep answers focused; a little variety sounds more natural.</summary>
+    public double Temperature { get; set; } = 0.6;
 }
 
 /// <summary>Chooses model tier per request. Runs exactly one model per request (no parallel fan-out by default).</summary>
 public static class ModelRouter
 {
+    public static bool HasStrongModel(AiSettings settings) => settings.Provider switch
+    {
+        AiProviderKind.LocalEngine => !string.IsNullOrWhiteSpace(settings.LocalStrongModelFile),
+        AiProviderKind.OpenAICompatible => !string.IsNullOrWhiteSpace(settings.ServerStrongModel),
+        _ => true,
+    };
+
     public static ModelTier ChooseTier(AiSettings settings, ResponseKind kind, TurnAnalysis analysis)
     {
-        if (!settings.UseStrongModelForComplex) return ModelTier.Fast;
+        if (!settings.UseStrongModelForComplex || !HasStrongModel(settings)) return ModelTier.Fast;
         if (kind == ResponseKind.Detailed) return ModelTier.Strong;
         return analysis.Complexity == InquiryComplexity.Complex ? ModelTier.Strong : ModelTier.Fast;
     }
 
     public static string ModelFor(AiSettings settings, ModelTier tier) => settings.Provider switch
     {
-        AiProviderKind.Anthropic => tier == ModelTier.Strong ? settings.AnthropicStrongModel : settings.AnthropicFastModel,
-        AiProviderKind.OpenAI => tier == ModelTier.Strong ? settings.OpenAiStrongModel : settings.OpenAiFastModel,
+        AiProviderKind.LocalEngine => tier == ModelTier.Strong && HasStrongModel(settings) ? settings.LocalStrongModelFile : settings.LocalFastModelFile,
+        AiProviderKind.OpenAICompatible => tier == ModelTier.Strong && HasStrongModel(settings) ? settings.ServerStrongModel : settings.ServerFastModel,
         _ => tier == ModelTier.Strong ? "mock-strong" : "mock-fast",
     };
 }

@@ -89,6 +89,13 @@ public sealed class ResponseBuffer
     /// <summary>Visible content changed. <c>null</c> means nothing is visible.</summary>
     public event Action<DraftSnapshot?>? RevealedChanged;
 
+    /// <summary>
+    /// Live draft: the response being prepared right now for the current turn, streamed as it is written and shown
+    /// as a preview while the customer speaks. It may become outdated; only <see cref="TryReveal"/> publishes a final
+    /// response, and only while it still matches the conversation. <c>null</c> means there is no draft.
+    /// </summary>
+    public event Action<DraftSnapshot?>? LiveChanged;
+
     public BufferState State { get { lock (_gate) return _state; } }
 
     public DraftSnapshot? Current { get { lock (_gate) return _current?.Snapshot(); } }
@@ -117,6 +124,7 @@ public sealed class ResponseBuffer
             }
         }
         SetState(BufferState.Generating);
+        LiveChanged?.Invoke(draft.Snapshot());
         if (visible is not null) RevealedChanged?.Invoke(visible);
         return draft;
     }
@@ -124,14 +132,16 @@ public sealed class ResponseBuffer
     /// <summary>Applies streamed content. Ignored if the draft has been superseded or cancelled.</summary>
     public void Update(ResponseDraft draft, ParsedResponse parsed)
     {
-        DraftSnapshot? visible = null;
+        DraftSnapshot? visible = null, live = null;
         lock (_gate)
         {
             if (!IsLiveLocked(draft)) return;
             if (draft.FirstTokenTimestamp == 0 && parsed.Answer.Length > 0) draft.FirstTokenTimestamp = Stopwatch.GetTimestamp();
             draft.Parsed = parsed;
             if (ReferenceEquals(draft, _revealed)) visible = draft.Snapshot();
+            if (ReferenceEquals(draft, _current)) live = visible ?? draft.Snapshot();
         }
+        if (live is not null) LiveChanged?.Invoke(live);
         if (visible is not null) RevealedChanged?.Invoke(visible);
     }
 
@@ -159,6 +169,7 @@ public sealed class ResponseBuffer
             if (ReferenceEquals(draft, _revealed)) visible = draft.Snapshot();
         }
         if (isCurrent) SetState(newState);
+        if (isCurrent) LiveChanged?.Invoke(draft.Snapshot());
         if (visible is not null) RevealedChanged?.Invoke(visible);
     }
 
@@ -176,6 +187,7 @@ public sealed class ResponseBuffer
             if (ReferenceEquals(draft, _revealed)) visible = draft.Snapshot();
         }
         if (isCurrent) SetState(BufferState.Failed);
+        if (isCurrent) LiveChanged?.Invoke(draft.Snapshot());
         if (visible is not null) RevealedChanged?.Invoke(visible);
     }
 
@@ -183,13 +195,19 @@ public sealed class ResponseBuffer
     public bool Invalidate()
     {
         bool invalidated;
+        DraftSnapshot? stale = null;
         lock (_gate)
         {
             invalidated = _current is not null && !_current.RevealRequested &&
                           _current.State is BufferState.Generating or BufferState.Ready;
-            if (invalidated) CancelCurrentLocked(BufferState.Invalidated);
+            if (invalidated)
+            {
+                CancelCurrentLocked(BufferState.Invalidated);
+                stale = _current!.Snapshot();
+            }
         }
         if (invalidated) SetState(BufferState.Invalidated);
+        if (stale is not null) LiveChanged?.Invoke(stale);
         return invalidated;
     }
 
@@ -260,6 +278,7 @@ public sealed class ResponseBuffer
             _current = null;
         }
         SetState(BufferState.Listening);
+        LiveChanged?.Invoke(null);
     }
 
     public void SetAnalyzing()
@@ -289,6 +308,7 @@ public sealed class ResponseBuffer
             _revealed = null;
         }
         SetState(BufferState.Listening);
+        LiveChanged?.Invoke(null);
         RevealedChanged?.Invoke(null);
     }
 

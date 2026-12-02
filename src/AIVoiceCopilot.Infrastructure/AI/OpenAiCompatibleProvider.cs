@@ -22,42 +22,62 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
     };
 
     private readonly HttpClient _http;
-    private readonly string _apiKey;
+    private readonly string? _apiKey;
+    private readonly OpenAiCompatibleOptions _options;
 
-    public OpenAiCompatibleProvider(string apiKey, string baseUrl, HttpMessageHandler? handler = null)
+    public OpenAiCompatibleProvider(string? apiKey, string baseUrl, HttpMessageHandler? handler = null, OpenAiCompatibleOptions? options = null)
     {
-        _apiKey = apiKey;
+        _apiKey = string.IsNullOrWhiteSpace(apiKey) ? null : apiKey;
+        _options = options ?? new OpenAiCompatibleOptions();
         _http = new HttpClient(handler ?? SharedHandler, disposeHandler: handler is not null)
         {
             BaseAddress = new Uri(baseUrl.EndsWith('/') ? baseUrl : baseUrl + "/"),
             Timeout = Timeout.InfiniteTimeSpan,
-            DefaultRequestVersion = HttpVersion.Version20,
-            DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower,
+            DefaultRequestVersion = HttpVersion.Version11,
+            DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrHigher,
         };
     }
 
-    public string Name => "OpenAI-compatible";
+    public string Name => _options.Name;
+
+    /// <summary>Request body (public for tests).</summary>
+    public string BuildBody(AiRequest request)
+    {
+        var user = request.UserPrompt;
+        // Qwen3-family models think before answering unless told not to; thinking adds seconds of latency.
+        if (_options.DisableThinkingHint && request.Model.Contains("qwen3", StringComparison.OrdinalIgnoreCase))
+            user += "\n/no_think";
+
+        var body = new Dictionary<string, object?>
+        {
+            ["model"] = request.Model,
+            ["stream"] = true,
+            ["stream_options"] = new { include_usage = true },
+            ["max_tokens"] = request.MaxOutputTokens,
+            ["temperature"] = _options.Temperature,
+            ["messages"] = new object[]
+            {
+                new { role = "system", content = request.SystemPrompt },
+                new { role = "user", content = user },
+            },
+        };
+        if (_options.LlamaCppExtensions)
+        {
+            body["cache_prompt"] = true; // reuse the KV cache for the shared system-prompt prefix
+            body["chat_template_kwargs"] = new { enable_thinking = false };
+        }
+        return JsonSerializer.Serialize(body);
+    }
 
     public async IAsyncEnumerable<AiStreamEvent> StreamAsync(AiRequest request, [EnumeratorCancellation] CancellationToken ct)
     {
-        var body = JsonSerializer.Serialize(new
-        {
-            model = request.Model,
-            stream = true,
-            stream_options = new { include_usage = true },
-            max_completion_tokens = request.MaxOutputTokens,
-            messages = new object[]
-            {
-                new { role = "system", content = request.SystemPrompt },
-                new { role = "user", content = request.UserPrompt },
-            },
-        });
+        var body = BuildBody(request);
 
         using var msg = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
         {
             Content = new StringContent(body, Encoding.UTF8, "application/json"),
         };
-        msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
+        if (_apiKey is not null) msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
         msg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
 
         HttpResponseMessage response;
@@ -67,7 +87,7 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
         }
         catch (HttpRequestException ex)
         {
-            throw new AiProviderException("Network error contacting the OpenAI-compatible endpoint.", ex, retryable: true);
+            throw new AiProviderException($"Could not reach the AI server at {_http.BaseAddress}. Is it running?", ex, retryable: true);
         }
 
         using (response)
@@ -76,7 +96,7 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
             {
                 var error = await response.Content.ReadAsStringAsync(ct);
                 var retryable = response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500;
-                throw new AiProviderException($"OpenAI API error {(int)response.StatusCode}: {Truncate(error, 300)}", retryable: retryable);
+                throw new AiProviderException($"AI server error {(int)response.StatusCode}: {Truncate(error, 300)}", retryable: retryable);
             }
 
             await using var stream = await response.Content.ReadAsStreamAsync(ct);
@@ -133,4 +153,16 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max] + "…";
 
     public void Dispose() => _http.Dispose();
+}
+
+public sealed record OpenAiCompatibleOptions
+{
+    public string Name { get; init; } = "OpenAI-compatible server";
+    public double Temperature { get; init; } = 0.6;
+
+    /// <summary>Adds llama.cpp server options (prompt cache reuse, thinking disabled in the chat template).</summary>
+    public bool LlamaCppExtensions { get; init; }
+
+    /// <summary>Appends Qwen3's "/no_think" switch for servers that do not support chat-template options.</summary>
+    public bool DisableThinkingHint { get; init; } = true;
 }

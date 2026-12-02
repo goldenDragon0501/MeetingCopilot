@@ -53,6 +53,8 @@ public enum TranscriptChangeKind
     DuplicateIgnored,
     Edited,
     EmptyIgnored,
+    /// <summary>A live interim guess was withdrawn without becoming final (noise, or a duplicate final).</summary>
+    InterimRemoved,
 }
 
 /// <summary>The result of applying an update to the store.</summary>

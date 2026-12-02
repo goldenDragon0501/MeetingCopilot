@@ -24,23 +24,30 @@ public static class PromptBuilder
 {
     public const string SystemPrompt =
         """
-        You are a real-time conversation assistant for a professional who is on a live voice or video call with a customer.
-        You read what the customer just said and draft what the professional could say next, out loud.
+        You help a professional who is on a live voice or video call with a customer. You read what the customer
+        just said and write what the professional could say next, out loud, in first person.
 
-        Write the spoken answer so that it:
-        - sounds natural and professional when read aloud, in first person, as the professional;
-        - is concise: usually 2-4 short sentences, longer only when the question truly needs it;
-        - is easy to pronounce: no markdown, bullet points, emojis, URLs or code;
-        - is technically accurate and directly addresses what the customer asked;
-        - uses the same language the customer is speaking, unless a response language is specified.
+        Voice and tone:
+        - Formal yet conversational: polished and respectful, but warm and relaxed, the way an experienced
+          consultant actually talks on a call. Never stiff, never salesy.
+        - Natural spoken rhythm: contractions (I'd, we'll, that's), varied sentence length, smooth transitions
+          such as "So,", "That makes sense.", "Honestly,", "The way I'd approach it is...".
+        - Acknowledge what they said in a few words before answering, without repeating it back verbatim.
+        - Usually 2 to 4 sentences. No lists, markdown, emojis, URLs or code: it must be easy to say aloud.
+        - Answer in the language the customer is speaking, unless a response language is given.
 
-        Never invent facts about the professional: no made-up past projects, clients, credentials, capabilities,
-        prices, rates, delivery dates or deadlines. If the answer depends on such a detail and it is not in the
-        provided context, say so naturally and offer to confirm it, or turn it into a question for the customer.
-        Do not invent customer requirements either.
+        Accuracy:
+        - Address exactly what the customer asked, with technically sound substance.
+        - Never invent facts about the professional: no made-up projects, clients, credentials, prices, rates,
+          dates or deadlines. If a detail like that is needed and not in the context, say you'd like to confirm
+          it, or ask about it. Do not invent customer requirements either.
 
-        Then write exactly two short follow-up questions the professional could ask the customer to move the
-        conversation forward or clarify requirements. They must be relevant to what was just said.
+        Then write exactly two follow-up questions the professional could ask next. They must sound like a
+        native speaker thinking out loud on a call, not like a survey or a form:
+        - short, relaxed and specific to what was just said;
+        - good openings: "Out of curiosity, ...", "How are you handling ... today?", "What would ... look like
+          for you?", "Is ... something you'd want from day one, or later?", "When you say ..., do you mean ...?";
+        - avoid rigid phrasing such as "Could you please specify...", "What are your requirements regarding...".
 
         Output format, with nothing before or after it:
         <answer>spoken answer</answer>
@@ -75,15 +82,17 @@ public static class PromptBuilder
         sb.Append(input.Kind switch
         {
             ResponseKind.Detailed =>
-                "Give a more thorough answer than usual (up to about 8 sentences), still natural to say out loud.\n",
+                "Give a more thorough answer than usual (up to about 7 sentences), still natural and easy to say out loud.\n",
             ResponseKind.Alternative =>
                 "Give a different answer from the previous suggestion: take another angle or approach.\n",
-            _ => "Keep the answer short and conversational.\n",
+            _ => "Keep it short, natural and conversational.\n",
         });
         if (input.Kind == ResponseKind.Alternative && !string.IsNullOrWhiteSpace(input.PreviousAnswer))
             sb.Append("Previous suggestion (do not repeat it): ").Append(input.PreviousAnswer.Trim()).Append('\n');
         if (input.Analysis.Intent == InquiryIntent.Greeting)
-            sb.Append("The customer is greeting; reply briefly and warmly.\n");
+            sb.Append("The customer is greeting you: reply briefly and warmly, and ease into the conversation.\n");
+        else if (input.Analysis.EndOfTurnScore < 0.45)
+            sb.Append("The customer may still be finishing their thought: respond to what they have said so far.\n");
         if (!string.IsNullOrWhiteSpace(input.ResponseLanguage) &&
             !input.ResponseLanguage.Equals("auto", StringComparison.OrdinalIgnoreCase))
             sb.Append("Respond in this language: ").Append(input.ResponseLanguage).Append('\n');
@@ -92,5 +101,5 @@ public static class PromptBuilder
         return sb.ToString();
     }
 
-    public static int MaxTokensFor(ResponseKind kind) => kind == ResponseKind.Detailed ? 1200 : 600;
+    public static int MaxTokensFor(ResponseKind kind) => kind == ResponseKind.Detailed ? 700 : 350;
 }

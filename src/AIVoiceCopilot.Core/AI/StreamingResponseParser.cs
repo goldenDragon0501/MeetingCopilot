@@ -36,6 +36,7 @@ public sealed class StreamingResponseParser
 
     public static ParsedResponse Parse(string raw)
     {
+        raw = StripReasoning(raw);
         var (answer, answerClosed) = Extract(raw, "answer");
         if (answer is null)
         {
@@ -53,6 +54,18 @@ public sealed class StreamingResponseParser
             q1Closed ? Clean(q1!) : null,
             q2Closed ? Clean(q2!) : null,
             answerClosed);
+    }
+
+    /// <summary>
+    /// Open reasoning models (e.g. Qwen3) may emit a &lt;think&gt;…&lt;/think&gt; block first. It is never part of
+    /// the answer; while it is still open, nothing is shown.
+    /// </summary>
+    public static string StripReasoning(string raw)
+    {
+        var start = raw.IndexOf("<think>", StringComparison.OrdinalIgnoreCase);
+        if (start < 0) return raw;
+        var end = raw.IndexOf("</think>", start, StringComparison.OrdinalIgnoreCase);
+        return end < 0 ? raw[..start] : raw[..start] + raw[(end + "</think>".Length)..];
     }
 
     private static (string? Content, bool Closed) Extract(string raw, string tag)

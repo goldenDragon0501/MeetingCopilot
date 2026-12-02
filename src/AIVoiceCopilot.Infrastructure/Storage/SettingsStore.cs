@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using AIVoiceCopilot.Core.Settings;
 
@@ -24,7 +25,12 @@ public static class SettingsStore
         try
         {
             if (File.Exists(path))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), Options) ?? new AppSettings();
+            {
+                var node = JsonNode.Parse(File.ReadAllText(path)) as JsonObject;
+                if (node is null) return new AppSettings();
+                Migrate(node);
+                return node.Deserialize<AppSettings>(Options) ?? new AppSettings();
+            }
         }
         catch (JsonException)
         {
@@ -32,6 +38,20 @@ public static class SettingsStore
             File.Copy(path, path + ".bak", overwrite: true);
         }
         return new AppSettings();
+    }
+
+    /// <summary>
+    /// Version 1 used cloud providers (Deepgram, Anthropic, OpenAI). Version 2 runs open models only: speech moves
+    /// to local Whisper and answers to the built-in local engine. Other preferences are kept.
+    /// </summary>
+    internal static void Migrate(JsonObject root)
+    {
+        var version = root["SchemaVersion"]?.GetValue<int>() ?? 1;
+        if (version >= AppSettings.CurrentSchemaVersion) return;
+        if (root["Ai"] is JsonObject ai) ai["Provider"] = nameof(Core.AI.AiProviderKind.LocalEngine);
+        if (root["Transcription"] is JsonObject stt) stt["Provider"] = nameof(Core.Transcription.TranscriptionProviderKind.Whisper);
+        if (root["Ui"] is JsonObject ui) ui["ShowUserSpeechInTranscript"] = true;
+        root["SchemaVersion"] = AppSettings.CurrentSchemaVersion;
     }
 
     public static void Save(AppSettings settings, string? path = null)
