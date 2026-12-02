@@ -1,0 +1,474 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Threading;
+using AIVoiceCopilot.App.Services;
+using AIVoiceCopilot.Core.Metrics;
+using AIVoiceCopilot.Core.Prediction;
+using AIVoiceCopilot.Core.Responses;
+using AIVoiceCopilot.Core.Transcript;
+using AIVoiceCopilot.Infrastructure.Storage;
+
+namespace AIVoiceCopilot.App.ViewModels;
+
+public sealed class MainViewModel : ObservableObject
+{
+    private readonly SessionController _session;
+    private readonly Dispatcher _ui;
+    private readonly Dictionary<long, TranscriptItemViewModel> _items = new();
+    private readonly DispatcherTimer _clock;
+    private readonly Stopwatch _sessionTime = new();
+    private TimeSpan _lastCpu;
+    private DateTime _lastCpuSample = DateTime.UtcNow;
+
+    public MainViewModel(SessionController session)
+    {
+        _session = session;
+        _ui = Application.Current.Dispatcher;
+
+        Transcript = new ObservableCollection<TranscriptItemViewModel>();
+        TranscriptView = CollectionViewSource.GetDefaultView(Transcript);
+        TranscriptView.Filter = FilterTranscript;
+
+        _session.Store.Changed += c => _ui.InvokeAsync(() => OnTranscriptChanged(c), DispatcherPriority.Normal);
+        _session.Buffer.StateChanged += s => _ui.InvokeAsync(() => BufferState = s, DispatcherPriority.Normal);
+        _session.Buffer.RevealedChanged += d => _ui.InvokeAsync(() => ShowDraft(d), DispatcherPriority.Send);
+        _session.AnalysisUpdated += a => _ui.InvokeAsync(() => Analysis = a, DispatcherPriority.Background);
+        _session.PausedChanged += p => _ui.InvokeAsync(() =>
+        {
+            IsPaused = p;
+            ShowNotice(p ? "AI processing paused (Ctrl+F9 to resume)." : "AI processing resumed.");
+        });
+        _session.Notice += n => _ui.InvokeAsync(() => ShowNotice(n));
+        _session.HealthChanged += (c, d, l) => _ui.InvokeAsync(() => OnHealth(c, d, l));
+        _session.DemoFinished += () => _ui.InvokeAsync(() => ShowNotice("Simulation finished. Press F8 / Ctrl+F8, or start it again from More options."));
+
+        RevealCommand = new RelayCommand(() => Send(EngineCommand.Reveal), () => IsSessionActive);
+        HideCommand = new RelayCommand(() => Send(EngineCommand.Hide), () => HasResponse);
+        RegenerateCommand = new RelayCommand(() => Send(EngineCommand.Alternative), () => IsSessionActive);
+        DetailedCommand = new RelayCommand(() => Send(EngineCommand.Detailed), () => IsSessionActive);
+        ForceCommand = new RelayCommand(() => Send(EngineCommand.Force), () => IsSessionActive);
+        PauseCommand = new RelayCommand(() => Send(EngineCommand.TogglePause), () => IsSessionActive);
+        CopyResponseCommand = new RelayCommand(() => Copy(ResponseText), () => HasResponse);
+        CopyFollowUpCommand = new RelayCommand(p => Copy(p as string), p => !string.IsNullOrEmpty(p as string));
+        ToggleExpandCommand = new RelayCommand(() => ResponseExpanded = !ResponseExpanded);
+        FontUpCommand = new RelayCommand(() => ResponseFontSize = Math.Min(40, ResponseFontSize + 2));
+        FontDownCommand = new RelayCommand(() => ResponseFontSize = Math.Max(12, ResponseFontSize - 2));
+        TranscriptFontUpCommand = new RelayCommand(() => TranscriptFontSize = Math.Min(30, TranscriptFontSize + 1));
+        TranscriptFontDownCommand = new RelayCommand(() => TranscriptFontSize = Math.Max(10, TranscriptFontSize - 1));
+        StartLiveCommand = new RelayCommand(async () => await StartLiveAsync(), () => !IsSessionActive);
+        StartSimulationCommand = new RelayCommand(async () => await StartSimulationAsync());
+        EndSessionCommand = new RelayCommand(async () => await EndSessionAsync(), () => IsSessionActive);
+        BeginEditCommand = new RelayCommand(p => { if (p is TranscriptItemViewModel t && !t.IsInterim) { t.EditText = t.Text; t.IsEditing = true; } });
+        CommitEditCommand = new RelayCommand(p => CommitEdit(p as TranscriptItemViewModel));
+        CancelEditCommand = new RelayCommand(p => { if (p is TranscriptItemViewModel t) t.IsEditing = false; });
+        ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
+        DeleteSessionCommand = new RelayCommand(async () => await DeleteSessionAsync());
+
+        _clock = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => OnClock(), _ui);
+        _clock.Start();
+        _lastCpu = Process.GetCurrentProcess().TotalProcessorTime;
+    }
+
+    public SessionController Session => _session;
+    public Core.Settings.AppSettings Settings => _session.Settings;
+
+    // ------------------------------------------------------------------ header
+
+    private bool _isSessionActive;
+    public bool IsSessionActive { get => _isSessionActive; private set { if (Set(ref _isSessionActive, value)) { OnPropertyChanged(nameof(SessionLabel)); CommandManager.InvalidateRequerySuggested(); } } }
+
+    private SessionMode _mode;
+    public SessionMode Mode { get => _mode; private set { if (Set(ref _mode, value)) { OnPropertyChanged(nameof(SessionLabel)); OnPropertyChanged(nameof(IsLiveCapture)); } } }
+    public bool IsLiveCapture => Mode == SessionMode.Live;
+    public string SessionLabel => Mode switch
+    {
+        SessionMode.Live => "LIVE",
+        SessionMode.Simulation => "SIMULATION",
+        _ => "IDLE",
+    };
+
+    private string _duration = "00:00:00";
+    public string Duration { get => _duration; private set => Set(ref _duration, value); }
+
+    private string _connectionText = "Not connected";
+    public string ConnectionText { get => _connectionText; private set => Set(ref _connectionText, value); }
+
+    private HealthLevel _connectionLevel = HealthLevel.Inactive;
+    public HealthLevel ConnectionLevel { get => _connectionLevel; private set => Set(ref _connectionLevel, value); }
+
+    private readonly Dictionary<string, (string Detail, HealthLevel Level)> _health = new();
+    public string HealthDetails => string.Join("\n", _health.Select(h => $"{h.Key}: {h.Value.Detail}"));
+
+    public string ProfileInitials => Settings.Ui.ProfileInitials;
+
+    public IReadOnlyList<string> Layouts { get; } = new[] { "Balanced", "Focus AI", "Video focus", "Transcript focus" };
+    private string _layout = "Balanced";
+    public string Layout { get => _layout; set { if (Set(ref _layout, value)) { Settings.Ui.Layout = value; LayoutChanged?.Invoke(value); } } }
+    public event Action<string>? LayoutChanged;
+
+    // ------------------------------------------------------------------ AI response (center)
+
+    private BufferState _bufferState = BufferState.Listening;
+    public BufferState BufferState
+    {
+        get => _bufferState;
+        private set { if (Set(ref _bufferState, value)) { OnPropertyChanged(nameof(ReadinessText)); OnPropertyChanged(nameof(IsReadyHidden)); } }
+    }
+
+    /// <summary>A valid response is prepared but hidden (only the state is known to the UI, never the text).</summary>
+    public bool IsReadyHidden => BufferState == BufferState.Ready;
+
+    public string ReadinessText => IsPaused ? "Paused" : BufferState switch
+    {
+        BufferState.Listening => "Listening",
+        BufferState.Analyzing => "Analyzing",
+        BufferState.Generating => "Preparing",
+        BufferState.Ready => "Ready · press F8",
+        BufferState.Invalidated => "Updating",
+        BufferState.Published => "Shown",
+        BufferState.Failed => "Failed",
+        _ => BufferState.ToString(),
+    };
+
+    private DraftSnapshot? _draft;
+    private string _responseText = string.Empty;
+    public string ResponseText { get => _responseText; private set => Set(ref _responseText, value); }
+    private string _followUp1 = string.Empty;
+    public string FollowUp1 { get => _followUp1; private set => Set(ref _followUp1, value); }
+    private string _followUp2 = string.Empty;
+    public string FollowUp2 { get => _followUp2; private set => Set(ref _followUp2, value); }
+    private bool _hasResponse;
+    public bool HasResponse { get => _hasResponse; private set { if (Set(ref _hasResponse, value)) CommandManager.InvalidateRequerySuggested(); } }
+    private bool _isStreaming;
+    public bool IsStreaming { get => _isStreaming; private set => Set(ref _isStreaming, value); }
+    private string _responseMeta = string.Empty;
+    public string ResponseMeta { get => _responseMeta; private set => Set(ref _responseMeta, value); }
+    private string? _responseError;
+    public string? ResponseError { get => _responseError; private set => Set(ref _responseError, value); }
+
+    private double _responseFontSize;
+    public double ResponseFontSize { get => _responseFontSize == 0 ? Settings.Ui.ResponseFontSize : _responseFontSize; set { if (Set(ref _responseFontSize, value)) Settings.Ui.ResponseFontSize = value; } }
+
+    private bool _responseExpanded;
+    public bool ResponseExpanded { get => _responseExpanded; set => Set(ref _responseExpanded, value); }
+
+    private TurnAnalysis? _analysis;
+    public TurnAnalysis? Analysis { get => _analysis; private set { if (Set(ref _analysis, value)) OnPropertyChanged(nameof(AnalysisText)); } }
+    public string AnalysisText => Analysis is null ? string.Empty
+        : $"{Analysis.Intent} · {(Analysis.Complexity == InquiryComplexity.Complex ? "complex" : "simple")} · end-of-turn {Analysis.EndOfTurnScore:0.00}";
+
+    private bool _isPaused;
+    public bool IsPaused { get => _isPaused; private set { if (Set(ref _isPaused, value)) OnPropertyChanged(nameof(ReadinessText)); } }
+
+    private void ShowDraft(DraftSnapshot? d)
+    {
+        _draft = d;
+        if (d is null)
+        {
+            HasResponse = false;
+            IsStreaming = false;
+            ResponseText = FollowUp1 = FollowUp2 = string.Empty;
+            ResponseMeta = string.Empty;
+            ResponseError = null;
+            return;
+        }
+        HasResponse = true;
+        ResponseText = d.Answer;
+        FollowUp1 = d.FollowUps.Count > 0 ? d.FollowUps[0] : string.Empty;
+        FollowUp2 = d.FollowUps.Count > 1 ? d.FollowUps[1] : string.Empty;
+        IsStreaming = d.State == BufferState.Generating;
+        ResponseError = d.State == BufferState.Failed ? d.Error : null;
+        var kind = d.Kind switch
+        {
+            Core.AI.ResponseKind.Detailed => "Detailed",
+            Core.AI.ResponseKind.Alternative => "Alternative",
+            Core.AI.ResponseKind.Forced => "On demand",
+            _ => "Prepared",
+        };
+        ResponseMeta = $"{kind} · {d.Model}";
+    }
+
+    // ------------------------------------------------------------------ transcript (right)
+
+    public ObservableCollection<TranscriptItemViewModel> Transcript { get; }
+    public ICollectionView TranscriptView { get; }
+
+    private string _searchText = string.Empty;
+    public string SearchText { get => _searchText; set { if (Set(ref _searchText, value)) TranscriptView.Refresh(); } }
+
+    public bool ShowUserSpeech
+    {
+        get => Settings.Ui.ShowUserSpeechInTranscript;
+        set { Settings.Ui.ShowUserSpeechInTranscript = value; OnPropertyChanged(); TranscriptView.Refresh(); }
+    }
+
+    public string CustomerName
+    {
+        get => Settings.Ui.CustomerName;
+        set { Settings.Ui.CustomerName = string.IsNullOrWhiteSpace(value) ? "Customer" : value.Trim(); OnPropertyChanged(); }
+    }
+
+    public IReadOnlyList<string> Languages { get; } = new[] { "multi", "en", "es", "pt", "fr", "de", "it", "nl", "hi", "ja", "ru" };
+    public string Language
+    {
+        get => Settings.Transcription.Language;
+        set { Settings.Transcription.Language = value; OnPropertyChanged(); ShowNotice("Recognition language applies when the next live session starts."); }
+    }
+
+    private double _transcriptFontSize;
+    public double TranscriptFontSize { get => _transcriptFontSize == 0 ? Settings.Ui.TranscriptFontSize : _transcriptFontSize; set { if (Set(ref _transcriptFontSize, value)) Settings.Ui.TranscriptFontSize = value; } }
+
+    public bool ShowWaveform { get => Settings.Ui.ShowWaveform; set { Settings.Ui.ShowWaveform = value; OnPropertyChanged(); } }
+
+    private int _duplicatesBlocked;
+    public int DuplicatesBlocked { get => _duplicatesBlocked; private set => Set(ref _duplicatesBlocked, value); }
+
+    public event Action? TranscriptAppended;
+
+    private bool FilterTranscript(object o)
+    {
+        var t = (TranscriptItemViewModel)o;
+        if (!ShowUserSpeech && t.Speaker == Speaker.User) return false;
+        return string.IsNullOrWhiteSpace(SearchText) || t.Text.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void OnTranscriptChanged(TranscriptChange c)
+    {
+        var s = c.Segment;
+        if (s is null) return;
+        if (_items.TryGetValue(s.Id, out var item))
+        {
+            item.Text = s.Text;
+            item.IsInterim = !s.IsFinal;
+            item.IsEdited = s.IsEdited;
+            if (!string.IsNullOrEmpty(SearchText)) TranscriptView.Refresh();
+        }
+        else
+        {
+            var name = s.Speaker == Speaker.Customer ? (s.SpeakerLabel ?? CustomerName) : "You";
+            item = new TranscriptItemViewModel(s, name);
+            _items[s.Id] = item;
+            Transcript.Add(item);
+        }
+        TranscriptAppended?.Invoke();
+    }
+
+    private void CommitEdit(TranscriptItemViewModel? t)
+    {
+        if (t is null) return;
+        t.IsEditing = false;
+        if (!_session.Store.Edit(t.Id, t.EditText)) return;
+        ShowNotice("Transcript corrected. Responses prepared from the old text are no longer considered current.");
+    }
+
+    // ------------------------------------------------------------------ bottom bar
+
+    public string MeetingTopic
+    {
+        get => Settings.Prediction.MeetingTopic ?? string.Empty;
+        set { Settings.Prediction.MeetingTopic = value; OnPropertyChanged(); }
+    }
+
+    public bool AudioProcessingEnabled
+    {
+        get => _session.CustomerAudioEnabled;
+        set { _session.CustomerAudioEnabled = value; OnPropertyChanged(); ShowNotice(value ? "Customer audio processing resumed." : "Customer audio processing paused: nothing is sent for transcription."); }
+    }
+
+    public bool MicrophoneEnabled
+    {
+        get => Settings.Audio.CaptureMicrophone;
+        set { _ = _session.SetMicrophoneAsync(value); OnPropertyChanged(); }
+    }
+
+    private string _perfText = "—";
+    public string PerfText { get => _perfText; private set => Set(ref _perfText, value); }
+
+    public ObservableCollection<PerfRow> PerfRows { get; } = new();
+    private string _perfSummary = string.Empty;
+    public string PerfSummary { get => _perfSummary; private set => Set(ref _perfSummary, value); }
+
+    public string RevealShortcut => Settings.Hotkeys.Reveal;
+
+    private string? _notice;
+    public string? Notice { get => _notice; private set => Set(ref _notice, value); }
+    private DispatcherTimer? _noticeTimer;
+
+    public void ShowNotice(string text)
+    {
+        Notice = text;
+        _noticeTimer?.Stop();
+        _noticeTimer = new DispatcherTimer(TimeSpan.FromSeconds(6), DispatcherPriority.Background, (_, _) => { Notice = null; _noticeTimer?.Stop(); }, _ui);
+        _noticeTimer.Start();
+    }
+
+    private string? _hotkeyWarning;
+    public string? HotkeyWarning { get => _hotkeyWarning; set => Set(ref _hotkeyWarning, value); }
+
+    // ------------------------------------------------------------------ commands
+
+    public ICommand RevealCommand { get; }
+    public ICommand HideCommand { get; }
+    public ICommand RegenerateCommand { get; }
+    public ICommand DetailedCommand { get; }
+    public ICommand ForceCommand { get; }
+    public ICommand PauseCommand { get; }
+    public ICommand CopyResponseCommand { get; }
+    public ICommand CopyFollowUpCommand { get; }
+    public ICommand ToggleExpandCommand { get; }
+    public ICommand FontUpCommand { get; }
+    public ICommand FontDownCommand { get; }
+    public ICommand TranscriptFontUpCommand { get; }
+    public ICommand TranscriptFontDownCommand { get; }
+    public ICommand StartLiveCommand { get; }
+    public ICommand StartSimulationCommand { get; }
+    public ICommand EndSessionCommand { get; }
+    public ICommand BeginEditCommand { get; }
+    public ICommand CommitEditCommand { get; }
+    public ICommand CancelEditCommand { get; }
+    public ICommand ClearSearchCommand { get; }
+    public ICommand DeleteSessionCommand { get; }
+
+    public void Send(EngineCommand command)
+    {
+        if (!_session.Send(command)) ShowNotice("Start a session first (Start live session or Simulation).");
+    }
+
+    private static void Copy(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        try { Clipboard.SetText(text); } catch { /* clipboard busy */ }
+    }
+
+    /// <summary>Raised before a live session starts; the window shows the consent dialog and returns its answer.</summary>
+    public Func<bool>? ConfirmConsent { get; set; }
+
+    public async Task StartLiveAsync()
+    {
+        if (ConfirmConsent is not null && !ConfirmConsent()) return;
+        var error = await _session.StartLiveAsync();
+        if (error is not null)
+        {
+            ShowNotice(error);
+            return;
+        }
+        OnSessionStarted();
+    }
+
+    public async Task StartSimulationAsync()
+    {
+        await _session.StartSimulationAsync();
+        OnSessionStarted();
+        ShowNotice("Simulation running: a scripted customer call with an offline AI. Press F8 when a response is Ready.");
+    }
+
+    private void OnSessionStarted()
+    {
+        _items.Clear();
+        Transcript.Clear();
+        ShowDraft(null);
+        Mode = _session.Mode;
+        IsSessionActive = true;
+        IsPaused = false;
+        _sessionTime.Restart();
+        Duration = "00:00:00";
+        OnPropertyChanged(nameof(MicrophoneEnabled));
+    }
+
+    public async Task EndSessionAsync()
+    {
+        await _session.StopAsync();
+        IsSessionActive = false;
+        Mode = SessionMode.Idle;
+        _sessionTime.Stop();
+        BufferState = BufferState.Listening;
+        ShowNotice("AI session ended. Your call is not affected.");
+    }
+
+    private async Task DeleteSessionAsync()
+    {
+        if (MessageBox.Show("Delete the current transcript and all locally stored sessions?", "Delete session data",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (IsSessionActive) await EndSessionAsync();
+        _session.Store.Clear();
+        _session.Memory.Clear();
+        _session.Buffer.Clear();
+        _items.Clear();
+        Transcript.Clear();
+        await _session.DeleteAllStoredSessionsAsync();
+        ShowNotice("Session data deleted.");
+    }
+
+    public void SaveSettings()
+    {
+        SettingsStore.Save(Settings);
+        OnPropertyChanged(nameof(RevealShortcut));
+        OnPropertyChanged(nameof(ProfileInitials));
+    }
+
+    public void ReloadSettings(Core.Settings.AppSettings settings)
+    {
+        _session.ApplySettings(settings);
+        foreach (var p in new[] { nameof(Settings), nameof(RevealShortcut), nameof(ProfileInitials), nameof(CustomerName), nameof(Language),
+                     nameof(MicrophoneEnabled), nameof(ShowWaveform), nameof(MeetingTopic) })
+            OnPropertyChanged(p);
+    }
+
+    // ------------------------------------------------------------------ health + perf
+
+    private void OnHealth(string component, string detail, HealthLevel level)
+    {
+        if (level == HealthLevel.Inactive) _health.Remove(component);
+        else _health[component] = (detail, level);
+        OnPropertyChanged(nameof(HealthDetails));
+
+        if (_health.Count == 0)
+        {
+            ConnectionLevel = HealthLevel.Inactive;
+            ConnectionText = "Not connected";
+            return;
+        }
+        var worst = _health.Values.Max(v => v.Level);
+        ConnectionLevel = worst;
+        ConnectionText = worst switch
+        {
+            HealthLevel.Ok => Mode == SessionMode.Simulation ? "Simulated" : "Connected",
+            HealthLevel.Warning => "Reconnecting",
+            _ => "Connection error",
+        };
+    }
+
+    private void OnClock()
+    {
+        if (IsSessionActive) Duration = _sessionTime.Elapsed.ToString(@"hh\:mm\:ss");
+        DuplicatesBlocked = _session.Store.DuplicatesIgnored;
+
+        using var proc = Process.GetCurrentProcess();
+        var now = DateTime.UtcNow;
+        var cpu = proc.TotalProcessorTime;
+        var cpuPct = (cpu - _lastCpu).TotalMilliseconds / Math.Max(1, (now - _lastCpuSample).TotalMilliseconds) / Environment.ProcessorCount * 100;
+        _lastCpu = cpu;
+        _lastCpuSample = now;
+        var ramMb = proc.WorkingSet64 / (1024.0 * 1024.0);
+
+        var m = _session.Metrics;
+        var reveal = m.Summarize(MetricNames.RevealLatency);
+        var ttft = m.Summarize(MetricNames.AiFirstToken);
+        PerfText = $"F8 {(reveal is null ? "—" : $"{reveal.P50:0.0} ms")} · TTFT {(ttft is null ? "—" : $"{ttft.P50:0} ms")} · CPU {cpuPct:0}% · {ramMb:0} MB";
+
+        var rows = m.SummarizeAll().Select(s => new PerfRow(s.Name, s.Count.ToString(), $"{s.P50:0.0}", $"{s.P95:0.0}", $"{s.P99:0.0}")).ToList();
+        PerfRows.Clear();
+        foreach (var r in rows) PerfRows.Add(r);
+        var c = m.Counters;
+        var avail = m.BufferAvailabilityRate;
+        PerfSummary =
+            $"Buffer availability on F8: {(double.IsNaN(avail) ? "—" : avail.ToString("P0"))}\n" +
+            $"Requests: {c.GetValueOrDefault(MetricNames.Generations)} · failures: {c.GetValueOrDefault(MetricNames.GenerationFailures)} · invalidated drafts: {c.GetValueOrDefault(MetricNames.Invalidations)}\n" +
+            $"Tokens in/out: {c.GetValueOrDefault(MetricNames.InputTokens)}/{c.GetValueOrDefault(MetricNames.OutputTokens)} · cached in: {c.GetValueOrDefault(MetricNames.CachedInputTokens)}\n" +
+            $"Duplicate finals blocked: {_session.Store.DuplicatesIgnored} · CPU {cpuPct:0.0}% · RAM {ramMb:0} MB";
+    }
+}

@@ -1,0 +1,297 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using AIVoiceCopilot.App.Controls;
+using AIVoiceCopilot.App.Services;
+using AIVoiceCopilot.App.ViewModels;
+using AIVoiceCopilot.App.Views;
+using AIVoiceCopilot.Core.Prediction;
+using AIVoiceCopilot.Infrastructure.Storage;
+using AIVoiceCopilot.Infrastructure.Windows;
+
+namespace AIVoiceCopilot.App;
+
+public partial class MainWindow : Window
+{
+    private HotkeyManager? _hotkeys;
+    private readonly DispatcherTimer _meterTimer;
+    private ScrollViewer? _transcriptScroll;
+    private (GridLength Left, GridLength Right)? _beforeExpand;
+    private bool _videosSwapped;
+    private IntPtr _linkedWindow;
+
+    private static readonly Brush SpeakingBrush = (Brush)Application.Current.FindResource("ActiveBorderBrush");
+    private static readonly Brush IdleBorder = (Brush)Application.Current.FindResource("BorderBrush");
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        // Fit the default 1600x900 design size into smaller screens (e.g. 1280x800 laptops / VPS sessions).
+        var work = SystemParameters.WorkArea;
+        Width = Math.Min(Width, work.Width * 0.96);
+        Height = Math.Min(Height, work.Height * 0.96);
+        MinWidth = Math.Min(MinWidth, work.Width);
+        MinHeight = Math.Min(MinHeight, work.Height);
+
+        foreach (var preset in DwmVideoSurface.CropPresets)
+        {
+            ClientCrop.Items.Add(preset);
+            MyCrop.Items.Add(preset);
+        }
+        ClientCrop.SelectedIndex = 0;
+        MyCrop.SelectedIndex = 0;
+
+        // ~30 fps meters; rendering a few rectangles costs well under 1% CPU.
+        _meterTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(33), DispatcherPriority.Render, OnMeterTick, Dispatcher);
+        Loaded += OnLoaded;
+        StateChanged += (_, _) => Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
+    }
+
+    private MainViewModel Vm => (MainViewModel)DataContext;
+
+    /// <summary>False in automated snapshot mode so the user's keys are never captured.</summary>
+    public bool RegisterGlobalHotkeys { get; set; } = true;
+
+    /// <summary>Overrides the work-area clamp applied in the constructor (snapshot mode renders the design size).</summary>
+    public void ForceSize(double width, double height)
+    {
+        MinWidth = MinHeight = 0;
+        Width = width;
+        Height = height;
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        NativeMethods.ApplyDarkFrame(this);
+        Vm.LayoutChanged += ApplyLayout;
+        Vm.TranscriptAppended += ScrollTranscriptIfAtBottom;
+        Vm.PropertyChanged += OnVmPropertyChanged;
+        Vm.ConfirmConsent = () => ConsentDialog.Ask(this, Vm.Settings.Audio.CaptureMicrophone);
+        Vm.Layout = Vm.Settings.Ui.Layout;
+        ApplyLayout(Vm.Layout);
+        RegisterHotkeys();
+        _meterTimer.Start();
+        _transcriptScroll = FindChild<ScrollViewer>(TranscriptList);
+    }
+
+    // ------------------------------------------------------------------ hotkeys
+
+    private void RegisterHotkeys()
+    {
+        if (!RegisterGlobalHotkeys) return;
+        _hotkeys?.Dispose();
+        _hotkeys = new HotkeyManager(this);
+        _hotkeys.Pressed += command => Vm.Send(command);
+        var conflicts = _hotkeys.RegisterAll(Vm.Settings.Hotkeys.All());
+        Vm.HotkeyWarning = conflicts.Count == 0 ? null
+            : "Some shortcuts could not be registered: " + string.Join("; ", conflicts) + ". Change them in Settings → Shortcuts.";
+    }
+
+    // ------------------------------------------------------------------ meters
+
+    private void OnMeterTick(object? sender, EventArgs e)
+    {
+        var customer = Vm.Session.CustomerLevel;
+        var mic = Vm.Session.MicLevel;
+        ClientLevel.SetLevel(_videosSwapped ? mic : customer);
+        MicLevel.SetLevel(_videosSwapped ? customer : mic);
+        ClientFrame.BorderBrush = ClientLevel.IsSpeaking ? SpeakingBrush : IdleBorder;
+        MyFrame.BorderBrush = MicLevel.IsSpeaking ? SpeakingBrush : IdleBorder;
+        if (Vm.ShowWaveform && Vm.IsSessionActive) Wave.Push(customer);
+
+        ClientPlaceholder.Visibility = ClientSurface.IsActive ? Visibility.Collapsed : Visibility.Visible;
+        MyPlaceholder.Visibility = MySurface.IsActive ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    // ------------------------------------------------------------------ layout
+
+    private void ApplyLayout(string layout)
+    {
+        var (l, c, r) = layout switch
+        {
+            "Focus AI" => (24, 52, 24),
+            "Video focus" => (40, 35, 25),
+            "Transcript focus" => (25, 37, 38),
+            _ => (30, 40, 30),
+        };
+        LeftCol.Width = new GridLength(l, GridUnitType.Star);
+        CenterCol.Width = new GridLength(c, GridUnitType.Star);
+        RightCol.Width = new GridLength(r, GridUnitType.Star);
+        _beforeExpand = null;
+    }
+
+    private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.ResponseExpanded)) ToggleResponseExpanded(Vm.ResponseExpanded);
+    }
+
+    /// <summary>Expanded: the AI response takes the full body width; video and transcript collapse.</summary>
+    private void ToggleResponseExpanded(bool expanded)
+    {
+        if (expanded)
+        {
+            _beforeExpand = (LeftCol.Width, RightCol.Width);
+            LeftCol.Width = new GridLength(0);
+            RightCol.Width = new GridLength(0);
+            LeftSplitCol.Width = RightSplitCol.Width = new GridLength(0);
+            VideoColumn.Visibility = TranscriptPanel.Visibility = Visibility.Collapsed;
+        }
+        else if (_beforeExpand is { } saved)
+        {
+            LeftCol.Width = saved.Left;
+            RightCol.Width = saved.Right;
+            LeftSplitCol.Width = RightSplitCol.Width = new GridLength(12);
+            VideoColumn.Visibility = TranscriptPanel.Visibility = Visibility.Visible;
+        }
+    }
+
+    private enum PanelState { Normal, Expanded, Minimized }
+    private PanelState _clientState, _myState;
+
+    private void OnExpandClient(object s, RoutedEventArgs e) => SetVideoStates(_clientState == PanelState.Expanded ? PanelState.Normal : PanelState.Expanded, PanelState.Normal);
+    private void OnMinimizeClient(object s, RoutedEventArgs e) => SetVideoStates(_clientState == PanelState.Minimized ? PanelState.Normal : PanelState.Minimized, PanelState.Normal);
+    private void OnExpandMine(object s, RoutedEventArgs e) => SetVideoStates(PanelState.Normal, _myState == PanelState.Expanded ? PanelState.Normal : PanelState.Expanded);
+    private void OnMinimizeMine(object s, RoutedEventArgs e) => SetVideoStates(PanelState.Normal, _myState == PanelState.Minimized ? PanelState.Normal : PanelState.Minimized);
+
+    private void SetVideoStates(PanelState client, PanelState mine)
+    {
+        _clientState = client;
+        _myState = mine;
+        var header = new GridLength(46);
+        (ClientRow.Height, MyRow.Height) = (client, mine) switch
+        {
+            (PanelState.Expanded, _) => (new GridLength(1, GridUnitType.Star), header),
+            (_, PanelState.Expanded) => (header, new GridLength(1, GridUnitType.Star)),
+            (PanelState.Minimized, _) => (header, new GridLength(1, GridUnitType.Star)),
+            (_, PanelState.Minimized) => (new GridLength(1, GridUnitType.Star), header),
+            _ => (new GridLength(3, GridUnitType.Star), new GridLength(2, GridUnitType.Star)),
+        };
+        ClientFrame.Visibility = ClientRow.Height == header ? Visibility.Collapsed : Visibility.Visible;
+        MyFrame.Visibility = MyRow.Height == header ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    // ------------------------------------------------------------------ video integration
+
+    private void OnLinkWindow(object sender, RoutedEventArgs e)
+    {
+        var picked = WindowPickerDialog.Pick(this);
+        if (picked is null) return;
+        _linkedWindow = picked.Handle;
+        ClientSurface.SourceHandle = _linkedWindow;
+        MySurface.SourceHandle = _linkedWindow;
+        // Typical gallery layouts: customer large, self-view small. Users refine the crop per panel.
+        if (ClientCrop.SelectedIndex == 0 && MyCrop.SelectedIndex == 0) MyCrop.SelectedItem = "Bottom-right";
+        Vm.ShowNotice($"Linked {picked.Platform}. Use the crop selectors to isolate the customer and your self-view.");
+
+        // Offer to capture this app's audio if no application is configured yet.
+        if (string.IsNullOrWhiteSpace(Vm.Settings.Audio.CustomerProcessName))
+        {
+            Vm.Settings.Audio.CustomerProcessName = picked.ProcessName;
+            SettingsStore.Save(Vm.Settings);
+        }
+    }
+
+    private void OnCropChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ClientSurface.Crop = ClientCrop.SelectedItem as string ?? "Full window";
+        MySurface.Crop = MyCrop.SelectedItem as string ?? "Full window";
+    }
+
+    /// <summary>
+    /// Fallback when tile extraction is not practical: place the real meeting window on the left 30% of the
+    /// screen and this window on the right 70%.
+    /// </summary>
+    private void OnArrange(object sender, RoutedEventArgs e)
+    {
+        var target = _linkedWindow;
+        if (!MeetingWindows.IsAlive(target))
+        {
+            var picked = WindowPickerDialog.Pick(this);
+            if (picked is null) return;
+            target = _linkedWindow = picked.Handle;
+            ClientSurface.SourceHandle = MySurface.SourceHandle = target;
+        }
+
+        var area = SystemParameters.WorkArea;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var leftW = area.Width * 0.30;
+        MeetingWindows.Arrange(target, (int)(area.Left * dpi.DpiScaleX), (int)(area.Top * dpi.DpiScaleY),
+            (int)(leftW * dpi.DpiScaleX), (int)(area.Height * dpi.DpiScaleY));
+        WindowState = WindowState.Normal;
+        Left = area.Left + leftW;
+        Top = area.Top;
+        Width = area.Width - leftW;
+        Height = area.Height;
+        Vm.Layout = "Focus AI";
+        Vm.ShowNotice("Meeting window placed on the left; the assistant fills the rest of the screen.");
+    }
+
+    private void OnSwapVideo(object sender, RoutedEventArgs e)
+    {
+        _videosSwapped = !_videosSwapped;
+        (ClientCrop.SelectedItem, MyCrop.SelectedItem) = (MyCrop.SelectedItem, ClientCrop.SelectedItem);
+    }
+
+    // ------------------------------------------------------------------ transcript scrolling
+
+    private void ScrollTranscriptIfAtBottom()
+    {
+        _transcriptScroll ??= FindChild<ScrollViewer>(TranscriptList);
+        if (_transcriptScroll is null) return;
+        if (_transcriptScroll.VerticalOffset >= _transcriptScroll.ScrollableHeight - 40)
+            Dispatcher.InvokeAsync(() => _transcriptScroll.ScrollToEnd(), DispatcherPriority.Background);
+    }
+
+    private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T t) return t;
+            var nested = FindChild<T>(child);
+            if (nested is not null) return nested;
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ dialogs and chrome
+
+    private void OnSettings(object sender, RoutedEventArgs e)
+    {
+        var copy = SettingsStore.Load();
+        // Keep transient UI values that are bound live.
+        copy.Ui = Vm.Settings.Ui;
+        copy.Prediction.MeetingTopic = Vm.Settings.Prediction.MeetingTopic;
+        if (!SettingsWindow.Edit(this, copy, Vm.Session)) return;
+        SettingsStore.Save(copy);
+        Vm.ReloadSettings(copy);
+        RegisterHotkeys();
+        Vm.ShowNotice(Vm.IsSessionActive ? "Settings saved. Some changes apply when the next session starts." : "Settings saved.");
+    }
+
+    private void OnPerf(object sender, RoutedEventArgs e) => PerfPopup.IsOpen = true;
+
+    private void OnMore(object sender, RoutedEventArgs e)
+    {
+        MoreButton.ContextMenu.PlacementTarget = MoreButton;
+        MoreButton.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Top;
+        MoreButton.ContextMenu.DataContext = DataContext;
+        MoreButton.ContextMenu.IsOpen = true;
+    }
+
+    private void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void OnMaximize(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    private void OnClose(object sender, RoutedEventArgs e) => Close();
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (RegisterGlobalHotkeys) Vm.SaveSettings(); // not in snapshot mode, which runs on throwaway defaults
+        _hotkeys?.Dispose();
+        _meterTimer.Stop();
+        base.OnClosing(e);
+    }
+}

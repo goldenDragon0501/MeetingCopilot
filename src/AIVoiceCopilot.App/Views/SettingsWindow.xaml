@@ -1,0 +1,204 @@
+<Window x:Class="AIVoiceCopilot.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings — AIVoice Copilot" Width="760" Height="680" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBrush}" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" ShowInTaskbar="False">
+    <Window.Resources>
+        <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource Text2Brush}"/>
+            <Setter Property="Margin" Value="0,12,0,5"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="#6F86A6"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Style="{StaticResource GlassPanel}" Padding="16">
+            <TabControl>
+                <!-- AI -->
+                <TabItem Header="AI">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                        <StackPanel Margin="4,0,14,10">
+                            <TextBlock Text="Provider" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="ProviderBox" SelectedItem="{Binding Ai.Provider}"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Mock is an offline simulator for testing. Use Anthropic Claude or OpenAI (or any OpenAI-compatible endpoint) for real answers."/>
+
+                            <TextBlock Text="Anthropic API key" Style="{StaticResource Label}"/>
+                            <PasswordBox x:Name="AnthropicKey"/>
+                            <TextBlock x:Name="AnthropicKeyState" Style="{StaticResource Hint}"/>
+                            <Grid Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Fast model (simple questions)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.AnthropicFastModel}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Strong model (complex / F9)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.AnthropicStrongModel}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Effort for fast route" Style="{StaticResource Label}"/>
+                                    <ComboBox x:Name="FastEffortBox" SelectedItem="{Binding Ai.FastEffort}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Effort for strong route" Style="{StaticResource Label}"/>
+                                    <ComboBox x:Name="StrongEffortBox" SelectedItem="{Binding Ai.StrongEffort}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="OpenAI API key" Style="{StaticResource Label}" Margin="0,22,0,5"/>
+                            <PasswordBox x:Name="OpenAiKey"/>
+                            <TextBlock x:Name="OpenAiKeyState" Style="{StaticResource Hint}"/>
+                            <TextBlock Text="OpenAI-compatible base URL" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding Ai.OpenAiBaseUrl}"/>
+                            <Grid Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Fast model" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.OpenAiFastModel}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Strong model" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.OpenAiStrongModel}"/>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="Use the strong model for complex technical questions" IsChecked="{Binding Ai.UseStrongModelForComplex}" Margin="0,16,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Speech -->
+                <TabItem Header="Speech">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                        <StackPanel Margin="4,0,14,10">
+                            <TextBlock Text="Speech-to-text provider" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="SttBox" SelectedItem="{Binding Transcription.Provider}"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Live sessions use Deepgram streaming (WebSocket, interim + final results). Simulation needs no key."/>
+                            <TextBlock Text="Deepgram API key" Style="{StaticResource Label}"/>
+                            <PasswordBox x:Name="DeepgramKey"/>
+                            <TextBlock x:Name="DeepgramKeyState" Style="{StaticResource Hint}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Model" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Transcription.DeepgramModel}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Language (multi = automatic multilingual)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Transcription.Language}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Endpointing (ms of silence before a final result)" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding Transcription.EndpointingMs}"/>
+                            <TextBlock Text="Technical vocabulary (comma separated)" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="KeytermsBox"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Product names, technologies and people's names to recognise more reliably."/>
+                            <CheckBox Content="Speaker identification (diarization) on the customer channel" IsChecked="{Binding Transcription.Diarize}" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Audio -->
+                <TabItem Header="Audio">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                        <StackPanel Margin="4,0,14,10">
+                            <TextBlock Text="Customer audio capture" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="CaptureModeBox" SelectedItem="{Binding Audio.CustomerCaptureMode}"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Application capture records only the meeting app (recommended: no notifications or music). Device capture records everything played on a playback device."/>
+                            <TextBlock Text="Meeting application" Style="{StaticResource Label}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <ComboBox x:Name="AppBox" DisplayMemberPath="DisplayName"/>
+                                <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="Refresh" Margin="8,0,0,0" Click="OnRefreshDevices"/>
+                            </Grid>
+                            <TextBlock Text="Playback device (device capture)" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="PlaybackBox" DisplayMemberPath="DisplayName"/>
+                            <CheckBox Content="Capture my microphone (optional; used for context, hidden from the transcript by default)" IsChecked="{Binding Audio.CaptureMicrophone}" Margin="0,16,0,0"/>
+                            <TextBlock Text="Microphone" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="MicBox" DisplayMemberPath="DisplayName"/>
+                            <CheckBox Content="Noise suppression (gate quiet background noise)" IsChecked="{Binding Audio.NoiseSuppression}" Margin="0,16,0,0"/>
+                            <TextBlock Text="Noise gate threshold (dBFS)" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding Audio.NoiseGateDb}"/>
+                            <CheckBox Content="Echo prevention (ignore microphone when it only hears the customer through speakers)" IsChecked="{Binding Audio.EchoGuard}" Margin="0,14,0,0"/>
+                            <TextBlock Text="Audio chunk length (ms, 20–40)" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding Audio.ChunkMs}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Assistant -->
+                <TabItem Header="Assistant">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                        <StackPanel Margin="4,0,14,10">
+                            <TextBlock Text="About you (used so answers never invent your experience)" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding Prediction.UserProfile}" AcceptsReturn="True" TextWrapping="Wrap" Height="110" VerticalContentAlignment="Top"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="E.g. role, skills, services, typical rates you are comfortable quoting. Leave empty to keep answers generic."/>
+                            <TextBlock Text="Response language (auto = match the customer)" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding Prediction.ResponseLanguage}"/>
+                            <CheckBox Content="Prepare answers speculatively while the customer is speaking" IsChecked="{Binding Prediction.SpeculativeGeneration}" Margin="0,16,0,0"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Start threshold (end-of-turn score)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Prediction.SpeculativeThreshold}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Immediate-start threshold" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Prediction.CommitThreshold}"/>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="Use my own (consented) speech to understand the conversation" IsChecked="{Binding Prediction.UseUserSpeechForContext}" Margin="0,16,0,0"/>
+                            <TextBlock Text="Knowledge folder (.md / .txt project documents)" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding KnowledgeFolder}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Shortcuts -->
+                <TabItem Header="Shortcuts">
+                    <StackPanel Margin="4,10,14,10">
+                        <TextBlock Style="{StaticResource Hint}" Text="Global shortcuts work while the meeting app has focus. Use names like F8, Ctrl+F8, Alt+Shift+R."/>
+                        <TextBlock Text="Reveal latest valid response" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding Hotkeys.Reveal}"/>
+                        <TextBlock Text="More detailed response" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding Hotkeys.Detailed}"/>
+                        <TextBlock Text="Alternative response" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding Hotkeys.Alternative}"/>
+                        <TextBlock Text="Hide response" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding Hotkeys.Hide}"/>
+                        <TextBlock Text="Generate now from the current conversation" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding Hotkeys.Force}"/>
+                        <TextBlock Text="Pause / resume AI processing" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding Hotkeys.TogglePause}"/>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- Privacy -->
+                <TabItem Header="Privacy">
+                    <StackPanel Margin="4,10,14,10">
+                        <CheckBox Content="Save transcripts and revealed answers locally (SQLite)" IsChecked="{Binding Privacy.PersistSessions}"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="Off by default. Raw audio is never stored. Data stays on this computer in %APPDATA%\AIVoiceCopilot."/>
+                        <Button Style="{StaticResource DangerButton}" Content="Delete all stored sessions" HorizontalAlignment="Left" Margin="0,16,0,0" Click="OnDeleteAll"/>
+                        <TextBlock Text="Your name initials (profile badge)" Style="{StaticResource Label}" Margin="0,24,0,5"/>
+                        <TextBox Text="{Binding Ui.ProfileInitials}" Width="120" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
+        </Border>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Style="{StaticResource GhostButton}" Content="Cancel" IsCancel="True"/>
+            <Button Style="{StaticResource AccentButton}" Content="Save" IsDefault="True" Margin="8,0,0,0" Click="OnSave"/>
+        </StackPanel>
+    </Grid>
+</Window>

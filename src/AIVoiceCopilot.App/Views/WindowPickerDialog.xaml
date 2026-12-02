@@ -1,0 +1,59 @@
+<Window x:Class="AIVoiceCopilot.App.Views.WindowPickerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Link meeting window" Width="620" Height="520" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBrush}" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" ShowInTaskbar="False">
+    <Border Style="{StaticResource GlassPanel}" Margin="14" Padding="18">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="Choose the meeting window" Style="{StaticResource PanelTitle}" FontSize="16"/>
+            <StackPanel Grid.Row="1" Margin="0,8,0,10">
+                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Text2Brush}" FontSize="12.5">
+                    The video panels mirror this window live through the Windows compositor (no screenshots, no extra camera).
+                    Meeting apps are listed first.
+                </TextBlock>
+                <CheckBox x:Name="AllWindows" Content="Show all windows" Margin="0,8,0,0" Checked="OnRefresh" Unchecked="OnRefresh"/>
+            </StackPanel>
+            <ListBox x:Name="List" Grid.Row="2" MouseDoubleClick="OnOk">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="bd" CornerRadius="8" Padding="10,8" Margin="0,0,0,4" Background="#0E1D32" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Platform}" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" FontSize="12.5"/>
+                                            <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding ProcessName}" FontSize="11" Foreground="{StaticResource Text2Brush}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                            <Setter TargetName="bd" Property="Background" Value="#1A00E5C5"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bd" Property="Background" Value="{StaticResource HoverBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+            <TextBlock x:Name="Empty" Grid.Row="2" Text="No meeting windows found. Start your call, then refresh, or show all windows."
+                       Foreground="{StaticResource Text2Brush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="30"/>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button Style="{StaticResource GhostButton}" Content="Refresh" Click="OnRefresh"/>
+                <Button Style="{StaticResource GhostButton}" Content="Cancel" IsCancel="True" Margin="8,0,0,0"/>
+                <Button Style="{StaticResource AccentButton}" Content="Link window" IsDefault="True" Margin="8,0,0,0" Click="OnOk"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>
