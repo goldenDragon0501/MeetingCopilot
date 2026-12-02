@@ -1,8 +1,8 @@
 <Window x:Class="AIVoiceCopilot.App.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Settings — AIVoice Copilot" Width="760" Height="680" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource BgBrush}" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" ShowInTaskbar="False">
+        Title="Settings — AIVoice Copilot" Width="800" Height="720" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource WindowBaseBrush}" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" ShowInTaskbar="False">
     <Window.Resources>
         <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Setter Property="FontSize" Value="12.5"/>
@@ -11,10 +11,40 @@
         </Style>
         <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Foreground" Value="#6F86A6"/>
+            <Setter Property="Foreground" Value="#97A9CC"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="0,4,0,0"/>
         </Style>
+        <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Margin" Value="0,22,0,6"/>
+        </Style>
+        <DataTemplate x:Key="ModelRow">
+            <Border Margin="0,0,0,6" Padding="12,8" CornerRadius="10" Background="#401C2E5C" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock Text="{Binding Details}" FontSize="11.5" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="{StaticResource AccentBrush}" Margin="0,3,0,0"/>
+                        <ProgressBar Height="4" Margin="0,5,0,0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" BorderThickness="0"
+                                     Background="#332C4074" Foreground="{StaticResource AccentBrush}"
+                                     Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                        <Button Style="{StaticResource AccentButton}" Content="Download" Command="{Binding DownloadCommand}" Padding="12,5"
+                                Visibility="{Binding CanDownload, Converter={StaticResource BoolToVis}}"/>
+                        <Button Style="{StaticResource GhostButton}" Content="Cancel" Command="{Binding CancelCommand}" Padding="12,5"
+                                Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
     </Window.Resources>
     <Grid Margin="14">
         <Grid.RowDefinitions>
@@ -27,53 +57,69 @@
                 <TabItem Header="AI">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
                         <StackPanel Margin="4,0,14,10">
-                            <TextBlock Text="Provider" Style="{StaticResource Label}"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,4"
+                                       Text="Answers come from open models (Apache 2.0 / MIT licensed) running on your own computer or on a server you control. Nothing depends on a proprietary cloud service."/>
+                            <TextBlock Text="Where the model runs" Style="{StaticResource Label}"/>
                             <ComboBox x:Name="ProviderBox" SelectedItem="{Binding Ai.Provider}"/>
-                            <TextBlock Style="{StaticResource Hint}" Text="Mock is an offline simulator for testing. Use Anthropic Claude or OpenAI (or any OpenAI-compatible endpoint) for real answers."/>
+                            <TextBlock Style="{StaticResource Hint}" Text="LocalEngine: built in, runs llama.cpp on this PC. OpenAICompatible: your own Ollama, llama.cpp, vLLM or LocalAI server. Mock: offline simulator."/>
+                            <TextBlock x:Name="RuntimeWarning" Style="{StaticResource Hint}" Foreground="{StaticResource WarnBrush}" Visibility="Collapsed"/>
 
-                            <TextBlock Text="Anthropic API key" Style="{StaticResource Label}"/>
-                            <PasswordBox x:Name="AnthropicKey"/>
-                            <TextBlock x:Name="AnthropicKeyState" Style="{StaticResource Hint}"/>
+                            <TextBlock Text="Built-in engine (llama.cpp, MIT)" Style="{StaticResource Section}"/>
+                            <ItemsControl x:Name="EngineRows" ItemTemplate="{StaticResource ModelRow}"/>
+                            <TextBlock Text="Open language models" Style="{StaticResource Section}"/>
+                            <ItemsControl x:Name="LlmRows" ItemTemplate="{StaticResource ModelRow}"/>
                             <Grid Margin="0,4,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Fast model (simple questions)" Style="{StaticResource Label}"/>
-                                    <TextBox Text="{Binding Ai.AnthropicFastModel}"/>
+                                    <TextBlock Text="Model for everyday answers" Style="{StaticResource Label}"/>
+                                    <ComboBox x:Name="FastModelBox" IsEditable="True" Text="{Binding Ai.LocalFastModelFile}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Strong model (complex / F9)" Style="{StaticResource Label}"/>
-                                    <TextBox Text="{Binding Ai.AnthropicStrongModel}"/>
+                                    <TextBlock Text="Model for complex questions / F9 (optional)" Style="{StaticResource Label}"/>
+                                    <ComboBox x:Name="StrongModelBox" IsEditable="True" Text="{Binding Ai.LocalStrongModelFile}"/>
                                 </StackPanel>
                             </Grid>
                             <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Effort for fast route" Style="{StaticResource Label}"/>
-                                    <ComboBox x:Name="FastEffortBox" SelectedItem="{Binding Ai.FastEffort}"/>
+                                    <TextBlock Text="GPU layers (0 = CPU only)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.EngineGpuLayers}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Effort for strong route" Style="{StaticResource Label}"/>
-                                    <ComboBox x:Name="StrongEffortBox" SelectedItem="{Binding Ai.StrongEffort}"/>
+                                    <TextBlock Text="CPU threads (0 = auto)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.EngineThreads}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Context size (tokens)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.EngineContextSize}"/>
                                 </StackPanel>
                             </Grid>
+                            <TextBlock Style="{StaticResource Hint}" Text="With the GPU (Vulkan) engine, set GPU layers to 99 to run the whole model on the graphics card."/>
+                            <Button Style="{StaticResource GhostButton}" Content="Open models folder" HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnOpenModels"/>
 
-                            <TextBlock Text="OpenAI API key" Style="{StaticResource Label}" Margin="0,22,0,5"/>
-                            <PasswordBox x:Name="OpenAiKey"/>
-                            <TextBlock x:Name="OpenAiKeyState" Style="{StaticResource Hint}"/>
-                            <TextBlock Text="OpenAI-compatible base URL" Style="{StaticResource Label}"/>
-                            <TextBox Text="{Binding Ai.OpenAiBaseUrl}"/>
-                            <Grid Margin="0,4,0,0">
+                            <TextBlock Text="Your own server (OpenAI-compatible API)" Style="{StaticResource Section}"/>
+                            <TextBlock Text="Server address" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding Ai.ServerBaseUrl}"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Ollama: http://127.0.0.1:11434/v1/  ·  llama.cpp server: http://127.0.0.1:8080/v1/"/>
+                            <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Fast model" Style="{StaticResource Label}"/>
-                                    <TextBox Text="{Binding Ai.OpenAiFastModel}"/>
+                                    <TextBlock Text="Everyday model" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.ServerFastModel}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Strong model" Style="{StaticResource Label}"/>
-                                    <TextBox Text="{Binding Ai.OpenAiStrongModel}"/>
+                                    <TextBlock Text="Complex / F9 model (optional)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.ServerStrongModel}"/>
                                 </StackPanel>
                             </Grid>
-                            <CheckBox Content="Use the strong model for complex technical questions" IsChecked="{Binding Ai.UseStrongModelForComplex}" Margin="0,16,0,0"/>
+                            <TextBlock Text="API key (only if your server requires one)" Style="{StaticResource Label}"/>
+                            <PasswordBox x:Name="ServerKey"/>
+                            <TextBlock x:Name="ServerKeyState" Style="{StaticResource Hint}"/>
+
+                            <TextBlock Text="Answers" Style="{StaticResource Section}"/>
+                            <TextBlock Text="Creativity (temperature, 0 to 1)" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding Ai.Temperature}" Width="120" HorizontalAlignment="Left"/>
+                            <CheckBox Content="Use the stronger model for complex technical questions" IsChecked="{Binding Ai.UseStrongModelForComplex}" Margin="0,14,0,0"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -82,29 +128,40 @@
                 <TabItem Header="Speech">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
                         <StackPanel Margin="4,0,14,10">
-                            <TextBlock Text="Speech-to-text provider" Style="{StaticResource Label}"/>
-                            <ComboBox x:Name="SttBox" SelectedItem="{Binding Transcription.Provider}"/>
-                            <TextBlock Style="{StaticResource Hint}" Text="Live sessions use Deepgram streaming (WebSocket, interim + final results). Simulation needs no key."/>
-                            <TextBlock Text="Deepgram API key" Style="{StaticResource Label}"/>
-                            <PasswordBox x:Name="DeepgramKey"/>
-                            <TextBlock x:Name="DeepgramKeyState" Style="{StaticResource Hint}"/>
-                            <Grid>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,4"
+                                       Text="Speech is recognised on this computer with OpenAI Whisper (MIT) through whisper.cpp. Audio never leaves your PC."/>
+                            <TextBlock Text="Whisper speech models" Style="{StaticResource Section}"/>
+                            <ItemsControl x:Name="SpeechRows" ItemTemplate="{StaticResource ModelRow}"/>
+                            <Grid Margin="0,4,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Model" Style="{StaticResource Label}"/>
-                                    <TextBox Text="{Binding Transcription.DeepgramModel}"/>
+                                    <TextBlock Text="Model in use" Style="{StaticResource Label}"/>
+                                    <ComboBox x:Name="WhisperModelBox" IsEditable="True" Text="{Binding Transcription.WhisperModelFile}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Language (multi = automatic multilingual)" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="Language (multi = detect automatically)" Style="{StaticResource Label}"/>
                                     <TextBox Text="{Binding Transcription.Language}"/>
                                 </StackPanel>
                             </Grid>
-                            <TextBlock Text="Endpointing (ms of silence before a final result)" Style="{StaticResource Label}"/>
-                            <TextBox Text="{Binding Transcription.EndpointingMs}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Pause that ends a sentence (ms)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Transcription.EndpointingMs}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Live text refresh (ms)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Transcription.InterimIntervalMs}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Speech level (dBFS)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Transcription.SpeechThresholdDb}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Hint}" Text="Lower the speech level (for example -50) if quiet speakers are missed; raise it (for example -38) if background noise turns into text."/>
                             <TextBlock Text="Technical vocabulary (comma separated)" Style="{StaticResource Label}"/>
                             <TextBox x:Name="KeytermsBox"/>
                             <TextBlock Style="{StaticResource Hint}" Text="Product names, technologies and people's names to recognise more reliably."/>
-                            <CheckBox Content="Speaker identification (diarization) on the customer channel" IsChecked="{Binding Transcription.Diarize}" Margin="0,14,0,0"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -124,7 +181,7 @@
                             </Grid>
                             <TextBlock Text="Playback device (device capture)" Style="{StaticResource Label}"/>
                             <ComboBox x:Name="PlaybackBox" DisplayMemberPath="DisplayName"/>
-                            <CheckBox Content="Capture my microphone (optional; used for context, hidden from the transcript by default)" IsChecked="{Binding Audio.CaptureMicrophone}" Margin="0,16,0,0"/>
+                            <CheckBox Content="Capture my microphone (optional; your words appear on the right of the transcript)" IsChecked="{Binding Audio.CaptureMicrophone}" Margin="0,16,0,0"/>
                             <TextBlock Text="Microphone" Style="{StaticResource Label}"/>
                             <ComboBox x:Name="MicBox" DisplayMemberPath="DisplayName"/>
                             <CheckBox Content="Noise suppression (gate quiet background noise)" IsChecked="{Binding Audio.NoiseSuppression}" Margin="0,16,0,0"/>
@@ -146,7 +203,20 @@
                             <TextBlock Style="{StaticResource Hint}" Text="E.g. role, skills, services, typical rates you are comfortable quoting. Leave empty to keep answers generic."/>
                             <TextBlock Text="Response language (auto = match the customer)" Style="{StaticResource Label}"/>
                             <TextBox Text="{Binding Prediction.ResponseLanguage}"/>
-                            <CheckBox Content="Prepare answers speculatively while the customer is speaking" IsChecked="{Binding Prediction.SpeculativeGeneration}" Margin="0,16,0,0"/>
+                            <CheckBox Content="Write a live draft while the customer is still speaking" IsChecked="{Binding Prediction.LiveDrafting}" Margin="0,16,0,0"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Words before the live draft starts" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Prediction.LiveMinWords}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Live draft refresh while they talk (ms)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Prediction.LiveRefreshIntervalMs}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Hint}" Text="On a slower computer, raise the refresh interval (for example 3000) so each draft has time to finish."/>
+                            <CheckBox Content="Prepare the final answer in the background as soon as the customer finishes" IsChecked="{Binding Prediction.SpeculativeGeneration}" Margin="0,16,0,0"/>
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <StackPanel>
@@ -169,7 +239,7 @@
                 <TabItem Header="Shortcuts">
                     <StackPanel Margin="4,10,14,10">
                         <TextBlock Style="{StaticResource Hint}" Text="Global shortcuts work while the meeting app has focus. Use names like F8, Ctrl+F8, Alt+Shift+R."/>
-                        <TextBlock Text="Reveal latest valid response" Style="{StaticResource Label}"/>
+                        <TextBlock Text="Reveal the final response" Style="{StaticResource Label}"/>
                         <TextBox Text="{Binding Hotkeys.Reveal}"/>
                         <TextBlock Text="More detailed response" Style="{StaticResource Label}"/>
                         <TextBox Text="{Binding Hotkeys.Detailed}"/>
@@ -188,7 +258,7 @@
                 <TabItem Header="Privacy">
                     <StackPanel Margin="4,10,14,10">
                         <CheckBox Content="Save transcripts and revealed answers locally (SQLite)" IsChecked="{Binding Privacy.PersistSessions}"/>
-                        <TextBlock Style="{StaticResource Hint}" Text="Off by default. Raw audio is never stored. Data stays on this computer in %APPDATA%\AIVoiceCopilot."/>
+                        <TextBlock Style="{StaticResource Hint}" Text="Off by default. Raw audio is never stored. Speech and answers are processed on this computer (or your own server); data stays in %APPDATA%\AIVoiceCopilot."/>
                         <Button Style="{StaticResource DangerButton}" Content="Delete all stored sessions" HorizontalAlignment="Left" Margin="0,16,0,0" Click="OnDeleteAll"/>
                         <TextBlock Text="Your name initials (profile badge)" Style="{StaticResource Label}" Margin="0,24,0,5"/>
                         <TextBox Text="{Binding Ui.ProfileInitials}" Width="120" HorizontalAlignment="Left"/>

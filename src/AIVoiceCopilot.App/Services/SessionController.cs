@@ -12,6 +12,7 @@ using AIVoiceCopilot.Core.Transcript;
 using AIVoiceCopilot.Core.Transcription;
 using AIVoiceCopilot.Infrastructure.AI;
 using AIVoiceCopilot.Infrastructure.Audio;
+using AIVoiceCopilot.Infrastructure.Models;
 using AIVoiceCopilot.Infrastructure.Security;
 using AIVoiceCopilot.Infrastructure.Storage;
 using AIVoiceCopilot.Infrastructure.Transcription;
@@ -45,6 +46,7 @@ public sealed class SessionController : IAsyncDisposable
     private readonly List<Task> _tasks = new();
     private readonly List<IAudioSource> _sources = new();
     private readonly List<ITranscriptionSession> _stt = new();
+    private readonly List<WhisperRecognizer> _recognizers = new();
     private IAiProvider? _provider;
     private SessionRepository? _repository;
     private long _storedSessionId;
@@ -90,7 +92,7 @@ public sealed class SessionController : IAsyncDisposable
     public void ApplySettings(AppSettings settings)
     {
         Settings = settings;
-        _provider = null; // recreated with new keys/models on next request
+        if (Mode == SessionMode.Idle) _ = DisposeProviderAsync(); // recreated with the new models on next use
     }
 
     // ------------------------------------------------------------------ lifecycle
@@ -101,8 +103,10 @@ public sealed class SessionController : IAsyncDisposable
         ResetConversation();
         Mode = SessionMode.Simulation;
         _cts = new CancellationTokenSource();
+        await DisposeProviderAsync();
         _provider = new MockAiProvider { TimeToFirstToken = TimeSpan.FromMilliseconds(380), PerTokenDelay = TimeSpan.FromMilliseconds(14) };
-        Engine = CreateEngine(() => _provider!);
+        // The simulation always answers with the offline mock, so label drafts with the mock model names.
+        Engine = CreateEngine(() => _provider!, new AiSettings { Provider = AiProviderKind.Mock });
         HealthChanged?.Invoke("Speech", "Simulated transcription", HealthLevel.Ok);
         HealthChanged?.Invoke("AI", "Offline mock provider", HealthLevel.Ok);
         HealthChanged?.Invoke("Audio", "Simulated audio (no capture)", HealthLevel.Ok);
@@ -127,9 +131,9 @@ public sealed class SessionController : IAsyncDisposable
     /// <summary>Starts live capture and transcription. Returns an error message, or null on success.</summary>
     public async Task<string?> StartLiveAsync()
     {
-        var sttKey = CredentialStore.Get(CredentialNames.Deepgram);
-        if (Settings.Transcription.Provider != TranscriptionProviderKind.Deepgram || string.IsNullOrEmpty(sttKey))
-            return "Live transcription needs a Deepgram API key. Open Settings → Speech, choose Deepgram and enter your key.";
+        var whisperFile = Settings.Transcription.WhisperModelFile;
+        if (!ModelStore.Exists(whisperFile))
+            return "Live transcription needs a speech model. Open Settings → Speech and download one (Whisper Base is recommended).";
 
         var providerError = ValidateAiProvider();
         if (providerError is not null) return providerError;
@@ -140,15 +144,47 @@ public sealed class SessionController : IAsyncDisposable
         _cts = new CancellationTokenSource();
         Engine = CreateEngine(GetProvider);
         HealthChanged?.Invoke("AI", GetProvider().Name, HealthLevel.Ok);
+        WarmUpProvider();
 
         _gate.NoiseSuppression = Settings.Audio.NoiseSuppression;
         _gate.NoiseGateDb = Settings.Audio.NoiseGateDb;
         _gate.EchoGuard = Settings.Audio.EchoGuard;
 
-        StartChannel(Speaker.Customer, sttKey, ResolveCustomerSource);
-        if (Settings.Audio.CaptureMicrophone) StartChannel(Speaker.User, sttKey, ResolveMicrophone);
+        try
+        {
+            StartChannel(Speaker.Customer, ResolveCustomerSource);
+            if (Settings.Audio.CaptureMicrophone) StartChannel(Speaker.User, ResolveMicrophone);
+        }
+        catch (Exception ex)
+        {
+            await StopAsync();
+            return "Could not load the speech model: " + ex.Message;
+        }
         await StartPersistenceAsync();
         return null;
+    }
+
+    /// <summary>Loads the local model in the background so the first answer does not wait for it.</summary>
+    private void WarmUpProvider()
+    {
+        if (GetProvider() is not LocalEngineProvider local) return;
+        if (RuntimeCheck.IsVcRuntimeOutdated(out var vc)) Notice?.Invoke(RuntimeCheck.VcRuntimeAdvice(vc));
+        HealthChanged?.Invoke("AI", "Loading the local model…", HealthLevel.Warning);
+        var ct = _cts!.Token;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await local.WarmUpAsync(ct);
+                HealthChanged?.Invoke("AI", local.Name + " · ready", HealthLevel.Ok);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex)
+            {
+                HealthChanged?.Invoke("AI", ex.Message, HealthLevel.Error);
+                Notice?.Invoke(ex.Message);
+            }
+        });
     }
 
     public async Task SetMicrophoneAsync(bool enabled)
@@ -158,8 +194,8 @@ public sealed class SessionController : IAsyncDisposable
         var existing = _sources.FirstOrDefault(s => s.Speaker == Speaker.User);
         if (enabled && existing is null)
         {
-            var key = CredentialStore.Get(CredentialNames.Deepgram);
-            if (key is not null) StartChannel(Speaker.User, key, ResolveMicrophone);
+            try { StartChannel(Speaker.User, ResolveMicrophone); }
+            catch (Exception ex) { Notice?.Invoke("Could not start microphone transcription: " + ex.Message); }
         }
         else if (!enabled && existing is not null)
         {
@@ -169,8 +205,9 @@ public sealed class SessionController : IAsyncDisposable
         }
     }
 
-    private void StartChannel(Speaker speaker, string sttKey, Func<AudioSourceInfo?> resolve)
+    private void StartChannel(Speaker speaker, Func<AudioSourceInfo?> resolve)
     {
+        var recognizer = new WhisperRecognizer(ModelStore.PathFor(Settings.Transcription.WhisperModelFile), Settings.Transcription);
         var ct = _cts!.Token;
         var raw = Channel.CreateBounded<AudioChunk>(new BoundedChannelOptions(500)
         {
@@ -210,7 +247,8 @@ public sealed class SessionController : IAsyncDisposable
             finally { gated.Writer.TryComplete(); }
         }));
 
-        var session = new DeepgramStreamingSession(speaker, sttKey, Settings.Transcription, Metrics);
+        var session = new StreamingSpeechSession(speaker, recognizer, Settings.Transcription, Metrics);
+        _recognizers.Add(recognizer);
         session.StatusChanged += (status, detail) => HealthChanged?.Invoke(
             speaker == Speaker.Customer ? "Speech" : "Speech (you)",
             detail ?? status.ToString(),
@@ -241,9 +279,9 @@ public sealed class SessionController : IAsyncDisposable
     private AudioSourceInfo? ResolveMicrophone() =>
         new(Settings.Audio.MicrophoneDeviceId ?? "", "Microphone", CaptureMode.Microphone);
 
-    private PredictiveEngine CreateEngine(Func<IAiProvider> factory)
+    private PredictiveEngine CreateEngine(Func<IAiProvider> factory, AiSettings? ai = null)
     {
-        var engine = new PredictiveEngine(Store, Buffer, Memory, factory, Settings.Ai, Settings.Prediction, Metrics);
+        var engine = new PredictiveEngine(Store, Buffer, Memory, factory, ai ?? Settings.Ai, Settings.Prediction, Metrics);
         engine.AnalysisUpdated += a => AnalysisUpdated?.Invoke(a);
         engine.PausedChanged += p => PausedChanged?.Invoke(p);
         engine.Notice += n => Notice?.Invoke(n);
@@ -256,25 +294,46 @@ public sealed class SessionController : IAsyncDisposable
         return engine;
     }
 
-    public string? ValidateAiProvider() => Settings.Ai.Provider switch
+    public string? ValidateAiProvider()
     {
-        AiProviderKind.Anthropic when CredentialStore.Get(CredentialNames.Anthropic) is null =>
-            "Claude is selected but no Anthropic API key is configured (Settings → AI).",
-        AiProviderKind.OpenAI when CredentialStore.Get(CredentialNames.OpenAI) is null =>
-            "OpenAI is selected but no OpenAI API key is configured (Settings → AI).",
-        _ => null,
-    };
+        var ai = Settings.Ai;
+        switch (ai.Provider)
+        {
+            case AiProviderKind.LocalEngine:
+                if (ModelStore.FindEngine() is null)
+                    return "The local AI engine (open-source llama.cpp) is not installed yet. Open Settings → AI and click Download next to the engine.";
+                if (!ModelStore.Exists(ai.LocalFastModelFile))
+                    return $"The language model {ai.LocalFastModelFile} is not downloaded yet. Open Settings → AI and download it.";
+                if (!string.IsNullOrWhiteSpace(ai.LocalStrongModelFile) && !ModelStore.Exists(ai.LocalStrongModelFile))
+                    return $"The strong model {ai.LocalStrongModelFile} is selected but not downloaded. Download it or clear the selection in Settings → AI.";
+                return null;
+            case AiProviderKind.OpenAICompatible:
+                return Uri.TryCreate(ai.ServerBaseUrl, UriKind.Absolute, out _) ? null
+                    : "Enter the address of your AI server in Settings → AI (for Ollama: http://127.0.0.1:11434/v1/).";
+            default:
+                return null;
+        }
+    }
 
     private IAiProvider GetProvider()
     {
         if (_provider is not null) return _provider;
         _provider = Settings.Ai.Provider switch
         {
-            AiProviderKind.Anthropic => new AnthropicProvider(CredentialStore.Get(CredentialNames.Anthropic)!, Settings.Ai),
-            AiProviderKind.OpenAI => new OpenAiCompatibleProvider(CredentialStore.Get(CredentialNames.OpenAI)!, Settings.Ai.OpenAiBaseUrl),
+            AiProviderKind.LocalEngine => new LocalEngineProvider(new LocalLlmEngine(Settings.Ai), Settings.Ai),
+            AiProviderKind.OpenAICompatible => new OpenAiCompatibleProvider(CredentialStore.Get(CredentialNames.AiServer), Settings.Ai.ServerBaseUrl,
+                options: new OpenAiCompatibleOptions { Name = "Self-hosted open model", Temperature = Settings.Ai.Temperature }),
             _ => new MockAiProvider(),
         };
         return _provider;
+    }
+
+    private async Task DisposeProviderAsync()
+    {
+        var old = _provider;
+        _provider = null;
+        if (old is IAsyncDisposable ad) await ad.DisposeAsync();
+        else if (old is IDisposable d) d.Dispose();
     }
 
     public bool Send(EngineCommand command) => Engine?.Send(command) ?? false;
@@ -288,6 +347,8 @@ public sealed class SessionController : IAsyncDisposable
         _tasks.Clear();
         foreach (var s in _stt) await s.DisposeAsync();
         _stt.Clear();
+        foreach (var r in _recognizers) await r.DisposeAsync();
+        _recognizers.Clear();
         if (Engine is not null) await Engine.DisposeAsync();
         Engine = null;
         _cts?.Dispose();
@@ -342,6 +403,7 @@ public sealed class SessionController : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await StopAsync();
+        await DisposeProviderAsync();
         _repository?.Dispose();
     }
 }

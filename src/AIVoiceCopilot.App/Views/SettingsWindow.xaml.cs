@@ -6,7 +6,11 @@ using AIVoiceCopilot.Core.Audio;
 using AIVoiceCopilot.Core.Settings;
 using AIVoiceCopilot.Core.Transcription;
 using AIVoiceCopilot.Infrastructure.Audio;
+using AIVoiceCopilot.Infrastructure.AI;
+using AIVoiceCopilot.Infrastructure.Models;
 using AIVoiceCopilot.Infrastructure.Security;
+using AIVoiceCopilot.App.ViewModels;
+using System.IO;
 
 namespace AIVoiceCopilot.App.Views;
 
@@ -24,15 +28,58 @@ public partial class SettingsWindow : Window
         SourceInitialized += (_, _) => NativeMethods.ApplyDarkFrame(this);
 
         ProviderBox.ItemsSource = Enum.GetValues<AiProviderKind>();
-        SttBox.ItemsSource = Enum.GetValues<TranscriptionProviderKind>();
         CaptureModeBox.ItemsSource = new[] { CaptureMode.ApplicationLoopback, CaptureMode.DeviceLoopback };
-        FastEffortBox.ItemsSource = StrongEffortBox.ItemsSource = new[] { "low", "medium", "high" };
         KeytermsBox.Text = string.Join(", ", settings.Transcription.Keyterms);
 
-        ShowKeyState(AnthropicKeyState, CredentialNames.Anthropic);
-        ShowKeyState(OpenAiKeyState, CredentialNames.OpenAI);
-        ShowKeyState(DeepgramKeyState, CredentialNames.Deepgram);
+        EngineRows.ItemsSource = Rows(ModelCatalog.Engines);
+        LlmRows.ItemsSource = Rows(ModelCatalog.LanguageModels);
+        SpeechRows.ItemsSource = Rows(ModelCatalog.SpeechModels);
+        RefreshModelChoices();
+
+        if (RuntimeCheck.IsVcRuntimeOutdated(out var vc))
+        {
+            RuntimeWarning.Text = RuntimeCheck.VcRuntimeAdvice(vc);
+            RuntimeWarning.Visibility = Visibility.Visible;
+        }
+
+        ShowKeyState(ServerKeyState, CredentialNames.AiServer);
         LoadDevices();
+    }
+
+    private List<ModelRowViewModel> Rows(IEnumerable<ModelInfo> infos)
+    {
+        var rows = infos.Select(i => new ModelRowViewModel(i)).ToList();
+        foreach (var r in rows) r.Installed += OnModelInstalled;
+        return rows;
+    }
+
+    private void OnModelInstalled(ModelRowViewModel row)
+    {
+        // Select a freshly downloaded model if nothing usable is selected yet.
+        if (row.Info.Kind == ModelKind.Speech && !ModelStore.Exists(_settings.Transcription.WhisperModelFile))
+            _settings.Transcription.WhisperModelFile = row.Info.FileName;
+        if (row.Info.Kind == ModelKind.Language && !ModelStore.Exists(_settings.Ai.LocalFastModelFile) && row.Info != ModelCatalog.StrongLlm)
+            _settings.Ai.LocalFastModelFile = row.Info.FileName;
+        if (row.Info == ModelCatalog.StrongLlm && string.IsNullOrWhiteSpace(_settings.Ai.LocalStrongModelFile))
+            _settings.Ai.LocalStrongModelFile = row.Info.FileName;
+        RefreshModelChoices();
+    }
+
+    private void RefreshModelChoices()
+    {
+        var ggufs = ModelStore.InstalledFiles(".gguf");
+        FastModelBox.ItemsSource = ggufs;
+        StrongModelBox.ItemsSource = new[] { string.Empty }.Concat(ggufs).ToList();
+        WhisperModelBox.ItemsSource = ModelStore.InstalledFiles(".bin");
+        FastModelBox.Text = _settings.Ai.LocalFastModelFile;
+        StrongModelBox.Text = _settings.Ai.LocalStrongModelFile;
+        WhisperModelBox.Text = _settings.Transcription.WhisperModelFile;
+    }
+
+    private void OnOpenModels(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(ModelStore.ModelsFolder);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{ModelStore.ModelsFolder}\"") { UseShellExecute = true });
     }
 
     public static bool Edit(Window owner, AppSettings settings, SessionController session) =>
@@ -91,6 +138,11 @@ public partial class SettingsWindow : Window
         if (MicBox.SelectedItem is AudioSourceInfo mic) _settings.Audio.MicrophoneDeviceId = mic.Id.Length == 0 ? null : mic.Id;
         _settings.Audio.ChunkMs = Math.Clamp(_settings.Audio.ChunkMs, 10, 100);
         _settings.Transcription.Keyterms = KeytermsBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        _settings.Ai.Temperature = Math.Clamp(_settings.Ai.Temperature, 0, 1.5);
+        _settings.Ai.LocalFastModelFile = FastModelBox.Text.Trim();
+        _settings.Ai.LocalStrongModelFile = StrongModelBox.Text.Trim();
+        _settings.Transcription.WhisperModelFile = WhisperModelBox.Text.Trim();
+        _settings.Prediction.LiveRefreshIntervalMs = Math.Clamp(_settings.Prediction.LiveRefreshIntervalMs, 500, 10000);
 
         foreach (var (_, gesture) in _settings.Hotkeys.All())
         {
@@ -103,9 +155,7 @@ public partial class SettingsWindow : Window
 
         try
         {
-            if (AnthropicKey.Password.Length > 0) CredentialStore.Set(CredentialNames.Anthropic, AnthropicKey.Password);
-            if (OpenAiKey.Password.Length > 0) CredentialStore.Set(CredentialNames.OpenAI, OpenAiKey.Password);
-            if (DeepgramKey.Password.Length > 0) CredentialStore.Set(CredentialNames.Deepgram, DeepgramKey.Password);
+            if (ServerKey.Password.Length > 0) CredentialStore.Set(CredentialNames.AiServer, ServerKey.Password);
         }
         catch (Exception ex)
         {

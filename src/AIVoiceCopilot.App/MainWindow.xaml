@@ -13,7 +13,6 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <!-- Status dot driven by HealthLevel -->
         <Style x:Key="HealthDot" TargetType="Ellipse">
             <Setter Property="Width" Value="8"/>
             <Setter Property="Height" Value="8"/>
@@ -31,14 +30,13 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Readiness pill colour per buffer state -->
         <Style x:Key="ReadinessDot" TargetType="Ellipse">
             <Setter Property="Width" Value="8"/>
             <Setter Property="Height" Value="8"/>
             <Setter Property="Fill" Value="{StaticResource Text2Brush}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding BufferState}" Value="Generating">
-                    <Setter Property="Fill" Value="{StaticResource WarnBrush}"/>
+                    <Setter Property="Fill" Value="{StaticResource GoldBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding BufferState}" Value="Analyzing">
                     <Setter Property="Fill" Value="{StaticResource Accent2Brush}"/>
@@ -47,7 +45,7 @@
                     <Setter Property="Fill" Value="{StaticResource AccentBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding BufferState}" Value="Published">
-                    <Setter Property="Fill" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="Fill" Value="{StaticResource VioletBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding BufferState}" Value="Failed">
                     <Setter Property="Fill" Value="{StaticResource DangerBrush}"/>
@@ -70,54 +68,98 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <DataTemplate x:Key="TranscriptItemTemplate" DataType="{x:Type vm:TranscriptItemViewModel}">
-            <Grid Margin="0,0,6,14">
+        <!-- Small uppercase label used for section captions -->
+        <Style x:Key="Eyebrow" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Text2Brush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Gently pulsing dot: shows the assistant is actively listening -->
+        <Style x:Key="PulseDot" TargetType="Ellipse">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Fill" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.25" Duration="0:0:0.9"
+                                             AutoReverse="True" RepeatBehavior="Forever"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="ChipTemplate">
+            <Border CornerRadius="10" Padding="9,2" Margin="0,0,6,6" Background="{StaticResource AccentSoftBrush}" BorderBrush="#662EF0D0" BorderThickness="1">
+                <TextBlock Text="{Binding}" FontSize="11.5" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+            </Border>
+        </DataTemplate>
+        <DataTemplate x:Key="TermTemplate">
+            <Border CornerRadius="10" Padding="9,2" Margin="0,0,6,6" Background="{StaticResource VioletSoftBrush}" BorderBrush="#66A78BFA" BorderThickness="1">
+                <TextBlock Text="{Binding}" FontSize="11.5" Foreground="#DDD3FF"/>
+            </Border>
+        </DataTemplate>
+
+        <!-- Transcript paragraph: customer on the left, you (host) on the right -->
+        <DataTemplate x:Key="TranscriptBlockTemplate" DataType="{x:Type vm:TranscriptBlockViewModel}">
+            <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="34"/>
+                    <ColumnDefinition x:Name="padLeft" Width="0"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition x:Name="padRight" Width="40"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="28" Height="28" CornerRadius="14" VerticalAlignment="Top" Margin="0,1,0,0"
-                        Background="#1A00E5C5" BorderBrush="#5500E5C5" BorderThickness="1">
-                    <TextBlock Text="{Binding Initials}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Grid.Column="1">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="{Binding SpeakerName}" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource AccentBrush}"/>
-                        <TextBlock Text="{Binding Timestamp}" FontSize="11.5" Foreground="{StaticResource Text2Brush}" Margin="8,0,0,0" VerticalAlignment="Bottom"/>
-                        <TextBlock Text=" · edited" FontSize="11" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Bottom"
-                                   Visibility="{Binding IsEdited, Converter={StaticResource BoolToVis}}"/>
+                <StackPanel x:Name="stack" Grid.Column="1" HorizontalAlignment="Left">
+                    <StackPanel x:Name="nameRow" Orientation="Horizontal" Margin="6,0,6,5" HorizontalAlignment="Left">
+                        <Ellipse x:Name="who" Width="7" Height="7" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="name" Text="{Binding SpeakerName}" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource AccentBrush}" Margin="7,0,0,0"/>
+                        <TextBlock Text="{Binding TimeText}" FontSize="11" Foreground="{StaticResource Text2Brush}" Margin="8,0,0,0" VerticalAlignment="Bottom" Opacity="0.8"/>
+                        <TextBlock Text=" · speaking" FontSize="11" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Bottom"
+                                   Visibility="{Binding IsLive, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
-                    <TextBlock x:Name="txt" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="22"
-                               FontSize="{Binding DataContext.TranscriptFontSize, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                               Foreground="{StaticResource TextBrush}">
-                        <TextBlock.InputBindings>
-                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.BeginEditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
-                        </TextBlock.InputBindings>
-                    </TextBlock>
-                    <Grid x:Name="editor" Visibility="Collapsed" Margin="0,4,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="False">
-                            <TextBox.InputBindings>
-                                <KeyBinding Key="Enter" Command="{Binding DataContext.CommitEditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
-                                <KeyBinding Key="Escape" Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
-                            </TextBox.InputBindings>
-                        </TextBox>
-                        <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE73E;" ToolTip="Save (Enter)" Margin="4,0,0,0"
-                                Command="{Binding DataContext.CommitEditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
-                        <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Cancel (Esc)"
-                                Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
-                    </Grid>
+                    <Border x:Name="bubble" Background="{StaticResource CustomerBubbleBrush}" BorderBrush="#552EF0D0" BorderThickness="1"
+                            CornerRadius="4,16,16,16" Padding="14,10,14,11">
+                        <Grid>
+                            <c:ParagraphText x:Name="txt" Parts="{Binding Parts}" EditCommand="{Binding BeginEditCommand}"
+                                             LiveBrush="#9FB3D6" Foreground="{StaticResource TextBrush}" ToolTip="Double-click a sentence to correct it"
+                                             FontSize="{Binding DataContext.TranscriptFontSize, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                             LineHeight="{Binding DataContext.TranscriptFontSize, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={x:Static vm:LineHeightConverter.Instance}}"/>
+                            <Grid x:Name="editor" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="False" MinWidth="160">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Enter" Command="{Binding DataContext.CommitEditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                                        <KeyBinding Key="Escape" Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                                <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE73E;" ToolTip="Save (Enter)" Margin="4,0,0,0"
+                                        Command="{Binding DataContext.CommitEditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Cancel (Esc)"
+                                        Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Grid>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsInterim}" Value="True">
-                    <Setter TargetName="txt" Property="Foreground" Value="{StaticResource Text2Brush}"/>
-                    <Setter TargetName="txt" Property="FontStyle" Value="Italic"/>
+                <DataTrigger Binding="{Binding IsHost}" Value="True">
+                    <Setter TargetName="padLeft" Property="Width" Value="40"/>
+                    <Setter TargetName="padRight" Property="Width" Value="0"/>
+                    <Setter TargetName="stack" Property="HorizontalAlignment" Value="Right"/>
+                    <Setter TargetName="nameRow" Property="HorizontalAlignment" Value="Right"/>
+                    <Setter TargetName="bubble" Property="Background" Value="{StaticResource HostBubbleBrush}"/>
+                    <Setter TargetName="bubble" Property="BorderBrush" Value="#66A78BFA"/>
+                    <Setter TargetName="bubble" Property="CornerRadius" Value="16,4,16,16"/>
+                    <Setter TargetName="who" Property="Fill" Value="{StaticResource VioletBrush}"/>
+                    <Setter TargetName="name" Property="Foreground" Value="{StaticResource VioletBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsEditing}" Value="True">
                     <Setter TargetName="txt" Property="Visibility" Value="Collapsed"/>
@@ -127,18 +169,61 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Grid x:Name="Root">
-        <Grid.Background>
-            <StaticResource ResourceKey="WindowGlowBrush"/>
-        </Grid.Background>
+    <Grid x:Name="Root" Background="{StaticResource WindowBaseBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="58"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- ============================ ARTWORK (behind everything) ============================ -->
+        <Grid Grid.RowSpan="3" IsHitTestVisible="False">
+            <Rectangle Fill="{StaticResource WindowGlowBrush}"/>
+            <Rectangle Fill="{StaticResource GlowVioletBrush}"/>
+            <Rectangle Fill="{StaticResource GlowRoseBrush}"/>
+            <!-- Flowing sound waves along the bottom -->
+            <Viewbox Stretch="Fill" VerticalAlignment="Bottom" Height="300" Opacity="0.42">
+                <Canvas Width="1600" Height="300">
+                    <Path Stroke="{StaticResource AuroraGradient}" StrokeThickness="2" Data="M0,190 C200,120 360,260 560,190 S920,110 1120,185 S1440,250 1600,170"/>
+                    <Path Stroke="{StaticResource AuroraGradient}" StrokeThickness="1.2" Opacity="0.7" Data="M0,215 C230,150 380,280 600,210 S960,140 1160,205 S1460,270 1600,195"/>
+                    <Path Stroke="{StaticResource AuroraGradient}" StrokeThickness="0.8" Opacity="0.5" Data="M0,240 C250,185 400,295 640,235 S1000,175 1200,230 S1480,285 1600,225"/>
+                    <Path Stroke="{StaticResource AuroraGradient}" StrokeThickness="0.6" Opacity="0.35" Data="M0,160 C180,100 340,230 540,165 S900,90 1100,160 S1420,220 1600,145"/>
+                </Canvas>
+            </Viewbox>
+            <!-- A softer echo near the top -->
+            <Viewbox Stretch="Fill" VerticalAlignment="Top" Height="200" Opacity="0.22">
+                <Canvas Width="1600" Height="200">
+                    <Path Stroke="{StaticResource AuroraGradient}" StrokeThickness="1" Data="M0,80 C220,20 420,150 700,80 S1150,20 1600,95"/>
+                    <Path Stroke="{StaticResource AuroraGradient}" StrokeThickness="0.7" Data="M0,105 C240,50 440,170 720,105 S1170,45 1600,120"/>
+                </Canvas>
+            </Viewbox>
+            <!-- Sparkles -->
+            <Viewbox Stretch="Fill">
+                <Canvas Width="1600" Height="900">
+                    <Ellipse Canvas.Left="120" Canvas.Top="110" Width="3" Height="3" Fill="#CC2EF0D0"/>
+                    <Ellipse Canvas.Left="420" Canvas.Top="70" Width="2" Height="2" Fill="#99FFFFFF"/>
+                    <Ellipse Canvas.Left="760" Canvas.Top="40" Width="3" Height="3" Fill="#99A78BFA"/>
+                    <Ellipse Canvas.Left="1180" Canvas.Top="90" Width="2" Height="2" Fill="#AAFFFFFF"/>
+                    <Ellipse Canvas.Left="1480" Canvas.Top="140" Width="3" Height="3" Fill="#AAF472B6"/>
+                    <Ellipse Canvas.Left="60" Canvas.Top="620" Width="2" Height="2" Fill="#88FFFFFF"/>
+                    <Ellipse Canvas.Left="300" Canvas.Top="820" Width="3" Height="3" Fill="#992EF0D0"/>
+                    <Ellipse Canvas.Left="980" Canvas.Top="860" Width="2" Height="2" Fill="#99FFFFFF"/>
+                    <Ellipse Canvas.Left="1340" Canvas.Top="800" Width="3" Height="3" Fill="#99A78BFA"/>
+                    <Ellipse Canvas.Left="1560" Canvas.Top="560" Width="2" Height="2" Fill="#88FFFFFF"/>
+                </Canvas>
+            </Viewbox>
+        </Grid>
+
         <!-- ============================ HEADER ============================ -->
-        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" BorderBrush="#1B2E48" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="#8C16244F" BorderThickness="0,0,0,1">
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#002EF0D0" Offset="0"/>
+                    <GradientStop Color="#992EF0D0" Offset="0.3"/>
+                    <GradientStop Color="#99A78BFA" Offset="0.7"/>
+                    <GradientStop Color="#00F472B6" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
             <Grid Margin="16,0,6,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -147,22 +232,25 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Logo -->
+                <!-- Brand mark -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentGradient}">
+                    <Border Width="36" Height="36" CornerRadius="11" Background="{StaticResource AuroraDiagonal}">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#2EF0D0" BlurRadius="16" ShadowDepth="0" Opacity="0.45"/>
+                        </Border.Effect>
                         <Canvas Width="18" Height="16">
-                            <Rectangle Canvas.Left="0" Canvas.Top="5.5" Width="2.6" Height="5" RadiusX="1.3" RadiusY="1.3" Fill="#03141F"/>
-                            <Rectangle Canvas.Left="3.9" Canvas.Top="2.5" Width="2.6" Height="11" RadiusX="1.3" RadiusY="1.3" Fill="#03141F"/>
-                            <Rectangle Canvas.Left="7.8" Canvas.Top="0" Width="2.6" Height="16" RadiusX="1.3" RadiusY="1.3" Fill="#03141F"/>
-                            <Rectangle Canvas.Left="11.7" Canvas.Top="2.5" Width="2.6" Height="11" RadiusX="1.3" RadiusY="1.3" Fill="#03141F"/>
-                            <Rectangle Canvas.Left="15.6" Canvas.Top="5.5" Width="2.6" Height="5" RadiusX="1.3" RadiusY="1.3" Fill="#03141F"/>
+                            <Rectangle Canvas.Left="0" Canvas.Top="5.5" Width="2.6" Height="5" RadiusX="1.3" RadiusY="1.3" Fill="#0F1A3D"/>
+                            <Rectangle Canvas.Left="3.9" Canvas.Top="2.5" Width="2.6" Height="11" RadiusX="1.3" RadiusY="1.3" Fill="#0F1A3D"/>
+                            <Rectangle Canvas.Left="7.8" Canvas.Top="0" Width="2.6" Height="16" RadiusX="1.3" RadiusY="1.3" Fill="#0F1A3D"/>
+                            <Rectangle Canvas.Left="11.7" Canvas.Top="2.5" Width="2.6" Height="11" RadiusX="1.3" RadiusY="1.3" Fill="#0F1A3D"/>
+                            <Rectangle Canvas.Left="15.6" Canvas.Top="5.5" Width="2.6" Height="5" RadiusX="1.3" RadiusY="1.3" Fill="#0F1A3D"/>
                         </Canvas>
                     </Border>
-                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                        <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold">
-                            <Run Text="AIVoice"/><Run Text=" Copilot" Foreground="{StaticResource AccentBrush}"/>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="17.5" FontWeight="SemiBold">
+                            <Run Text="AIVoice"/><Run Text=" Copilot" Foreground="{StaticResource AuroraGradient}"/>
                         </TextBlock>
-                        <TextBlock Text="AI Meeting Assistant" FontSize="11.5" Foreground="{StaticResource Text2Brush}" Margin="0,-1,0,0"/>
+                        <TextBlock Text="Your live conversation partner · open models" FontSize="11.5" Foreground="{StaticResource Text2Brush}" Margin="0,-1,0,0"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -180,7 +268,7 @@
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Mode}" Value="Simulation">
                                         <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
-                                        <Setter Property="BorderBrush" Value="#6600E5C5"/>
+                                        <Setter Property="BorderBrush" Value="#662EF0D0"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -216,19 +304,27 @@
 
                     <Border Style="{StaticResource Divider}" Height="24" Margin="14,0"/>
 
-                    <TextBlock Text="&#xF0E2;" Style="{StaticResource Icon}" Margin="0,0,8,0" ToolTip="Layout"/>
-                    <ComboBox Width="150" ItemsSource="{Binding Layouts}" SelectedItem="{Binding Layout}" ToolTip="Layout preset"
+                    <!-- Text size for the whole window -->
+                    <Border Style="{StaticResource Pill}" Padding="2,0" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Text size (Ctrl + / Ctrl −, Ctrl 0 to reset)">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource IconButton}" Content="A−" FontFamily="{StaticResource UiFont}" FontSize="11.5" Width="28" Height="26" Command="{Binding ZoomOutCommand}"/>
+                            <Button Style="{StaticResource IconButton}" Content="{Binding TextScaleText}" FontFamily="{StaticResource UiFont}" FontSize="11.5" Width="44" Height="26"
+                                    Command="{Binding ZoomResetCommand}" ToolTip="Reset text size"/>
+                            <Button Style="{StaticResource IconButton}" Content="A+" FontFamily="{StaticResource UiFont}" FontSize="13" Width="28" Height="26" Command="{Binding ZoomInCommand}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ComboBox Width="140" Margin="10,0,0,0" ItemsSource="{Binding Layouts}" SelectedItem="{Binding Layout}" ToolTip="Layout preset"
                               WindowChrome.IsHitTestVisibleInChrome="True"/>
                     <Button Style="{StaticResource IconButton}" Content="&#xE713;" FontSize="15" Margin="10,0,0,0" ToolTip="Settings"
                             Click="OnSettings" WindowChrome.IsHitTestVisibleInChrome="True" Width="34" Height="34"/>
-                    <Border Width="34" Height="34" CornerRadius="17" Margin="10,0,0,0" BorderThickness="1" BorderBrush="#6600E5C5"
-                            Background="#1A00E5C5" ToolTip="Profile">
-                        <TextBlock Text="{Binding ProfileInitials}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
+                    <Border Width="34" Height="34" CornerRadius="17" Margin="10,0,0,0" BorderThickness="1.5" BorderBrush="{StaticResource AuroraDiagonal}"
+                            Background="#26A78BFA" ToolTip="Profile">
+                        <TextBlock Text="{Binding ProfileInitials}" FontSize="12" FontWeight="SemiBold" Foreground="#E9E3FF"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                 </StackPanel>
 
-                <!-- Window controls -->
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Top" Margin="6,4,0,0">
                     <Button Style="{StaticResource ChromeButton}" Content="&#xE921;" Click="OnMinimize" ToolTip="Minimize"/>
                     <Button Style="{StaticResource ChromeButton}" Content="&#xE922;" Click="OnMaximize" ToolTip="Maximize"/>
@@ -247,15 +343,17 @@
                 <ColumnDefinition x:Name="RightCol" Width="30*" MinWidth="0"/>
             </Grid.ColumnDefinitions>
 
-            <!-- == LEFT: video workspace == -->
+            <!-- == LEFT: customer video, your video (compact) and follow-up questions == -->
             <Grid x:Name="VideoColumn" Grid.Column="0">
                 <Grid.RowDefinitions>
-                    <RowDefinition x:Name="ClientRow" Height="3*"/>
-                    <RowDefinition x:Name="VideoGapRow" Height="12"/>
-                    <RowDefinition x:Name="MyRow" Height="2*"/>
+                    <RowDefinition x:Name="ClientRow" Height="*" MinHeight="46"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition x:Name="MyRow" Height="Auto"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition x:Name="FollowRow" Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Client video -->
+                <!-- Customer video -->
                 <Border x:Name="ClientPanel" Style="{StaticResource GlassPanel}">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -265,28 +363,37 @@
                         <Grid Margin="14,0,8,0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE714;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}"/>
-                                <TextBlock Text="Client Video" Style="{StaticResource PanelTitle}" Margin="9,0,10,0"/>
+                                <TextBlock Text="Customer" Style="{StaticResource PanelTitle}" Margin="9,0,10,0"/>
                                 <c:LevelBars x:Name="ClientLevel" Height="14" VerticalAlignment="Center" ToolTip="Customer audio activity"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <ComboBox x:Name="ClientCrop" Width="118" Height="26" FontSize="11.5" ToolTip="Region of the meeting window that shows the customer"
+                                <ComboBox x:Name="ClientCrop" Width="112" Height="26" FontSize="11.5" ToolTip="Region of the meeting window that shows the customer"
                                           SelectionChanged="OnCropChanged"/>
                                 <Button Style="{StaticResource IconButton}" Content="&#xE71B;" ToolTip="Link meeting window" Click="OnLinkWindow" Margin="4,0,0,0"/>
                                 <Button Style="{StaticResource IconButton}" Content="&#xE740;" ToolTip="Expand" Click="OnExpandClient"/>
                                 <Button Style="{StaticResource IconButton}" Content="&#xE921;" ToolTip="Minimize" Click="OnMinimizeClient"/>
                             </StackPanel>
                         </Grid>
-                        <Border x:Name="ClientFrame" Grid.Row="1" Margin="10,0,10,10" CornerRadius="10" Background="#050E1C"
-                                BorderThickness="1.5" BorderBrush="{StaticResource BorderBrush}">
+                        <Border x:Name="ClientFrame" Grid.Row="1" Margin="10,0,10,10" CornerRadius="12" BorderThickness="1.5" BorderBrush="{StaticResource BorderBrush}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#14223F" Offset="0"/>
+                                    <GradientStop Color="#1B1E46" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Grid>
                                 <StackPanel x:Name="ClientPlaceholder" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="300">
-                                    <TextBlock Text="&#xE8AA;" Style="{StaticResource Icon}" FontSize="30" Foreground="#3D5A7D"/>
+                                    <Grid Width="64" Height="64" HorizontalAlignment="Center">
+                                        <Ellipse Stroke="{StaticResource AuroraDiagonal}" StrokeThickness="1.5" Opacity="0.8"/>
+                                        <Ellipse Margin="9" Fill="#1F2EF0D0"/>
+                                        <TextBlock Text="&#xE8AA;" Style="{StaticResource Icon}" FontSize="24" Foreground="{StaticResource AccentBrush}"/>
+                                    </Grid>
                                     <TextBlock Text="No meeting window linked" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4"/>
                                     <TextBlock Text="Link Zoom, Teams, Meet, Discord, Telegram, WhatsApp or Workana to show the customer's live video here."
                                                TextWrapping="Wrap" TextAlignment="Center" FontSize="12" Foreground="{StaticResource Text2Brush}"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
                                         <Button Style="{StaticResource GhostButton}" Content="Link window" Click="OnLinkWindow"/>
-                                        <Button Style="{StaticResource GhostButton}" Content="Arrange side by side" Margin="8,0,0,0" Click="OnArrange"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="Side by side" Margin="8,0,0,0" Click="OnArrange"/>
                                     </StackPanel>
                                 </StackPanel>
                                 <c:DwmVideoSurface x:Name="ClientSurface"/>
@@ -295,235 +402,99 @@
                     </Grid>
                 </Border>
 
-                <!-- My video -->
-                <Border x:Name="MyPanel" Grid.Row="2" Style="{StaticResource GlassPanel}">
+                <!-- Your video: half size, on the left of a compact card -->
+                <Border x:Name="MyPanel" Grid.Row="2" Style="{StaticResource GlassPanel}" Padding="10">
                     <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="44"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <Grid Margin="14,0,8,0">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent2Brush}"/>
-                                <TextBlock Text="My Video" Style="{StaticResource PanelTitle}" Margin="9,0,10,0"/>
-                                <c:LevelBars x:Name="MicLevel" Height="14" VerticalAlignment="Center" ToolTip="Microphone activity"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <ComboBox x:Name="MyCrop" Width="118" Height="26" FontSize="11.5" ToolTip="Region of the meeting window that shows your self-view"
-                                          SelectionChanged="OnCropChanged"/>
-                                <Button Style="{StaticResource IconButton}" Content="&#xE740;" ToolTip="Expand" Click="OnExpandMine" Margin="4,0,0,0"/>
-                                <Button Style="{StaticResource IconButton}" Content="&#xE921;" ToolTip="Minimize" Click="OnMinimizeMine"/>
-                            </StackPanel>
-                        </Grid>
-                        <Border x:Name="MyFrame" Grid.Row="1" Margin="10,0,10,10" CornerRadius="10" Background="#050E1C"
-                                BorderThickness="1.5" BorderBrush="{StaticResource BorderBrush}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="MyVideoCol" Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="MyFrame" CornerRadius="10" BorderThickness="1.5" BorderBrush="{StaticResource BorderBrush}" Height="96">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1B1E46" Offset="0"/>
+                                    <GradientStop Color="#14223F" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Grid>
-                                <StackPanel x:Name="MyPlaceholder" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="280">
-                                    <TextBlock Text="&#xE714;" Style="{StaticResource Icon}" FontSize="24" Foreground="#3D5A7D"/>
-                                    <TextBlock Text="Your self-view appears here" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,10,0,4"/>
-                                    <TextBlock Text="Shown from the meeting app's own self-view, so no second camera connection is opened."
-                                               TextWrapping="Wrap" TextAlignment="Center" FontSize="11.5" Foreground="{StaticResource Text2Brush}"/>
+                                <StackPanel x:Name="MyPlaceholder" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" FontSize="20" Foreground="{StaticResource VioletBrush}"/>
+                                    <TextBlock Text="Your self-view" FontSize="11.5" Foreground="{StaticResource Text2Brush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                                 </StackPanel>
                                 <c:DwmVideoSurface x:Name="MySurface"/>
                             </Grid>
                         </Border>
-                    </Grid>
-                </Border>
-            </Grid>
-
-            <GridSplitter x:Name="LeftSplitter" Grid.Column="1" Style="{StaticResource ColumnSplitter}"/>
-
-            <!-- == CENTER: AI content == -->
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition x:Name="FollowGapRow" Height="12"/>
-                    <RowDefinition x:Name="FollowRow" Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <Border Style="{StaticResource GlassPanel}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="52"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <Grid Margin="18,0,12,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Width="28" Height="28" CornerRadius="8" Background="{StaticResource AccentSoftBrush}">
-                                    <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" FontSize="14"/>
-                                </Border>
-                                <TextBlock Text="AI Response" Style="{StaticResource PanelTitle}" FontSize="16" Margin="10,0,12,0"/>
-                                <Border Style="{StaticResource Pill}" Padding="9,2">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Ellipse Style="{StaticResource ReadinessDot}" VerticalAlignment="Center"/>
-                                        <TextBlock Text="{Binding ReadinessText}" FontSize="11.5" Margin="6,0,0,0" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                            <TextBlock Grid.Column="1" Text="{Binding AnalysisText}" Style="{StaticResource Caption}" FontSize="11.5" Margin="12,0,8,0"
-                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding AnalysisText}"/>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Button Style="{StaticResource IconButton}" Content="A-" FontFamily="{StaticResource UiFont}" FontSize="12" Command="{Binding FontDownCommand}" ToolTip="Smaller text"/>
-                                <Button Style="{StaticResource IconButton}" Content="A+" FontFamily="{StaticResource UiFont}" FontSize="12" Command="{Binding FontUpCommand}" ToolTip="Larger text"/>
-                                <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" Command="{Binding CopyResponseCommand}" ToolTip="Copy answer" Margin="4,0,0,0"/>
-                                <Button Style="{StaticResource IconButton}" Content="&#xE740;" Command="{Binding ToggleExpandCommand}" ToolTip="Expand / restore"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- Response text: maximum usable area -->
-                        <Border Grid.Row="1" Margin="14,0,14,0" CornerRadius="10" Background="#660A1628" BorderBrush="#1F3350" BorderThickness="1">
-                            <Grid>
-                                <ScrollViewer x:Name="ResponseScroll" VerticalScrollBarVisibility="Auto" Padding="20,16,14,16">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding ResponseText}" TextWrapping="Wrap" FontSize="{Binding ResponseFontSize}"
-                                                   LineHeight="{Binding ResponseFontSize, Converter={x:Static vm:LineHeightConverter.Instance}}"
-                                                   FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}"
-                                                   Visibility="{Binding HasResponse, Converter={StaticResource BoolToVis}}"/>
-                                        <Border Width="10" Height="3" CornerRadius="1.5" Background="{StaticResource AccentBrush}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                                Visibility="{Binding IsStreaming, Converter={StaticResource BoolToVis}}"/>
-                                        <TextBlock Text="{Binding ResponseError}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,10,0,0" FontSize="13"/>
-                                    </StackPanel>
-                                </ScrollViewer>
-
-                                <!-- Hidden state -->
-                                <StackPanel x:Name="HiddenState" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440">
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding HasResponse}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
-                                    <Border Width="54" Height="54" CornerRadius="27" BorderThickness="1" HorizontalAlignment="Center">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="#14263F"/>
-                                                <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsReadyHidden}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <TextBlock Text="&#xE9A9;" Style="{StaticResource Icon}" FontSize="22" Foreground="{StaticResource AccentBrush}"/>
-                                    </Border>
-                                    <TextBlock HorizontalAlignment="Center" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,6">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                                <Setter Property="Text" Value="Response hidden until you reveal it"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsReadyHidden}" Value="True">
-                                                        <Setter Property="Text" Value="A response is ready"/>
-                                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsSessionActive}" Value="False">
-                                                        <Setter Property="Text" Value="Start a session to begin"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <TextBlock TextWrapping="Wrap" TextAlignment="Center" FontSize="13" Foreground="{StaticResource Text2Brush}">
-                                        <Run Text="Answers are prepared in the background while the customer speaks and stay hidden. Press"/>
-                                        <Run Text="{Binding RevealShortcut, Mode=OneWay}" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
-                                        <Run Text="to reveal the latest valid answer."/>
-                                    </TextBlock>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0"
-                                                Visibility="{Binding IsSessionActive, Converter={x:Static vm:InverseBoolToVisibility.Instance}}">
-                                        <Button Style="{StaticResource AccentButton}" Content="Start live session" Command="{Binding StartLiveCommand}"/>
-                                        <Button Style="{StaticResource GhostButton}" Content="Run simulation" Margin="8,0,0,0" Command="{Binding StartSimulationCommand}"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <!-- Action bar -->
-                        <Grid Grid.Row="2" Margin="14,12,14,14">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource AccentButton}" Command="{Binding RevealCommand}" Padding="16,8" ToolTip="Reveal the latest valid response">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE7B3;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Foreground="#03141F"/>
-                                        <TextBlock Text="Reveal" Margin="8,0,0,0" Foreground="#03141F"/>
-                                        <Border Background="#33031420" CornerRadius="4" Padding="5,0" Margin="8,0,0,0">
-                                            <TextBlock Text="{Binding RevealShortcut}" FontSize="11" Foreground="#03141F"/>
-                                        </Border>
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource GhostButton}" Command="{Binding HideCommand}" Margin="8,0,0,0" ToolTip="Hide (F11)">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xED1A;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Hide" Margin="7,0,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource GhostButton}" Command="{Binding RegenerateCommand}" Margin="8,0,0,0" ToolTip="Alternative answer (F10)">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Regenerate" Margin="7,0,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource GhostButton}" Command="{Binding DetailedCommand}" Margin="8,0,0,0" ToolTip="More detailed answer (F9)">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Detailed" Margin="7,0,0,0"/>
-                                    </StackPanel>
-                                </Button>
+                                <TextBlock Text="You" Style="{StaticResource PanelTitle}" Foreground="#E9E3FF"/>
+                                <c:LevelBars x:Name="MicLevel" Height="14" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="Microphone activity"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Text="{Binding ResponseMeta}" Style="{StaticResource Caption}" HorizontalAlignment="Right" FontSize="11.5"
-                                       Margin="10,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding ResponseMeta}"/>
-                        </Grid>
+                            <TextBlock Text="Shown from the meeting app's own self-view." FontSize="11" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,4,0,6"/>
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox x:Name="MyCrop" Width="104" Height="26" FontSize="11.5" ToolTip="Region of the meeting window that shows your self-view"
+                                          SelectionChanged="OnCropChanged"/>
+                                <Button Style="{StaticResource IconButton}" Content="&#xE740;" ToolTip="Expand" Click="OnExpandMine" Margin="4,0,0,0"/>
+                                <Button Style="{StaticResource IconButton}" Content="&#xE921;" ToolTip="Minimize" Click="OnMinimizeMine"/>
+                            </StackPanel>
+                        </StackPanel>
                     </Grid>
                 </Border>
 
                 <!-- Follow-up questions -->
-                <Border x:Name="FollowPanel" Grid.Row="2" Style="{StaticResource GlassPanel}" Padding="18,14,14,14">
+                <Border x:Name="FollowPanel" Grid.Row="4" Style="{StaticResource GlassPanel}" Padding="14,10,10,12">
+                    <Border.LayoutTransform>
+                        <ScaleTransform ScaleX="{Binding TextScale}" ScaleY="{Binding TextScale}"/>
+                    </Border.LayoutTransform>
                     <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <TextBlock Text="&#xE9CE;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent2Brush}"/>
-                            <TextBlock Text="Follow-up Questions" Style="{StaticResource PanelTitle}" Margin="9,0,0,0"/>
-                        </StackPanel>
-                        <Border Style="{StaticResource InsetPanel}" Padding="12,10" MinHeight="46">
+                        <Grid Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE9CE;" Style="{StaticResource Icon}" Foreground="{StaticResource VioletBrush}"/>
+                                <TextBlock Text="Follow-up questions" Style="{StaticResource PanelTitle}" FontSize="14" Margin="8,0,8,0"/>
+                                <Border CornerRadius="8" Padding="7,1" Background="{StaticResource VioletSoftBrush}"
+                                        Visibility="{Binding FollowUpsArePreview, Converter={StaticResource BoolToVis}}" ToolTip="From the live draft; finalized with F8">
+                                    <TextBlock Text="draft" FontSize="10.5" Foreground="#DDD3FF"/>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource IconButton}" Content="A−" FontFamily="{StaticResource UiFont}" FontSize="11" Width="26" Height="24" Command="{Binding FollowUpFontDownCommand}" ToolTip="Smaller text"/>
+                                <Button Style="{StaticResource IconButton}" Content="A+" FontFamily="{StaticResource UiFont}" FontSize="12" Width="26" Height="24" Command="{Binding FollowUpFontUpCommand}" ToolTip="Larger text"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Two natural questions to keep the conversation moving appear here with each answer."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="2,0,2,4"
+                                   Visibility="{Binding HasFollowUps, Converter={x:Static vm:InverseBoolToVisibility.Instance}}"/>
+                        <Border Padding="10,8" CornerRadius="10" Background="#33263D7A" BorderBrush="#4D5FE3D2" BorderThickness="1"
+                                Visibility="{Binding HasFollowUps, Converter={StaticResource BoolToVis}}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource AccentSoftBrush}" VerticalAlignment="Top">
-                                    <TextBlock Text="1" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource AuroraDiagonal}" VerticalAlignment="Top" Margin="0,1,0,0">
+                                    <TextBlock Text="1" FontSize="11.5" FontWeight="Bold" Foreground="#0F1A3D" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{Binding FollowUp1}" TextWrapping="Wrap" FontSize="14.5" Margin="12,2,8,0" LineHeight="21"/>
-                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy question"
+                                <TextBlock Grid.Column="1" Text="{Binding FollowUp1}" TextWrapping="Wrap" FontSize="{Binding FollowUpFontSize}" Margin="10,1,6,0"
+                                           LineHeight="{Binding FollowUpFontSize, Converter={x:Static vm:LineHeightConverter.Instance}}"/>
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy question" Width="26" Height="26"
                                         Command="{Binding CopyFollowUpCommand}" CommandParameter="{Binding FollowUp1}" VerticalAlignment="Top"/>
                             </Grid>
                         </Border>
-                        <Border Style="{StaticResource InsetPanel}" Padding="12,10" Margin="0,8,0,0" MinHeight="46">
+                        <Border Padding="10,8" CornerRadius="10" Background="#33263D7A" BorderBrush="#4DA78BFA" BorderThickness="1" Margin="0,8,0,0"
+                                Visibility="{Binding HasFollowUps, Converter={StaticResource BoolToVis}}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource AccentSoftBrush}" VerticalAlignment="Top">
-                                    <TextBlock Text="2" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource AuroraDiagonal}" VerticalAlignment="Top" Margin="0,1,0,0">
+                                    <TextBlock Text="2" FontSize="11.5" FontWeight="Bold" Foreground="#0F1A3D" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{Binding FollowUp2}" TextWrapping="Wrap" FontSize="14.5" Margin="12,2,8,0" LineHeight="21"/>
-                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy question"
+                                <TextBlock Grid.Column="1" Text="{Binding FollowUp2}" TextWrapping="Wrap" FontSize="{Binding FollowUpFontSize}" Margin="10,1,6,0"
+                                           LineHeight="{Binding FollowUpFontSize, Converter={x:Static vm:LineHeightConverter.Instance}}"/>
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy question" Width="26" Height="26"
                                         Command="{Binding CopyFollowUpCommand}" CommandParameter="{Binding FollowUp2}" VerticalAlignment="Top"/>
                             </Grid>
                         </Border>
@@ -531,10 +502,283 @@
                 </Border>
             </Grid>
 
+            <GridSplitter x:Name="LeftSplitter" Grid.Column="1" Style="{StaticResource ColumnSplitter}"/>
+
+            <!-- == CENTER: live draft (top half) and final response (bottom half) == -->
+            <Border x:Name="AiPanel" Grid.Column="2" Style="{StaticResource GlassPanel}">
+                <Border.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding TextScale}" ScaleY="{Binding TextScale}"/>
+                </Border.LayoutTransform>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="52"/>
+                        <RowDefinition x:Name="LiveRow" Height="*"/>
+                        <RowDefinition x:Name="LiveGapRow" Height="10"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Header -->
+                    <Grid Margin="18,0,12,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="28" Height="28" CornerRadius="8" Background="{StaticResource AuroraDiagonal}">
+                                <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" Foreground="#0F1A3D" FontSize="14"/>
+                            </Border>
+                            <TextBlock Text="AI Response" Style="{StaticResource PanelTitle}" FontSize="16" Margin="10,0,12,0"/>
+                            <Border Style="{StaticResource Pill}" Padding="9,2">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Style="{StaticResource ReadinessDot}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ReadinessText}" FontSize="11.5" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <ToggleButton Style="{StaticResource SwitchToggle}" IsChecked="{Binding ShowLiveDraft}" Margin="0,0,10,0" ToolTip="Show the live draft written while the customer speaks">
+                                <TextBlock Text="Live draft" FontSize="11.5" Foreground="{StaticResource Text2Brush}"/>
+                            </ToggleButton>
+                            <Button Style="{StaticResource IconButton}" Content="A−" FontFamily="{StaticResource UiFont}" FontSize="12" Command="{Binding FontDownCommand}" ToolTip="Smaller answer text"/>
+                            <Button Style="{StaticResource IconButton}" Content="A+" FontFamily="{StaticResource UiFont}" FontSize="13" Command="{Binding FontUpCommand}" ToolTip="Larger answer text"/>
+                            <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" Command="{Binding CopyResponseCommand}" ToolTip="Copy answer" Margin="4,0,0,0"/>
+                            <Button Style="{StaticResource IconButton}" Content="&#xE740;" Command="{Binding ToggleExpandCommand}" ToolTip="Expand / restore"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ===== Top half: live understanding + live draft ===== -->
+                    <Border x:Name="LiveArea" Grid.Row="1" Margin="14,0,14,0" CornerRadius="12" Background="{StaticResource LiveSurfaceBrush}"
+                            BorderBrush="#4D5FE3D2" BorderThickness="1" Padding="16,12,10,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- What the assistant is hearing -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Style="{StaticResource PulseDot}" Visibility="{Binding IsSessionActive, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock Text="HEARING" Style="{StaticResource Eyebrow}" Margin="8,0,10,0" Foreground="{StaticResource AccentBrush}"/>
+                                    <TextBlock Text="{Binding Understanding.Headline}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="How likely it is that the customer has finished their thought">
+                                    <TextBlock Text="turn" Style="{StaticResource Eyebrow}" Margin="0,0,6,0"/>
+                                    <Grid Width="70" Height="5" VerticalAlignment="Center">
+                                        <Border CornerRadius="2.5" Background="#33FFFFFF"/>
+                                        <ProgressBar Value="{Binding EndOfTurnPercent, Mode=OneWay}" Maximum="100" Height="5" BorderThickness="0"
+                                                     Background="Transparent" Foreground="{StaticResource AuroraGradient}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Grid.Row="1" Margin="0,8,0,8" Visibility="{Binding HasUnderstanding, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Understanding.Focus, StringFormat=“{0}”}" FontSize="13" FontStyle="Italic" Foreground="#C9D6EE"
+                                           TextWrapping="Wrap" MaxHeight="40" TextTrimming="CharacterEllipsis" Margin="0,0,0,8"/>
+                                <WrapPanel>
+                                    <ItemsControl ItemsSource="{Binding Understanding.Signals}" ItemTemplate="{StaticResource ChipTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                    <ItemsControl ItemsSource="{Binding Understanding.KeyTerms}" ItemTemplate="{StaticResource TermTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!-- Live draft text -->
+                            <Grid Grid.Row="2" Margin="0,6,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Height="1" VerticalAlignment="Top" Background="{StaticResource AuroraGradient}" Opacity="0.35" Margin="0,0,6,0"/>
+                                <Grid Margin="0,8,4,4">
+                                    <TextBlock Text="LIVE DRAFT" Style="{StaticResource Eyebrow}" Foreground="#DDD3FF"/>
+                                    <TextBlock Text="{Binding LiveStatus}" Style="{StaticResource Caption}" FontSize="11.5" HorizontalAlignment="Right"
+                                               TextTrimming="CharacterEllipsis" Margin="90,0,0,0"/>
+                                </Grid>
+                                <ScrollViewer x:Name="LiveScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,2,8,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="LiveTextBlock" Text="{Binding LiveText}" TextWrapping="Wrap" Foreground="#E3EAF7"
+                                                   FontSize="{Binding ResponseFontSize, Converter={x:Static vm:ScaleConverter.Instance}, ConverterParameter=0.82}"
+                                                   LineHeight="{Binding ResponseFontSize, Converter={x:Static vm:ScaleConverter.Instance}, ConverterParameter=1.17}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Opacity" Value="1"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsLiveStale}" Value="True">
+                                                            <Setter Property="Opacity" Value="0.45"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Border Width="9" Height="3" CornerRadius="1.5" Background="{StaticResource AccentBrush}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                                Visibility="{Binding IsLiveWriting, Converter={StaticResource BoolToVis}}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <EventTrigger RoutedEvent="Loaded">
+                                                            <BeginStoryboard>
+                                                                <Storyboard>
+                                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.1" Duration="0:0:0.5" AutoReverse="True" RepeatBehavior="Forever"/>
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </EventTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                        </Border>
+                                        <TextBlock Text="Ideas start appearing here while the customer is still talking, and update as they add details."
+                                                   Style="{StaticResource Caption}" TextWrapping="Wrap" FontSize="12.5" Margin="0,4,0,0"
+                                                   Visibility="{Binding HasLive, Converter={x:Static vm:InverseBoolToVisibility.Instance}}"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- ===== Bottom half: final response, revealed with F8 ===== -->
+                    <Border x:Name="FinalArea" Grid.Row="3" Margin="14,0,14,0" CornerRadius="12" Background="{StaticResource FinalSurfaceBrush}" BorderThickness="1.5">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="#4D7C9CFF"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasResponse}" Value="True">
+                                        <Setter Property="BorderBrush" Value="{StaticResource AuroraDiagonal}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Margin="18,11,14,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource VioletBrush}"/>
+                                    <TextBlock Text="FINAL RESPONSE" Style="{StaticResource Eyebrow}" Foreground="#DDD3FF" Margin="7,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding ResponseMeta}" Style="{StaticResource Caption}" FontSize="11.5" HorizontalAlignment="Right"
+                                           TextTrimming="CharacterEllipsis" Margin="140,0,0,0" ToolTip="{Binding ResponseMeta}"/>
+                            </Grid>
+                            <ScrollViewer x:Name="ResponseScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,8,14,14">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding ResponseText}" TextWrapping="Wrap" FontSize="{Binding ResponseFontSize}"
+                                               LineHeight="{Binding ResponseFontSize, Converter={x:Static vm:LineHeightConverter.Instance}}"
+                                               Foreground="{StaticResource TextBrush}" Visibility="{Binding HasResponse, Converter={StaticResource BoolToVis}}"/>
+                                    <Border Width="10" Height="3" CornerRadius="1.5" Background="{StaticResource VioletBrush}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding IsStreaming, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock Text="{Binding ResponseError}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,10,0,0" FontSize="13"/>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- Waiting for F8 -->
+                            <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="0,0,0,10">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasResponse}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <Border HorizontalAlignment="Center" CornerRadius="10" Padding="16,7" BorderThickness="1.5" BorderBrush="{StaticResource AuroraDiagonal}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#26A78BFA"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsReadyHidden}" Value="True">
+                                                    <Setter Property="Background" Value="#402EF0D0"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding RevealShortcut}" FontSize="20" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                                </Border>
+                                <TextBlock HorizontalAlignment="Center" FontSize="15" FontWeight="SemiBold" Margin="0,12,0,4">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Press to reveal the final answer here"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsReadyHidden}" Value="True">
+                                                    <Setter Property="Text" Value="The final answer is ready"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsSessionActive}" Value="False">
+                                                    <Setter Property="Text" Value="Start a session to begin"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" TextAlignment="Center" FontSize="12.5" Foreground="{StaticResource Text2Brush}"
+                                           Text="The draft above follows the customer as they speak. When you're ready, the finished, up-to-date answer appears here."/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0"
+                                            Visibility="{Binding IsSessionActive, Converter={x:Static vm:InverseBoolToVisibility.Instance}}">
+                                    <Button Style="{StaticResource AccentButton}" Content="Start live session" Command="{Binding StartLiveCommand}"/>
+                                    <Button Style="{StaticResource GhostButton}" Content="Run simulation" Margin="8,0,0,0" Command="{Binding StartSimulationCommand}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Action bar -->
+                    <Grid Grid.Row="4" Margin="14,12,14,14">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource AccentButton}" Command="{Binding RevealCommand}" Padding="16,8" ToolTip="Reveal the final, up-to-date answer">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7B3;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Foreground="#0F1A3D"/>
+                                    <TextBlock Text="Reveal" Margin="8,0,0,0" Foreground="#0F1A3D"/>
+                                    <Border Background="#330F1A3D" CornerRadius="4" Padding="5,0" Margin="8,0,0,0">
+                                        <TextBlock Text="{Binding RevealShortcut}" FontSize="11" Foreground="#0F1A3D"/>
+                                    </Border>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding HideCommand}" Margin="8,0,0,0" ToolTip="Hide (F11)">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xED1A;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Hide" Margin="7,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding RegenerateCommand}" Margin="8,0,0,0" ToolTip="Alternative answer (F10)">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Another take" Margin="7,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding DetailedCommand}" Margin="8,0,0,0" ToolTip="More detailed answer (F9)">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Detailed" Margin="7,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
             <GridSplitter x:Name="RightSplitter" Grid.Column="3" Style="{StaticResource ColumnSplitter}"/>
 
             <!-- == RIGHT: live transcript == -->
             <Border x:Name="TranscriptPanel" Grid.Column="4" Style="{StaticResource GlassPanel}">
+                <Border.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding TextScale}" ScaleY="{Binding TextScale}"/>
+                </Border.LayoutTransform>
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="52"/>
@@ -566,22 +810,22 @@
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <ComboBox Width="78" Height="26" FontSize="11.5" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ToolTip="Recognition language (multi = automatic multilingual)"/>
-                            <Button Style="{StaticResource IconButton}" Content="A-" FontFamily="{StaticResource UiFont}" FontSize="11.5" Command="{Binding TranscriptFontDownCommand}" Margin="4,0,0,0" ToolTip="Smaller text"/>
-                            <Button Style="{StaticResource IconButton}" Content="A+" FontFamily="{StaticResource UiFont}" FontSize="11.5" Command="{Binding TranscriptFontUpCommand}" ToolTip="Larger text"/>
+                            <ComboBox Width="74" Height="26" FontSize="11.5" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ToolTip="Recognition language (multi = detect automatically)"/>
+                            <Button Style="{StaticResource IconButton}" Content="A−" FontFamily="{StaticResource UiFont}" FontSize="11.5" Command="{Binding TranscriptFontDownCommand}" Margin="4,0,0,0" ToolTip="Smaller text"/>
+                            <Button Style="{StaticResource IconButton}" Content="A+" FontFamily="{StaticResource UiFont}" FontSize="12.5" Command="{Binding TranscriptFontUpCommand}" ToolTip="Larger text"/>
                         </StackPanel>
                     </Grid>
 
                     <Grid Grid.Row="1" Margin="14,0,14,10">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="116"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBox Text="{Binding CustomerName, UpdateSourceTrigger=LostFocus}" FontSize="12" ToolTip="Customer name shown in the transcript"/>
                         <Grid Grid.Column="1" Margin="8,0,0,0">
                             <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=120}" FontSize="12" Padding="28,5,26,5"/>
                             <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False"/>
-                            <TextBlock Text="Search conversation" FontSize="12" Foreground="#5F7593" Margin="29,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Text="Search conversation" FontSize="12" Foreground="#8193B5" Margin="29,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -599,11 +843,13 @@
                     </Grid>
 
                     <ListBox x:Name="TranscriptList" Grid.Row="2" Margin="14,0,8,0" ItemsSource="{Binding TranscriptView}"
-                             ItemTemplate="{StaticResource TranscriptItemTemplate}"
+                             ItemTemplate="{StaticResource TranscriptBlockTemplate}" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                              VirtualizingPanel.ScrollUnit="Pixel">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="ListBoxItem">
@@ -616,21 +862,29 @@
                     </ListBox>
 
                     <TextBlock Grid.Row="2" Style="{StaticResource Caption}" HorizontalAlignment="Center" TextAlignment="Center" Margin="30,0"
-                               TextWrapping="Wrap" Text="Only the customer's words appear here. Double-click a line to correct it.">
+                               TextWrapping="Wrap" Text="The customer's words flow here on the left, and yours on the right when the microphone is on. Double-click a sentence to correct it.">
                         <TextBlock.Visibility>
                             <Binding Path="Transcript.Count" Converter="{x:Static vm:ZeroToVisibility.Instance}"/>
                         </TextBlock.Visibility>
                     </TextBlock>
 
-                    <!-- Compact, collapsible waveform -->
-                    <Border Grid.Row="3" Margin="14,6,14,12" CornerRadius="8" Background="#0B1A2E" BorderBrush="#1F3350" BorderThickness="1" Padding="10,6">
+                    <!-- Back to the live end of the conversation -->
+                    <Button x:Name="JumpToLive" Grid.Row="2" Style="{StaticResource GhostButton}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                            Margin="0,0,0,8" Padding="12,4" Click="OnJumpToLive" Visibility="Collapsed" Background="#E61D305E">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74B;" FontFamily="{StaticResource IconFont}" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock Text="Jump to live" Margin="6,0,0,0" FontSize="12"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Border Grid.Row="3" Margin="14,6,14,12" CornerRadius="8" Background="#4D1C2E5C" BorderBrush="#4D5FE3D2" BorderThickness="1" Padding="10,6">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <ToggleButton Style="{StaticResource SwitchToggle}" IsChecked="{Binding ShowUserSpeech}" ToolTip="Also show your own speech (when microphone capture is on)">
+                            <ToggleButton Style="{StaticResource SwitchToggle}" IsChecked="{Binding ShowUserSpeech}" ToolTip="Show your own speech on the right (needs the microphone on)">
                                 <TextBlock Text="Show me" FontSize="11.5" Foreground="{StaticResource Text2Brush}"/>
                             </ToggleButton>
                             <c:Waveform x:Name="Wave" Grid.Column="1" Height="22" Margin="12,0"
@@ -657,9 +911,9 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="&#xE8BD;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
-                    <Grid Width="240">
+                    <Grid Width="220">
                         <TextBox x:Name="TopicBox" Text="{Binding MeetingTopic, UpdateSourceTrigger=LostFocus}" FontSize="12.5"/>
-                        <TextBlock Text="Meeting topic" FontSize="12.5" Foreground="#5F7593" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock Text="Meeting topic" FontSize="12.5" Foreground="#8193B5" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -676,7 +930,7 @@
                     <ToggleButton Style="{StaticResource SwitchToggle}" IsChecked="{Binding AudioProcessingEnabled}" ToolTip="Process customer audio">
                         <TextBlock Text="Audio" FontSize="12.5"/>
                     </ToggleButton>
-                    <ToggleButton Style="{StaticResource SwitchToggle}" IsChecked="{Binding MicrophoneEnabled}" Margin="16,0,0,0" ToolTip="Capture your microphone (optional, used for context only)">
+                    <ToggleButton Style="{StaticResource SwitchToggle}" IsChecked="{Binding MicrophoneEnabled}" Margin="16,0,0,0" ToolTip="Capture your microphone so your words appear on the right of the transcript">
                         <TextBlock Text="Microphone" FontSize="12.5"/>
                     </ToggleButton>
                     <Border Style="{StaticResource Divider}"/>
@@ -703,7 +957,7 @@
 
                 <!-- Toast -->
                 <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="12,5" Margin="12,0"
-                        Background="#14263F" BorderBrush="#33526F" BorderThickness="1">
+                        Background="#E61D305E" BorderBrush="#665FE3D2" BorderThickness="1">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Style.Triggers>
@@ -723,14 +977,6 @@
                             <TextBlock Text="{Binding PerfText}" FontSize="11.5" Margin="7,0,0,0" Foreground="{StaticResource Text2Brush}"/>
                         </StackPanel>
                     </Button>
-                    <Border Style="{StaticResource Pill}" Margin="10,0,0,0" ToolTip="Reveal shortcut">
-                        <StackPanel Orientation="Horizontal">
-                            <Border Background="#2600E5C5" CornerRadius="4" Padding="6,1" BorderBrush="#6600E5C5" BorderThickness="1">
-                                <TextBlock Text="{Binding RevealShortcut}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
-                            </Border>
-                            <TextBlock Text="Reveal" FontSize="11.5" Margin="7,0,0,0" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
                     <Button Margin="12,0,0,0" Command="{Binding EndSessionCommand}" Padding="14,7"
                             Visibility="{Binding IsSessionActive, Converter={StaticResource BoolToVis}}" Style="{StaticResource DangerButton}"
                             ToolTip="Stops capture and AI. Your call is not affected.">
@@ -742,8 +988,8 @@
                     <Button Margin="12,0,0,0" Command="{Binding StartLiveCommand}" Padding="14,7" Style="{StaticResource AccentButton}"
                             Visibility="{Binding IsSessionActive, Converter={x:Static vm:InverseBoolToVisibility.Instance}}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Foreground="#03141F"/>
-                            <TextBlock Text="Start AI session" Margin="8,0,0,0" Foreground="#03141F"/>
+                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Foreground="#0F1A3D"/>
+                            <TextBlock Text="Start AI session" Margin="8,0,0,0" Foreground="#0F1A3D"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -753,7 +999,7 @@
         <!-- Performance details -->
         <Popup x:Name="PerfPopup" Grid.Row="2" Placement="Top" PlacementTarget="{Binding ElementName=Root}" HorizontalOffset="0"
                StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
-            <Border Background="#0F2038" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Width="560">
+            <Border Background="#F21D305E" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Width="560">
                 <StackPanel>
                     <TextBlock Text="Performance (measured in this session)" Style="{StaticResource PanelTitle}"/>
                     <TextBlock Text="{Binding PerfSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,10" LineHeight="18"/>

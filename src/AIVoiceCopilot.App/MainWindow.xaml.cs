@@ -76,6 +76,33 @@ public partial class MainWindow : Window
         RegisterHotkeys();
         _meterTimer.Start();
         _transcriptScroll = FindChild<ScrollViewer>(TranscriptList);
+        if (_transcriptScroll is not null) _transcriptScroll.ScrollChanged += OnTranscriptScrolled;
+        MyPanel.SizeChanged += (_, _) => SizeMyVideo();
+        LiveTextBlock.SizeChanged += (_, _) => LiveScroll.ScrollToEnd(); // the newest words of the live draft stay in view
+        ApplyLiveDraftVisibility();
+        SizeMyVideo();
+
+        // Text size: Ctrl + / Ctrl − / Ctrl 0 and Ctrl + mouse wheel.
+        InputBindings.Add(new System.Windows.Input.KeyBinding(Vm.ZoomInCommand, System.Windows.Input.Key.OemPlus, System.Windows.Input.ModifierKeys.Control));
+        InputBindings.Add(new System.Windows.Input.KeyBinding(Vm.ZoomInCommand, System.Windows.Input.Key.Add, System.Windows.Input.ModifierKeys.Control));
+        InputBindings.Add(new System.Windows.Input.KeyBinding(Vm.ZoomOutCommand, System.Windows.Input.Key.OemMinus, System.Windows.Input.ModifierKeys.Control));
+        InputBindings.Add(new System.Windows.Input.KeyBinding(Vm.ZoomOutCommand, System.Windows.Input.Key.Subtract, System.Windows.Input.ModifierKeys.Control));
+        InputBindings.Add(new System.Windows.Input.KeyBinding(Vm.ZoomResetCommand, System.Windows.Input.Key.D0, System.Windows.Input.ModifierKeys.Control));
+        PreviewMouseWheel += (_, args) =>
+        {
+            if (System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.Control) return;
+            (args.Delta > 0 ? Vm.ZoomInCommand : Vm.ZoomOutCommand).Execute(null);
+            args.Handled = true;
+        };
+    }
+
+    /// <summary>The live draft takes the top half of the AI area; hidden, the final response uses all of it.</summary>
+    private void ApplyLiveDraftVisibility()
+    {
+        var show = Vm.ShowLiveDraft;
+        LiveArea.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        LiveRow.Height = show ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        LiveGapRow.Height = new GridLength(show ? 10 : 0);
     }
 
     // ------------------------------------------------------------------ hotkeys
@@ -127,6 +154,7 @@ public partial class MainWindow : Window
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.ResponseExpanded)) ToggleResponseExpanded(Vm.ResponseExpanded);
+        else if (e.PropertyName == nameof(MainViewModel.ShowLiveDraft)) ApplyLiveDraftVisibility();
     }
 
     /// <summary>Expanded: the AI response takes the full body width; video and transcript collapse.</summary>
@@ -161,17 +189,24 @@ public partial class MainWindow : Window
     {
         _clientState = client;
         _myState = mine;
-        var header = new GridLength(46);
-        (ClientRow.Height, MyRow.Height) = (client, mine) switch
-        {
-            (PanelState.Expanded, _) => (new GridLength(1, GridUnitType.Star), header),
-            (_, PanelState.Expanded) => (header, new GridLength(1, GridUnitType.Star)),
-            (PanelState.Minimized, _) => (header, new GridLength(1, GridUnitType.Star)),
-            (_, PanelState.Minimized) => (new GridLength(1, GridUnitType.Star), header),
-            _ => (new GridLength(3, GridUnitType.Star), new GridLength(2, GridUnitType.Star)),
-        };
-        ClientFrame.Visibility = ClientRow.Height == header ? Visibility.Collapsed : Visibility.Visible;
-        MyFrame.Visibility = MyRow.Height == header ? Visibility.Collapsed : Visibility.Visible;
+        // Customer video fills the column; your own video is a compact card (half size) with the follow-up
+        // questions underneath. Expanding one video gives it the whole column.
+        ClientRow.Height = client == PanelState.Minimized || mine == PanelState.Expanded ? new GridLength(46) : new GridLength(1, GridUnitType.Star);
+        ClientFrame.Visibility = ClientRow.Height.IsStar ? Visibility.Visible : Visibility.Collapsed;
+        MyPanel.Visibility = client == PanelState.Expanded ? Visibility.Collapsed : Visibility.Visible;
+        FollowPanel.Visibility = client == PanelState.Expanded || mine == PanelState.Expanded ? Visibility.Collapsed : Visibility.Visible;
+        MyFrame.Visibility = mine == PanelState.Minimized ? Visibility.Collapsed : Visibility.Visible;
+        MyVideoCol.Width = mine == PanelState.Expanded ? new GridLength(3, GridUnitType.Star) : new GridLength(1, GridUnitType.Star);
+        Dispatcher.InvokeAsync(SizeMyVideo, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Your video keeps a 16:9 shape at half the column width.</summary>
+    private void SizeMyVideo()
+    {
+        var w = MyFrame.ActualWidth;
+        if (w <= 0) return;
+        var max = _myState == PanelState.Expanded ? 420 : 170;
+        MyFrame.Height = Math.Clamp(w * 9 / 16, 64, max);
     }
 
     // ------------------------------------------------------------------ video integration
@@ -236,14 +271,41 @@ public partial class MainWindow : Window
         (ClientCrop.SelectedItem, MyCrop.SelectedItem) = (MyCrop.SelectedItem, ClientCrop.SelectedItem);
     }
 
-    // ------------------------------------------------------------------ transcript scrolling
+    // ------------------------------------------------------------------ transcript and live draft scrolling
 
+    private bool _followTranscript = true;
+
+    /// <summary>Keeps the newest words in view while following the conversation; scrolling up pauses following.</summary>
     private void ScrollTranscriptIfAtBottom()
     {
         _transcriptScroll ??= FindChild<ScrollViewer>(TranscriptList);
         if (_transcriptScroll is null) return;
-        if (_transcriptScroll.VerticalOffset >= _transcriptScroll.ScrollableHeight - 40)
+        if (_followTranscript)
             Dispatcher.InvokeAsync(() => _transcriptScroll.ScrollToEnd(), DispatcherPriority.Background);
+        else
+            JumpToLive.Visibility = Visibility.Visible;
+    }
+
+    private void OnTranscriptScrolled(object sender, ScrollChangedEventArgs e)
+    {
+        if (_transcriptScroll is null) return;
+        // Content growth keeps us at the bottom; only a user scroll (offset change without extent change) toggles following.
+        if (e.ExtentHeightChange == 0)
+        {
+            _followTranscript = _transcriptScroll.VerticalOffset >= _transcriptScroll.ScrollableHeight - 24;
+            if (_followTranscript) JumpToLive.Visibility = Visibility.Collapsed;
+        }
+        else if (_followTranscript)
+        {
+            _transcriptScroll.ScrollToEnd();
+        }
+    }
+
+    private void OnJumpToLive(object sender, RoutedEventArgs e)
+    {
+        _followTranscript = true;
+        JumpToLive.Visibility = Visibility.Collapsed;
+        _transcriptScroll?.ScrollToEnd();
     }
 
     private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject

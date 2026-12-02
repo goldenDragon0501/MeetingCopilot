@@ -25,3 +25,17 @@ public sealed class LineHeightConverter : IValueConverter
     public object Convert(object value, Type t, object p, CultureInfo c) => value is double d ? Math.Round(d * 1.45) : 30.0;
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }
+
+/// <summary>Multiplies a number by the converter parameter (e.g. a font size by 0.82).</summary>
+public sealed class ScaleConverter : IValueConverter
+{
+    public static ScaleConverter Instance { get; } = new();
+
+    public object Convert(object value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var factor = double.TryParse(parameter as string, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : 1.0;
+        return value is double d ? Math.Round(d * factor, 1) : value;
+    }
+
+    public object ConvertBack(object value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
+}

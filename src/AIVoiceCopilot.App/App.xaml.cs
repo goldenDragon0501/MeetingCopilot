@@ -17,6 +17,16 @@ public partial class App : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         TaskScheduler.UnobservedTaskException += (_, args) => args.SetObserved();
 
+        // --selftest-speech <wav> <output.txt>: transcribes a 16 kHz mono WAV with the local Whisper model and exits.
+        // Verifies the packaged speech engine without opening a window or touching audio devices.
+        var speechTest = Array.FindIndex(e.Args, a => a.Equals("--selftest-speech", StringComparison.OrdinalIgnoreCase));
+        if (speechTest >= 0 && speechTest + 2 < e.Args.Length)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            _ = Services.SpeechSelfTest.RunAsync(e.Args[speechTest + 1], e.Args[speechTest + 2]).ContinueWith(_ => Dispatcher.Invoke(Shutdown));
+            return;
+        }
+
         var snapshotIndex = Array.FindIndex(e.Args, a => a.Equals("--snapshot", StringComparison.OrdinalIgnoreCase));
         var snapshotDir = snapshotIndex >= 0 && snapshotIndex + 1 < e.Args.Length ? e.Args[snapshotIndex + 1] : null;
 

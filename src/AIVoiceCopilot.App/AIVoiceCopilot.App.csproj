@@ -11,7 +11,7 @@
     <RootNamespace>AIVoiceCopilot.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>AIVoice Copilot</Product>
     <Description>Real-time AI meeting assistant</Description>
     <TieredPGO>true</TieredPGO>
@@ -28,5 +28,19 @@
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
+
+  <!--
+    whisper.cpp native libraries are loaded by Whisper.net from runtimes\<rid>\ next to the executable, so they must
+    stay real files in a single-file publish. Libraries for other platforms are not needed in the Windows package.
+  -->
+  <Target Name="KeepWhisperNativesBesideExe" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('whisper')) And $([System.String]::new('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes')) And !$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('$(RuntimeIdentifier)'))" />
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
+                             Condition="$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('whisper'))"
+                             ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
 
 </Project>

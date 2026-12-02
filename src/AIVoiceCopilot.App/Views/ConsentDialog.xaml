@@ -10,9 +10,9 @@
                 <TextBlock Text="Consent and privacy" Style="{StaticResource PanelTitle}" FontSize="17" Margin="10,0,0,0"/>
             </StackPanel>
             <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Text2Brush}" FontSize="13" Margin="0,14,0,0" LineHeight="20">
-                AIVoice Copilot will capture the customer's call audio and send it to your speech-to-text provider, and send the
-                transcript to your AI provider, to prepare suggested answers. Recording or transcribing a conversation can require
-                the consent of every participant, depending on where they are.
+                AIVoice Copilot will capture the customer's call audio, transcribe it on this computer with an open speech model,
+                and use an open language model (on this computer, or on the server you configured) to prepare suggested answers.
+                Recording or transcribing a conversation can require the consent of every participant, depending on where they are.
             </TextBlock>
             <Border Style="{StaticResource InsetPanel}" Padding="12" Margin="0,14,0,0">
                 <StackPanel>

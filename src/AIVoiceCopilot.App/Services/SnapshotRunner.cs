@@ -33,12 +33,14 @@ public sealed class SnapshotRunner(MainWindow window, MainViewModel vm, SessionC
 
             await vm.StartSimulationAsync();
             Log(sw, "simulation started");
-            await Task.Delay(6000);
-            await Save("1-listening");
+            var live = await WaitFor(() => vm.HasLive, TimeSpan.FromSeconds(30));
+            await Task.Delay(700);
+            Log(sw, $"live draft visible: {live}; final visible: {vm.HasResponse}; understanding: {vm.Understanding.Headline} [{string.Join(", ", vm.Understanding.Signals)}]");
+            await Save("1-live-draft");
 
             // Wait for the first prepared (hidden) response.
             var ready = await WaitFor(() => session.Buffer.State == BufferState.Ready, TimeSpan.FromSeconds(40));
-            Log(sw, $"buffer Ready: {ready}; UI shows text while hidden: {vm.HasResponse}");
+            Log(sw, $"buffer Ready: {ready}; final response shown before F8: {vm.HasResponse}; transcript paragraphs: {vm.Transcript.Count}");
             await Task.Delay(300);
             await Save("2-ready-hidden");
 

@@ -18,7 +18,8 @@ public sealed class MainViewModel : ObservableObject
 {
     private readonly SessionController _session;
     private readonly Dispatcher _ui;
-    private readonly Dictionary<long, TranscriptItemViewModel> _items = new();
+    private readonly TranscriptFlow _flow = new();
+    private readonly Dictionary<long, TranscriptBlockViewModel> _blocks = new();
     private readonly DispatcherTimer _clock;
     private readonly Stopwatch _sessionTime = new();
     private TimeSpan _lastCpu;
@@ -29,13 +30,14 @@ public sealed class MainViewModel : ObservableObject
         _session = session;
         _ui = Application.Current.Dispatcher;
 
-        Transcript = new ObservableCollection<TranscriptItemViewModel>();
+        Transcript = new ObservableCollection<TranscriptBlockViewModel>();
         TranscriptView = CollectionViewSource.GetDefaultView(Transcript);
         TranscriptView.Filter = FilterTranscript;
 
         _session.Store.Changed += c => _ui.InvokeAsync(() => OnTranscriptChanged(c), DispatcherPriority.Normal);
         _session.Buffer.StateChanged += s => _ui.InvokeAsync(() => BufferState = s, DispatcherPriority.Normal);
         _session.Buffer.RevealedChanged += d => _ui.InvokeAsync(() => ShowDraft(d), DispatcherPriority.Send);
+        _session.Buffer.LiveChanged += d => _ui.InvokeAsync(() => ShowLive(d), DispatcherPriority.Normal);
         _session.AnalysisUpdated += a => _ui.InvokeAsync(() => Analysis = a, DispatcherPriority.Background);
         _session.PausedChanged += p => _ui.InvokeAsync(() =>
         {
@@ -62,9 +64,13 @@ public sealed class MainViewModel : ObservableObject
         StartLiveCommand = new RelayCommand(async () => await StartLiveAsync(), () => !IsSessionActive);
         StartSimulationCommand = new RelayCommand(async () => await StartSimulationAsync());
         EndSessionCommand = new RelayCommand(async () => await EndSessionAsync(), () => IsSessionActive);
-        BeginEditCommand = new RelayCommand(p => { if (p is TranscriptItemViewModel t && !t.IsInterim) { t.EditText = t.Text; t.IsEditing = true; } });
-        CommitEditCommand = new RelayCommand(p => CommitEdit(p as TranscriptItemViewModel));
-        CancelEditCommand = new RelayCommand(p => { if (p is TranscriptItemViewModel t) t.IsEditing = false; });
+        CommitEditCommand = new RelayCommand(p => CommitEdit(p as TranscriptBlockViewModel));
+        CancelEditCommand = new RelayCommand(p => { if (p is TranscriptBlockViewModel t) t.IsEditing = false; });
+        ZoomInCommand = new RelayCommand(() => TextScale = Math.Min(1.5, Math.Round(TextScale + 0.05, 2)));
+        ZoomOutCommand = new RelayCommand(() => TextScale = Math.Max(0.85, Math.Round(TextScale - 0.05, 2)));
+        ZoomResetCommand = new RelayCommand(() => TextScale = 1.0);
+        FollowUpFontUpCommand = new RelayCommand(() => FollowUpFontSize = Math.Min(28, FollowUpFontSize + 1));
+        FollowUpFontDownCommand = new RelayCommand(() => FollowUpFontSize = Math.Max(11, FollowUpFontSize - 1));
         ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
         DeleteSessionCommand = new RelayCommand(async () => await DeleteSessionAsync());
 
@@ -157,9 +163,112 @@ public sealed class MainViewModel : ObservableObject
     public bool ResponseExpanded { get => _responseExpanded; set => Set(ref _responseExpanded, value); }
 
     private TurnAnalysis? _analysis;
-    public TurnAnalysis? Analysis { get => _analysis; private set { if (Set(ref _analysis, value)) OnPropertyChanged(nameof(AnalysisText)); } }
+    public TurnAnalysis? Analysis
+    {
+        get => _analysis;
+        private set
+        {
+            if (!Set(ref _analysis, value)) return;
+            Understanding = LiveUnderstanding.Build(value);
+            OnPropertyChanged(nameof(AnalysisText));
+        }
+    }
     public string AnalysisText => Analysis is null ? string.Empty
         : $"{Analysis.Intent} · {(Analysis.Complexity == InquiryComplexity.Complex ? "complex" : "simple")} · end-of-turn {Analysis.EndOfTurnScore:0.00}";
+
+    // ---- live understanding: what the assistant is hearing right now
+
+    private LiveUnderstanding _understanding = LiveUnderstanding.Empty;
+    public LiveUnderstanding Understanding
+    {
+        get => _understanding;
+        private set
+        {
+            if (!Set(ref _understanding, value)) return;
+            OnPropertyChanged(nameof(EndOfTurnPercent));
+            OnPropertyChanged(nameof(HasUnderstanding));
+        }
+    }
+    public bool HasUnderstanding => Understanding.Focus.Length > 0;
+    public double EndOfTurnPercent => Math.Clamp(Understanding.EndOfTurn, 0, 1) * 100;
+
+    // ---- live draft (top half): written while the customer is still speaking
+
+    public bool ShowLiveDraft
+    {
+        get => Settings.Ui.ShowLiveDraft;
+        set { Settings.Ui.ShowLiveDraft = value; OnPropertyChanged(); }
+    }
+
+    private DraftSnapshot? _live;
+    private string _liveText = string.Empty;
+    public string LiveText { get => _liveText; private set => Set(ref _liveText, value); }
+    private bool _hasLive;
+    public bool HasLive { get => _hasLive; private set => Set(ref _hasLive, value); }
+    private bool _isLiveStale;
+    /// <summary>The customer has said more since this draft was written; a fresh one is on its way.</summary>
+    public bool IsLiveStale { get => _isLiveStale; private set => Set(ref _isLiveStale, value); }
+    private bool _isLiveWriting;
+    public bool IsLiveWriting { get => _isLiveWriting; private set => Set(ref _isLiveWriting, value); }
+    private string _liveStatus = "Waiting for the customer to speak";
+    public string LiveStatus { get => _liveStatus; private set => Set(ref _liveStatus, value); }
+
+    private void ShowLive(DraftSnapshot? d)
+    {
+        _live = d;
+        if (d is null)
+        {
+            HasLive = IsLiveStale = IsLiveWriting = false;
+            LiveText = string.Empty;
+            LiveStatus = IsSessionActive ? "Listening for the next question" : "Waiting for the customer to speak";
+            RefreshFollowUps();
+            return;
+        }
+        // Keep the previous words on screen until the refreshed draft starts streaming (no flicker).
+        if (d.Answer.Length > 0 || d.State != BufferState.Generating) LiveText = d.Answer;
+        HasLive = LiveText.Length > 0;
+        IsLiveStale = d.State == BufferState.Invalidated;
+        IsLiveWriting = d.State == BufferState.Generating;
+        LiveStatus = d.State switch
+        {
+            BufferState.Generating when d.Answer.Length == 0 => "Thinking about what they said…",
+            BufferState.Generating => "Writing as they speak…",
+            BufferState.Ready => $"Draft ready · press {RevealShortcut} for the final answer",
+            BufferState.Published => "Finalized below",
+            BufferState.Invalidated => "They added something new · updating…",
+            BufferState.Failed => d.Error ?? "The draft could not be completed",
+            _ => "Listening",
+        };
+        RefreshFollowUps();
+    }
+
+    // ---- follow-up questions (left column): from the final answer, or previewed from the live draft
+
+    private bool _followUpsArePreview;
+    public bool FollowUpsArePreview { get => _followUpsArePreview; private set => Set(ref _followUpsArePreview, value); }
+    public bool HasFollowUps => FollowUp1.Length > 0 || FollowUp2.Length > 0;
+
+    private double _followUpFontSize;
+    public double FollowUpFontSize { get => _followUpFontSize == 0 ? Settings.Ui.FollowUpFontSize : _followUpFontSize; set { if (Set(ref _followUpFontSize, value)) Settings.Ui.FollowUpFontSize = value; } }
+
+    private void RefreshFollowUps()
+    {
+        var source = _draft is not null && _draft.FollowUps.Count > 0 ? _draft
+            : ShowLiveDraft && _live is not null && _live.State != BufferState.Invalidated ? _live : null;
+        FollowUp1 = source is { FollowUps.Count: > 0 } ? source.FollowUps[0] : string.Empty;
+        FollowUp2 = source is { FollowUps.Count: > 1 } ? source.FollowUps[1] : string.Empty;
+        FollowUpsArePreview = source is { FollowUps.Count: > 0 } && !ReferenceEquals(source, _draft);
+        OnPropertyChanged(nameof(HasFollowUps));
+    }
+
+    // ---- text size for the whole window
+
+    public double TextScale
+    {
+        get => Settings.Ui.TextScale <= 0 ? 1 : Settings.Ui.TextScale;
+        set { Settings.Ui.TextScale = Math.Clamp(value, 0.85, 1.5); OnPropertyChanged(); OnPropertyChanged(nameof(TextScaleText)); }
+    }
+    public string TextScaleText => $"{TextScale * 100:0}%";
 
     private bool _isPaused;
     public bool IsPaused { get => _isPaused; private set { if (Set(ref _isPaused, value)) OnPropertyChanged(nameof(ReadinessText)); } }
@@ -171,15 +280,15 @@ public sealed class MainViewModel : ObservableObject
         {
             HasResponse = false;
             IsStreaming = false;
-            ResponseText = FollowUp1 = FollowUp2 = string.Empty;
+            ResponseText = string.Empty;
             ResponseMeta = string.Empty;
             ResponseError = null;
+            RefreshFollowUps();
             return;
         }
         HasResponse = true;
         ResponseText = d.Answer;
-        FollowUp1 = d.FollowUps.Count > 0 ? d.FollowUps[0] : string.Empty;
-        FollowUp2 = d.FollowUps.Count > 1 ? d.FollowUps[1] : string.Empty;
+        RefreshFollowUps();
         IsStreaming = d.State == BufferState.Generating;
         ResponseError = d.State == BufferState.Failed ? d.Error : null;
         var kind = d.Kind switch
@@ -194,7 +303,7 @@ public sealed class MainViewModel : ObservableObject
 
     // ------------------------------------------------------------------ transcript (right)
 
-    public ObservableCollection<TranscriptItemViewModel> Transcript { get; }
+    public ObservableCollection<TranscriptBlockViewModel> Transcript { get; }
     public ICollectionView TranscriptView { get; }
 
     private string _searchText = string.Empty;
@@ -231,38 +340,46 @@ public sealed class MainViewModel : ObservableObject
 
     private bool FilterTranscript(object o)
     {
-        var t = (TranscriptItemViewModel)o;
+        var t = (TranscriptBlockViewModel)o;
+        if (t.IsEmpty) return false;
         if (!ShowUserSpeech && t.Speaker == Speaker.User) return false;
         return string.IsNullOrWhiteSpace(SearchText) || t.Text.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Segments are merged into flowing paragraphs per speaker (customer left, you right).</summary>
     private void OnTranscriptChanged(TranscriptChange c)
     {
-        var s = c.Segment;
-        if (s is null) return;
-        if (_items.TryGetValue(s.Id, out var item))
+        var result = _flow.Apply(c);
+        if (result is not { } r) return;
+        if (r.IsNew)
         {
-            item.Text = s.Text;
-            item.IsInterim = !s.IsFinal;
-            item.IsEdited = s.IsEdited;
-            if (!string.IsNullOrEmpty(SearchText)) TranscriptView.Refresh();
+            var name = r.Block.Speaker == Speaker.Customer ? (r.Block.SpeakerLabel ?? CustomerName) : "You";
+            var vm = new TranscriptBlockViewModel(r.Block, name);
+            _blocks[r.Block.Id] = vm;
+            Transcript.Add(vm);
         }
-        else
+        else if (_blocks.TryGetValue(r.Block.Id, out var vm))
         {
-            var name = s.Speaker == Speaker.Customer ? (s.SpeakerLabel ?? CustomerName) : "You";
-            item = new TranscriptItemViewModel(s, name);
-            _items[s.Id] = item;
-            Transcript.Add(item);
+            var wasEmpty = vm.IsEmpty;
+            vm.Refresh();
+            if (wasEmpty != vm.IsEmpty || !string.IsNullOrEmpty(SearchText)) TranscriptView.Refresh();
         }
         TranscriptAppended?.Invoke();
     }
 
-    private void CommitEdit(TranscriptItemViewModel? t)
+    private void CommitEdit(TranscriptBlockViewModel? t)
     {
         if (t is null) return;
         t.IsEditing = false;
-        if (!_session.Store.Edit(t.Id, t.EditText)) return;
-        ShowNotice("Transcript corrected. Responses prepared from the old text are no longer considered current.");
+        if (!_session.Store.Edit(t.EditingSegmentId, t.EditText)) return;
+        ShowNotice("Transcript corrected. Drafts prepared from the old wording are no longer considered current.");
+    }
+
+    private void ClearTranscript()
+    {
+        _flow.Clear();
+        _blocks.Clear();
+        Transcript.Clear();
     }
 
     // ------------------------------------------------------------------ bottom bar
@@ -327,11 +444,15 @@ public sealed class MainViewModel : ObservableObject
     public ICommand StartLiveCommand { get; }
     public ICommand StartSimulationCommand { get; }
     public ICommand EndSessionCommand { get; }
-    public ICommand BeginEditCommand { get; }
     public ICommand CommitEditCommand { get; }
     public ICommand CancelEditCommand { get; }
     public ICommand ClearSearchCommand { get; }
     public ICommand DeleteSessionCommand { get; }
+    public ICommand ZoomInCommand { get; }
+    public ICommand ZoomOutCommand { get; }
+    public ICommand ZoomResetCommand { get; }
+    public ICommand FollowUpFontUpCommand { get; }
+    public ICommand FollowUpFontDownCommand { get; }
 
     public void Send(EngineCommand command)
     {
@@ -368,9 +489,10 @@ public sealed class MainViewModel : ObservableObject
 
     private void OnSessionStarted()
     {
-        _items.Clear();
-        Transcript.Clear();
+        ClearTranscript();
         ShowDraft(null);
+        ShowLive(null);
+        Analysis = null;
         Mode = _session.Mode;
         IsSessionActive = true;
         IsPaused = false;
@@ -397,8 +519,7 @@ public sealed class MainViewModel : ObservableObject
         _session.Store.Clear();
         _session.Memory.Clear();
         _session.Buffer.Clear();
-        _items.Clear();
-        Transcript.Clear();
+        ClearTranscript();
         await _session.DeleteAllStoredSessionsAsync();
         ShowNotice("Session data deleted.");
     }
@@ -414,7 +535,8 @@ public sealed class MainViewModel : ObservableObject
     {
         _session.ApplySettings(settings);
         foreach (var p in new[] { nameof(Settings), nameof(RevealShortcut), nameof(ProfileInitials), nameof(CustomerName), nameof(Language),
-                     nameof(MicrophoneEnabled), nameof(ShowWaveform), nameof(MeetingTopic) })
+                     nameof(MicrophoneEnabled), nameof(ShowWaveform), nameof(MeetingTopic), nameof(TextScale), nameof(TextScaleText),
+                     nameof(ShowLiveDraft), nameof(FollowUpFontSize), nameof(ShowUserSpeech) })
             OnPropertyChanged(p);
     }
 
