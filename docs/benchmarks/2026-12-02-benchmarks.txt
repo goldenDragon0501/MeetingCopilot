@@ -1,0 +1,20 @@
+AIVoice Copilot benchmarks  |  2026-12-02 01:49  |  .NET 10.0.15  |  6 logical CPUs  |  20,000 iterations
+
+benchmark                                             p50        p95        p99        max
+------------------------------------------------------------------------------------------
+F8 reveal of prepared response (buffer)            2.1 µs     3.7 µs    13.8 µs    4.74 ms
+Transcript apply (interim+final, dedupe)          14.2 µs    79.1 µs   165.5 µs    7.50 ms
+Turn analysis (intent + end-of-turn)               8.1 µs    12.3 µs    36.2 µs    6.57 ms
+Stale-draft comparison                             4.0 µs     6.1 µs    15.9 µs    2.90 ms
+Streaming parse per token                          0.8 µs     1.4 µs     5.1 µs    49.4 µs
+Prompt build incl. memory (30 turns)              76.1 µs   114.7 µs   312.0 µs    9.45 ms
+
+End-to-end engine (offline mock provider, TTFT 0, no network):
+Final transcript -> hidden Ready (no network)    255.3 µs   656.4 µs   944.9 µs   28.14 ms
+F8 command -> content visible (engine)            36.3 µs    97.2 µs   547.3 µs    3.01 ms
+
+Speculation behaviour on scripted turns (offline):
+  single question                  requests=1  invalidated=0  F8=Ready  answer-uses-relevant-content=True
+  question then filler             requests=1  invalidated=0  F8=Ready  answer-uses-relevant-content=True
+  question then new requirement    requests=2  invalidated=1  F8=Ready  answer-uses-relevant-content=True
+  statement then question          requests=2  invalidated=1  F8=Ready  answer-uses-relevant-content=True

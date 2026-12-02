@@ -1,0 +1,5 @@
+[  1.00s] simulation started
+[  7.13s] buffer Ready: True; UI shows text while hidden: False
+[  7.59s] after F8: visible=True, follow-ups=[Which features are must-haves for the first release?] [Who will be the main users, and how many do you expect at launch?]
+[ 24.45s] second turn Ready: True
+[ 28.24s] detailed answer length: 469 chars
