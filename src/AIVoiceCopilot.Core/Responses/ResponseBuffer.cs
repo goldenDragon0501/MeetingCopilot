@@ -59,6 +59,9 @@ public sealed class ResponseDraft
     public ParsedResponse Parsed { get; internal set; } = new(string.Empty, null, null, false);
     public string? Error { get; internal set; }
     public bool RevealRequested { get; internal set; }
+
+    /// <summary>Timestamp of the F8 press still waiting for this draft's first answer text (0 = none).</summary>
+    internal long RevealPressedAt;
     internal CancellationTokenSource Cts { get; } = new();
     public CancellationToken Token => Cts.Token;
 
@@ -110,7 +113,9 @@ public sealed class ResponseBuffer
         DraftSnapshot? visible = null;
         lock (_gate)
         {
-            CancelCurrentLocked(BufferState.Invalidated);
+            // A published answer that is still streaming keeps streaming when a new hidden draft starts: F8 already
+            // put it on screen, and only another F8 replaces it.
+            if (!(_current is { RevealRequested: true } && !revealWhenAvailable)) CancelCurrentLocked(BufferState.Invalidated);
             draft = new ResponseDraft
             {
                 Id = _nextId++, TurnId = turnId, Kind = kind, BasisText = basisText, BasisRevision = basisRevision,
@@ -270,6 +275,22 @@ public sealed class ResponseBuffer
     }
 
     /// <summary>A new customer turn started: drop unrevealed work and go back to listening. Revealed content stays visible.</summary>
+    /// <summary>
+    /// F8 found the current draft still generating. Returns true when answer text is already visible; otherwise the
+    /// press time is kept so the first answer words record F8 → first visible text.
+    /// </summary>
+    internal bool MarkRevealPressed(long pressedAt)
+    {
+        lock (_gate)
+        {
+            var d = _current;
+            if (d is null) return false;
+            if (d.Parsed.Answer.Length > 0) return true;
+            d.RevealPressedAt = pressedAt;
+            return false;
+        }
+    }
+
     public void BeginNewTurn()
     {
         lock (_gate)

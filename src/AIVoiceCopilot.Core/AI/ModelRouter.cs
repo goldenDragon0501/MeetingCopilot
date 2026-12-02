@@ -29,6 +29,18 @@ public sealed class AiSettings
     public string ServerFastModel { get; set; } = "qwen2.5:1.5b";
     public string ServerStrongModel { get; set; } = "qwen3:4b";
 
+    // ---- Optional cloud provider for complex questions (off by default; proprietary services)
+
+    /// <summary>
+    /// Send complex questions and F9 to a cloud OpenAI-compatible API (OpenAI, Groq, OpenRouter, Together...). Off by
+    /// default: when on, the customer's words for those requests leave this computer. Everyday answers stay local.
+    /// </summary>
+    public bool CloudForComplex { get; set; }
+    public string CloudBaseUrl { get; set; } = "https://api.openai.com/v1/";
+    public string CloudModel { get; set; } = string.Empty;
+
+    public bool CloudConfigured => CloudForComplex && !string.IsNullOrWhiteSpace(CloudModel) && !string.IsNullOrWhiteSpace(CloudBaseUrl);
+
     /// <summary>When false, the fast model is always used (lowest latency).</summary>
     public bool UseStrongModelForComplex { get; set; } = true;
 
@@ -39,7 +51,7 @@ public sealed class AiSettings
 /// <summary>Chooses model tier per request. Runs exactly one model per request (no parallel fan-out by default).</summary>
 public static class ModelRouter
 {
-    public static bool HasStrongModel(AiSettings settings) => settings.Provider switch
+    public static bool HasStrongModel(AiSettings settings) => settings.CloudConfigured || settings.Provider switch
     {
         AiProviderKind.LocalEngine => !string.IsNullOrWhiteSpace(settings.LocalStrongModelFile),
         AiProviderKind.OpenAICompatible => !string.IsNullOrWhiteSpace(settings.ServerStrongModel),
@@ -53,7 +65,9 @@ public static class ModelRouter
         return analysis.Complexity == InquiryComplexity.Complex ? ModelTier.Strong : ModelTier.Fast;
     }
 
-    public static string ModelFor(AiSettings settings, ModelTier tier) => settings.Provider switch
+    public static string ModelFor(AiSettings settings, ModelTier tier) => tier == ModelTier.Strong && settings.CloudConfigured && settings.Provider != AiProviderKind.Mock
+        ? settings.CloudModel
+        : settings.Provider switch
     {
         AiProviderKind.LocalEngine => tier == ModelTier.Strong && HasStrongModel(settings) ? settings.LocalStrongModelFile : settings.LocalFastModelFile,
         AiProviderKind.OpenAICompatible => tier == ModelTier.Strong && HasStrongModel(settings) ? settings.ServerStrongModel : settings.ServerFastModel,

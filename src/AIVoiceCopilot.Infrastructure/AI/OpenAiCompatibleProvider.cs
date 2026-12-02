@@ -65,9 +65,17 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
         {
             body["cache_prompt"] = true; // reuse the KV cache for the shared system-prompt prefix
             body["chat_template_kwargs"] = new { enable_thinking = false };
+            // Constrain decoding to the three-tag format. Without it, Qwen2.5 1.5B produced a valid answer plus two
+            // questions in only 8 of 24 benchmark turns (it copied placeholders or wrote free text).
+            if (_options.ConstrainOutput) body["grammar"] = ResponseGrammar;
         }
         return JsonSerializer.Serialize(body);
     }
+
+    /// <summary>GBNF grammar for llama.cpp: one answer line, then exactly two question lines.</summary>
+    public const string ResponseGrammar =
+        "root ::= \"<answer>\" line \"</answer>\\n<q1>\" line \"</q1>\\n<q2>\" line \"</q2>\"\n" +
+        "line ::= [^<>\\n] [^<>\\n]*\n";
 
     public async IAsyncEnumerable<AiStreamEvent> StreamAsync(AiRequest request, [EnumeratorCancellation] CancellationToken ct)
     {
@@ -165,4 +173,7 @@ public sealed record OpenAiCompatibleOptions
 
     /// <summary>Appends Qwen3's "/no_think" switch for servers that do not support chat-template options.</summary>
     public bool DisableThinkingHint { get; init; } = true;
+
+    /// <summary>With <see cref="LlamaCppExtensions"/>: constrain output to the answer/q1/q2 format with a grammar.</summary>
+    public bool ConstrainOutput { get; init; } = true;
 }

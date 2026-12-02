@@ -49,10 +49,11 @@ public static class PromptBuilder
           for you?", "Is ... something you'd want from day one, or later?", "When you say ..., do you mean ...?";
         - avoid rigid phrasing such as "Could you please specify...", "What are your requirements regarding...".
 
-        Output format, with nothing before or after it:
-        <answer>spoken answer</answer>
-        <q1>first follow-up question</q1>
-        <q2>second follow-up question</q2>
+        Output format: exactly these three tags, each on one line, with nothing before or after them. Write real
+        content inside the tags. Example for a customer asking about a reporting dashboard:
+        <answer>That makes sense, and it's a very common need. The way I'd approach it is to start with the two or three numbers you check every morning, get those live first, and then build out from there.</answer>
+        <q1>Out of curiosity, where does that sales data live today?</q1>
+        <q2>Is mobile access something you'd want from day one, or later?</q2>
         """;
 
     public static string BuildUserPrompt(PromptInput input)
@@ -96,10 +97,14 @@ public static class PromptBuilder
         if (!string.IsNullOrWhiteSpace(input.ResponseLanguage) &&
             !input.ResponseLanguage.Equals("auto", StringComparison.OrdinalIgnoreCase))
             sb.Append("Respond in this language: ").Append(input.ResponseLanguage).Append('\n');
+        else if (LanguageGuess.Detect(input.CurrentTurn) is { } code && code != "en")
+            sb.Append("The customer is speaking ").Append(LanguageGuess.NameOf(code))
+              .Append(". Write the answer and both questions in ").Append(LanguageGuess.NameOf(code))
+              .Append(", with openings a native speaker of that language would use (do not copy the English example openings).\n");
         sb.Append("</instructions>");
 
         return sb.ToString();
     }
 
-    public static int MaxTokensFor(ResponseKind kind) => kind == ResponseKind.Detailed ? 700 : 350;
+    public static int MaxTokensFor(ResponseKind kind) => kind == ResponseKind.Detailed ? 600 : 260;
 }

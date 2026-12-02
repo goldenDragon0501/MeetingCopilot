@@ -130,6 +130,23 @@ public sealed partial class ConversationMemory
         }
     }
 
+    /// <summary>
+    /// The concrete signals in <paramref name="text"/> (each regex match, lower-cased, with its category). Used to
+    /// detect when new customer speech adds a fact; unlike <see cref="ExtractFacts"/>, a sentence that merely grows
+    /// does not produce a new signal.
+    /// </summary>
+    internal static HashSet<string> ExtractSignals(string text)
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        void Add(string cat, Regex r) { foreach (Match m in r.Matches(text)) set.Add(cat + ":" + m.Value.ToLowerInvariant()); }
+        Add("budget", BudgetRegex());
+        Add("timeline", TimelineRegex());
+        Add("requirement", RequirementRegex());
+        Add("decision", DecisionRegex());
+        Add("tech", TechRegex());
+        return set;
+    }
+
     internal static IEnumerable<ConversationFact> ExtractFacts(string text, DateTimeOffset at)
     {
         foreach (var sentence in SplitSentences(text))

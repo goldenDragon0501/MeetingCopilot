@@ -9,16 +9,26 @@ public enum TranscriptionProviderKind
 {
     /// <summary>Scripted transcript for the offline demo.</summary>
     Simulation,
-    /// <summary>Open-source Whisper (whisper.cpp) running on this computer. No audio leaves the machine.</summary>
+    /// <summary>Open-source Whisper (whisper.cpp) running on this computer. Fallback: re-recognises the utterance.</summary>
     Whisper,
+    /// <summary>True streaming recognition with Sherpa-ONNX (Apache 2.0) on this computer. No audio leaves the machine.</summary>
+    SherpaOnnx,
+    /// <summary>Optional cloud provider (Deepgram Flux, proprietary). Audio is sent to Deepgram. Off by default.</summary>
+    DeepgramFlux,
 }
 
 public sealed class TranscriptionSettings
 {
-    public TranscriptionProviderKind Provider { get; set; } = TranscriptionProviderKind.Whisper;
+    public TranscriptionProviderKind Provider { get; set; } = TranscriptionProviderKind.SherpaOnnx;
 
     /// <summary>"multi" (or "auto") detects the language automatically; or an ISO code such as "en", "es".</summary>
     public string Language { get; set; } = "multi";
+
+    /// <summary>
+    /// Streaming model folder (under models/sherpa) for <see cref="TranscriptionProviderKind.SherpaOnnx"/>, or "auto": the
+    /// English Zipformer when the language is English, otherwise the multilingual Nemotron model.
+    /// </summary>
+    public string StreamingModel { get; set; } = "auto";
 
     /// <summary>Whisper model file in the models folder.</summary>
     public string WhisperModelFile { get; set; } = ModelCatalog.WhisperBase.FileName;
@@ -26,11 +36,18 @@ public sealed class TranscriptionSettings
     /// <summary>Level (dBFS) above which a 20 ms chunk counts as speech.</summary>
     public double SpeechThresholdDb { get; set; } = -45;
 
-    /// <summary>Silence (ms) after speech that ends an utterance and produces a final result.</summary>
-    public int EndpointingMs { get; set; } = 650;
+    /// <summary>
+    /// Adaptive end of utterance: silence (ms) that ends an utterance and produces a final result. A finished
+    /// question ends after <see cref="EndpointingMinMs"/>; a sentence trailing off on "and", "because", "um"... waits
+    /// up to <see cref="EndpointingMaxMs"/> (see <see cref="AdaptiveEndpointing"/>).
+    /// </summary>
+    public int EndpointingMinMs { get; set; } = 300;
+
+    /// <inheritdoc cref="EndpointingMinMs"/>
+    public int EndpointingMaxMs { get; set; } = 650;
 
     /// <summary>How often (ms of new speech) the live, still-changing text is refreshed while someone talks.</summary>
-    public int InterimIntervalMs { get; set; } = 700;
+    public int InterimIntervalMs { get; set; } = 450;
 
     /// <summary>Longest utterance before a final result is forced (keeps latency and CPU bounded).</summary>
     public int MaxUtteranceMs { get; set; } = 12000;

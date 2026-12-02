@@ -8,10 +8,14 @@ public static class MetricNames
     public const string AudioCapture = "audio.capture_ms";
     /// <summary>Time to recognise an utterance on this computer (interim and final passes).</summary>
     public const string Transcription = "stt.final_latency_ms";
+    public const string StreamingDecode = "stt.stream_decode_ms";   // decode time per 20 ms chunk (streaming providers)
+    public const string FirstPartial = "stt.first_partial_ms";      // speech start until the first partial text
     public const string EndOfTurn = "turn.end_detection_ms";
     public const string AiFirstToken = "ai.time_to_first_token_ms";
     public const string AiComplete = "ai.complete_ms";
     public const string RevealLatency = "reveal.f8_latency_ms";
+    public const string RevealFirstText = "reveal.f8_to_first_text_ms"; // F8 until answer text is on screen
+    public const string StaleRejected = "buffer.stale_rejected";        // F8 refused a draft whose meaning is outdated
     public const string SpeculativeLead = "buffer.ready_before_reveal_ms";
 
     public const string RevealHit = "buffer.reveal_hit";           // F8 found a Ready response

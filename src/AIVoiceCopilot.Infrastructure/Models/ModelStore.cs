@@ -51,15 +51,28 @@ public static class ModelStore
         return candidates.FirstOrDefault(File.Exists);
     }
 
-    public static bool IsInstalled(ModelInfo info) => info.Kind == ModelKind.Engine
-        ? File.Exists(Path.Combine(EngineFolder, info.FileName, "llama-server.exe"))
-        : Exists(info.FileName);
+    public static string SherpaFolder => Path.Combine(ModelsFolder, "sherpa");
+
+    /// <summary>Folder of an extracted streaming speech model.</summary>
+    public static string StreamingModelPath(string name) => Path.Combine(SherpaFolder, name);
+
+    public static bool IsInstalled(ModelInfo info) => info.Kind switch
+    {
+        ModelKind.Engine => File.Exists(Path.Combine(EngineFolder, info.FileName, "llama-server.exe")),
+        ModelKind.StreamingSpeech => File.Exists(Path.Combine(StreamingModelPath(info.FileName), "tokens.txt")),
+        _ => Exists(info.FileName),
+    };
 
     /// <summary>Downloads a model (or the engine zip, which is then extracted). Progress is 0..1.</summary>
     public static async Task DownloadAsync(ModelInfo info, IProgress<double>? progress, CancellationToken ct)
     {
-        Directory.CreateDirectory(info.Kind == ModelKind.Engine ? EngineFolder : ModelsFolder);
-        var target = info.Kind == ModelKind.Engine ? Path.Combine(EngineFolder, info.FileName + ".zip") : PathFor(info.FileName);
+        Directory.CreateDirectory(info.Kind switch { ModelKind.Engine => EngineFolder, ModelKind.StreamingSpeech => SherpaFolder, _ => ModelsFolder });
+        var target = info.Kind switch
+        {
+            ModelKind.Engine => Path.Combine(EngineFolder, info.FileName + ".zip"),
+            ModelKind.StreamingSpeech => Path.Combine(SherpaFolder, info.FileName + ".tar.bz2"),
+            _ => PathFor(info.FileName),
+        };
         var partial = target + ".part";
 
         using (var response = await Http.GetAsync(info.Url, HttpCompletionOption.ResponseHeadersRead, ct))
@@ -87,6 +100,17 @@ public static class ModelStore
         }
         File.Move(partial, target, overwrite: true);
 
+        if (info.Kind == ModelKind.StreamingSpeech)
+        {
+            // .tar.bz2: bzip2 (SharpZipLib, MIT) + tar (System.Formats.Tar). The archive holds one top-level folder.
+            var dir = StreamingModelPath(info.FileName);
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+            await using (var archive = File.OpenRead(target))
+            await using (var bz = new ICSharpCode.SharpZipLib.BZip2.BZip2InputStream(archive))
+                await System.Formats.Tar.TarFile.ExtractToDirectoryAsync(bz, SherpaFolder, overwriteFiles: true, ct);
+            File.Delete(target);
+        }
+
         if (info.Kind == ModelKind.Engine)
         {
             var dir = Path.Combine(EngineFolder, info.FileName);
@@ -108,6 +132,12 @@ public static class ModelStore
 
     public static void Delete(ModelInfo info)
     {
+        if (info.Kind == ModelKind.StreamingSpeech)
+        {
+            var dir = StreamingModelPath(info.FileName);
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+            return;
+        }
         if (info.Kind == ModelKind.Engine)
         {
             var dir = Path.Combine(EngineFolder, info.FileName);

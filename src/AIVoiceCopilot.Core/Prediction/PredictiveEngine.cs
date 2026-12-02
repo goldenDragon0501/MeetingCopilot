@@ -21,13 +21,13 @@ public sealed class PredictionSettings
     /// <summary>End-of-turn score at which a draft starts immediately, without waiting for the debounce.</summary>
     public double CommitThreshold { get; set; } = 0.75;
 
-    public int MinWords { get; set; } = 4;
+    public int MinWords { get; set; } = 3;
 
     /// <summary>Quiet time on the transcript before a speculative draft starts below <see cref="CommitThreshold"/>.</summary>
-    public int DebounceMs { get; set; } = 250;
+    public int DebounceMs { get; set; } = 100;
 
     /// <summary>Minimum spacing between restarts caused by new customer content (caps API churn).</summary>
-    public int MinRestartIntervalMs { get; set; } = 400;
+    public int MinRestartIntervalMs { get; set; } = 150;
 
     /// <summary>
     /// Live drafting: start writing a response while the customer is still talking (not only at the end of their
@@ -35,11 +35,27 @@ public sealed class PredictionSettings
     /// </summary>
     public bool LiveDrafting { get; set; } = true;
 
-    /// <summary>Words needed before live drafting starts mid-sentence.</summary>
-    public int LiveMinWords { get; set; } = 7;
+    /// <summary>
+    /// Adaptive start of live drafting: once the customer has asked something or given a concrete signal (question,
+    /// request, concern, budget, timeline, technology), a draft starts after <see cref="LiveMinWordsMin"/> words;
+    /// otherwise it waits for <see cref="LiveMinWordsMax"/> words, so small talk does not trigger requests.
+    /// </summary>
+    public int LiveMinWordsMin { get; set; } = 4;
 
-    /// <summary>Minimum spacing between live-draft refreshes while the customer is mid-sentence.</summary>
-    public int LiveRefreshIntervalMs { get; set; } = 1800;
+    /// <inheritdoc cref="LiveMinWordsMin"/>
+    public int LiveMinWordsMax { get; set; } = 7;
+
+    /// <summary>
+    /// Restart a draft only when new customer speech changes the meaning of the inquiry
+    /// (<see cref="BasisComparer.ChangesMeaning"/>). When false, any two new content words restart it (0.2 behaviour).
+    /// </summary>
+    public bool SemanticRestart { get; set; } = true;
+
+    /// <summary>
+    /// Legacy 0.2 behaviour, used only when <see cref="SemanticRestart"/> is false: while the customer is mid-sentence,
+    /// drafts restart at most this often (0.2.0 used 1800 ms). Kept for before/after benchmarks.
+    /// </summary>
+    public int FixedRefreshIntervalMs { get; set; }
 
     /// <summary>Customer silence after which new customer speech starts a new turn.</summary>
     public int TurnGapMs { get; set; } = 8000;
@@ -267,7 +283,9 @@ public sealed class PredictiveEngine : IAsyncDisposable
     private bool ShouldStartNewTurn()
     {
         if (CurrentTurnTextFinalsOnly().Length == 0) return false;
-        if (_turnRevealed || _userRespondedInTurn) return true;
+        // F8 is a publication event, not a conversation boundary: only the user speaking (when their consented
+        // microphone is used for context) or a pause ends the customer's turn.
+        if (_userRespondedInTurn) return true;
         return _time.GetElapsedTime(_lastCustomerActivity).TotalMilliseconds >= _settings.TurnGapMs;
     }
 
@@ -307,6 +325,23 @@ public sealed class PredictiveEngine : IAsyncDisposable
 
     // ---------------------------------------------------------------- prediction
 
+    /// <summary>Whether a draft built on <paramref name="basis"/> no longer fits the current turn text.</summary>
+    private bool IsOutdated(string basis, string text) =>
+        _settings.SemanticRestart
+            ? BasisComparer.ChangesMeaning(basis, text)
+            : BasisComparer.IsMaterialChange(basis, text, _settings.MinNewContentTokens);
+
+    /// <summary>Adaptive live-draft start: fewer words once the customer is clearly asking or giving specifics.</summary>
+    private int LiveStartWords(TurnAnalysis analysis)
+    {
+        var lo = Math.Max(1, _settings.LiveMinWordsMin);
+        var hi = Math.Max(lo, _settings.LiveMinWordsMax);
+        var purposeful = analysis.LooksLikeQuestion ||
+                         analysis.Intent is InquiryIntent.Question or InquiryIntent.Request or InquiryIntent.Concern ||
+                         AIVoiceCopilot.Core.Memory.ConversationMemory.ExtractSignals(analysis.Text).Count > 0;
+        return purposeful ? lo : hi;
+    }
+
     private void Evaluate(bool fromTick)
     {
         if (_paused) return;
@@ -328,24 +363,32 @@ public sealed class PredictiveEngine : IAsyncDisposable
         var draftForTurn = current is not null && current.TurnId == _turnId &&
                            current.State is BufferState.Generating or BufferState.Ready or BufferState.Published;
 
-        // While the customer is mid-sentence, live drafts refresh at a calmer pace so each one has time to stream.
-        var liveMode = _settings.LiveDrafting && midUtterance;
-        var restartInterval = liveMode ? Math.Max(_settings.MinRestartIntervalMs, _settings.LiveRefreshIntervalMs) : _settings.MinRestartIntervalMs;
+        var restartInterval = !_settings.SemanticRestart && _settings.LiveDrafting && midUtterance
+            ? Math.Max(_settings.MinRestartIntervalMs, _settings.FixedRefreshIntervalMs)
+            : _settings.MinRestartIntervalMs;
 
         if (draftForTurn)
         {
-            if (current!.State == BufferState.Published) return; // already shown; next customer speech opens a new turn
-            if (!BasisComparer.IsMaterialChange(current.BasisText, text, _settings.MinNewContentTokens)) return;
+            // Restart only when the new speech changes what a good answer would say. Elaborations keep the current
+            // draft running, so a slow local model gets to finish it (no fixed-interval restarts).
+            if (!IsOutdated(current!.BasisText, text)) return;
 
-            // The customer added relevant information: the prepared draft is stale.
-            if (MsSinceLastGeneration() < restartInterval)
+            if (current.State == BufferState.Published)
             {
-                // Live mode keeps the outdated preview on screen until its refresh starts; F8 still never
-                // publishes it, because reveal re-checks the draft against the current conversation.
-                if (!liveMode && _buffer.Invalidate()) _metrics.Increment(MetricNames.Invalidations);
-                return; // a tick will restart it shortly
+                // F8 is a publication event, not a turn boundary: the customer kept talking and changed the meaning,
+                // so prepare an updated answer in the background. The published one stays on screen until F8.
+                if (MsSinceLastGeneration() < restartInterval) return;
             }
-            if (_buffer.Invalidate()) _metrics.Increment(MetricNames.Invalidations);
+            else
+            {
+                if (MsSinceLastGeneration() < restartInterval)
+                {
+                    // The outdated preview stays visible (dimmed) until the restart a tick later; F8 never publishes
+                    // it, because reveal re-checks the draft against the current conversation.
+                    return;
+                }
+                if (_buffer.Invalidate()) _metrics.Increment(MetricNames.Invalidations);
+            }
         }
 
         if (!_settings.SpeculativeGeneration) { _buffer.SetAnalyzing(); return; }
@@ -356,7 +399,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
         var quietMs = _time.GetElapsedTime(_lastTranscriptChange).TotalMilliseconds;
         var start = analysis.EndOfTurnScore >= _settings.CommitThreshold ||
                     (analysis.EndOfTurnScore >= _settings.SpeculativeThreshold && quietMs >= _settings.DebounceMs) ||
-                    (_settings.LiveDrafting && analysis.WordCount >= _settings.LiveMinWords);
+                    (_settings.LiveDrafting && analysis.WordCount >= LiveStartWords(analysis));
         if (start)
         {
             _metrics.Record(MetricNames.EndOfTurn, silenceMs);
@@ -379,7 +422,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
     private static bool TextNormalizer_Similar(string a, string b) =>
         b.Length > 0 && Text.TextNormalizer.NewContentTokens(b, a).Count < 2;
 
-    private void StartGeneration(ResponseKind kind, string basis, TurnAnalysis analysis, bool reveal)
+    private ResponseDraft StartGeneration(ResponseKind kind, string basis, TurnAnalysis analysis, bool reveal)
     {
         var tier = ModelRouter.ChooseTier(_ai, kind, analysis);
         var model = ModelRouter.ModelFor(_ai, tier);
@@ -397,6 +440,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
         _metrics.Increment(MetricNames.Generations);
 
         _ = Task.Run(() => RunGenerationAsync(draft, request, basis));
+        return draft;
     }
 
     private async Task RunGenerationAsync(ResponseDraft draft, AiRequest request, string basis)
@@ -418,7 +462,9 @@ public sealed class PredictiveEngine : IAsyncDisposable
                             firstToken = false;
                             _metrics.RecordSince(MetricNames.AiFirstToken, started);
                         }
-                        _buffer.Update(draft, parser.Append(ev.Text));
+                        var parsedNow = parser.Append(ev.Text);
+                        _buffer.Update(draft, parsedNow);
+                        RecordRevealText(draft, parsedNow.Answer.Length > 0);
                     }
                     else if (ev.Kind == AiStreamEventKind.Completed)
                     {
@@ -488,9 +534,17 @@ public sealed class PredictiveEngine : IAsyncDisposable
     {
         var text = CurrentTurnText();
         var turnId = _turnId;
+        var staleRejected = false;
         var outcome = _buffer.TryReveal(
-            d => d.TurnId == turnId && !BasisComparer.IsMaterialChange(d.BasisText, text, _settings.MinNewContentTokens),
+            d =>
+            {
+                // Revision check: the draft must belong to this turn and still match what the customer means now.
+                var ok = d.TurnId == turnId && !IsOutdated(d.BasisText, text);
+                if (!ok && d.State is BufferState.Ready or BufferState.Generating) staleRejected = true;
+                return ok;
+            },
             out var shown);
+        if (staleRejected) _metrics.Increment(MetricNames.StaleRejected);
 
         switch (outcome)
         {
@@ -498,11 +552,13 @@ public sealed class PredictiveEngine : IAsyncDisposable
             case RevealOutcome.Reshown:
                 _metrics.Increment(MetricNames.RevealHit);
                 _metrics.RecordSince(MetricNames.RevealLatency, pressedAt);
+                _metrics.RecordSince(MetricNames.RevealFirstText, pressedAt);
                 _turnRevealed = true;
                 break;
             case RevealOutcome.Streaming:
                 _metrics.Increment(MetricNames.RevealStreaming);
                 _metrics.RecordSince(MetricNames.RevealLatency, pressedAt);
+                if (_buffer.MarkRevealPressed(pressedAt)) _metrics.RecordSince(MetricNames.RevealFirstText, pressedAt);
                 _turnRevealed = true;
                 break;
             case RevealOutcome.Nothing:
@@ -515,10 +571,19 @@ public sealed class PredictiveEngine : IAsyncDisposable
                 _metrics.Increment(MetricNames.RevealMiss);
                 // No valid prepared draft: generate now and stream it visibly.
                 var analysis = TurnAnalyzer.Analyze(basis, _time.GetElapsedTime(_lastCustomerActivity).TotalMilliseconds, _lastSpeechFinal);
-                StartGeneration(ResponseKind.Standard, basis, analysis, reveal: true);
+                var fresh = StartGeneration(ResponseKind.Standard, basis, analysis, reveal: true);
+                Interlocked.Exchange(ref fresh.RevealPressedAt, pressedAt);
                 _metrics.RecordSince(MetricNames.RevealLatency, pressedAt);
                 break;
         }
+    }
+
+    /// <summary>Records F8 → first visible answer text once, when a revealed draft gets its first answer words.</summary>
+    private void RecordRevealText(ResponseDraft draft, bool hasAnswerText)
+    {
+        if (!hasAnswerText || Volatile.Read(ref draft.RevealPressedAt) == 0) return;
+        var pressedAt = Interlocked.Exchange(ref draft.RevealPressedAt, 0);
+        if (pressedAt != 0) _metrics.RecordSince(MetricNames.RevealFirstText, pressedAt);
     }
 
     private void GenerateOnDemand(ResponseKind kind)

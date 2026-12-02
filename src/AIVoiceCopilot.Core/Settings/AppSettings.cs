@@ -57,7 +57,7 @@ public sealed class UiSettings
     public string Layout { get; set; } = "Balanced";
     public bool ShowWaveform { get; set; } = true;
     /// <summary>Show your own speech (microphone) on the right side of the transcript.</summary>
-    public bool ShowUserSpeechInTranscript { get; set; } = true;
+    public bool ShowUserSpeechInTranscript { get; set; }
     public string CustomerName { get; set; } = "Customer";
     public string ProfileInitials { get; set; } = "ME";
 }
@@ -73,7 +73,7 @@ public sealed class PrivacySettings
 
 public sealed class AppSettings
 {
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
 
     /// <summary>Settings format version (2 = open models only).</summary>
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;

@@ -60,12 +60,28 @@ public sealed class WhisperRecognizer : ISpeechRecognizer, IAsyncDisposable
                 text.Append(segment.Text);
                 language ??= segment.Language;
             }
-            return new RecognitionResult(text.ToString().Trim(), language);
+            return new RecognitionResult(CollapseRepeats(text.ToString().Trim()), language);
         }
         finally
         {
             Gate.Release();
         }
+    }
+
+    /// <summary>Removes consecutive repeated sentences (a Whisper failure mode on short audio contexts).</summary>
+    public static string CollapseRepeats(string text)
+    {
+        static string Norm(string s) => System.Text.RegularExpressions.Regex.Replace(s.ToLowerInvariant(), "[^\\p{L}\\p{N}]+", " ").Trim();
+        var parts = System.Text.RegularExpressions.Regex.Split(text, "(?<=[.!?…][\"”']?)\\s+");
+        var kept = new List<string>(parts.Length);
+        foreach (var p in parts)
+        {
+            var norm = Norm(p);
+            if (norm.Length == 0) continue;
+            if (kept.Count > 0 && Norm(kept[^1]) == norm) continue;
+            kept.Add(p);
+        }
+        return string.Join(' ', kept);
     }
 
     private WhisperProcessor GetProcessor(int audioContext)
@@ -79,6 +95,10 @@ public sealed class WhisperRecognizer : ISpeechRecognizer, IAsyncDisposable
             .WithSingleSegment()
             .WithTemperature(0);
         if (audioContext > 0) builder = builder.WithAudioContextSize(audioContext);
+        // A shortened encoder context occasionally sends Whisper into a repetition loop, which also stalls decoding
+        // for seconds (measured: 15–20 s on one clip). Speech is at most ~4 tokens/s: cap tokens by the audio length.
+        var seconds = audioContext > 0 ? audioContext / 50.0 : 30;
+        builder = builder.WithMaxTokensPerSegment((int)Math.Ceiling(16 + seconds * 8));
         var vocabulary = string.Join(", ", _settings.Keyterms.Where(k => !string.IsNullOrWhiteSpace(k)).Take(40));
         if (vocabulary.Length > 0) builder = builder.WithPrompt(vocabulary + ".");
         p = builder.Build();

@@ -19,7 +19,7 @@ public interface ISpeechRecognizer
 /// <para>
 /// A light energy detector finds speech. While someone speaks, the growing utterance is re-recognised every
 /// <see cref="TranscriptionSettings.InterimIntervalMs"/> and published as interim text, so the transcript and the
-/// live draft follow the speaker word by word. After <see cref="TranscriptionSettings.EndpointingMs"/> of silence
+/// live draft follow the speaker word by word. After an adaptive silence (<see cref="AdaptiveEndpointing"/>)
 /// (or at <see cref="TranscriptionSettings.MaxUtteranceMs"/>) the utterance is recognised one last time and
 /// published as a final result. Interim passes are skipped when recognition falls behind real time.
 /// </para>
@@ -94,7 +94,7 @@ public sealed class StreamingSpeechSession : ITranscriptionSession
                 silenceMs = isSpeech ? 0 : silenceMs + durMs;
                 var lengthMs = utterance.Count * 1000.0 / AudioFormat.SampleRate;
 
-                var endedBySilence = silenceMs >= _settings.EndpointingMs;
+                var endedBySilence = silenceMs >= AdaptiveEndpointing.SilenceMs(lastInterimText, _settings.EndpointingMinMs, _settings.EndpointingMaxMs);
                 var tooLong = lengthMs >= _settings.MaxUtteranceMs;
                 if (endedBySilence || tooLong)
                 {
@@ -202,7 +202,7 @@ public sealed class StreamingSpeechSession : ITranscriptionSession
     public static bool IsMeaningful(string text) =>
         text.Any(char.IsLetterOrDigit) && !NoiseOnly.Contains(text.Trim());
 
-    private static float[] ToFloat(AudioChunk chunk)
+    public static float[] ToFloat(AudioChunk chunk)
     {
         var n = chunk.Length / 2;
         var f = new float[n];

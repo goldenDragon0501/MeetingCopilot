@@ -213,4 +213,57 @@ public static class BasisComparer
         // Interim revisions that rewrite earlier words (not just append) can change meaning.
         return TextNormalizer.Similarity(a, b, contentWordsOnly: true) < 0.7;
     }
+
+    // Words that reverse or correct what was said before ("actually, not React", "pero en vez de eso", "na verdade").
+    private static readonly HashSet<string> CorrectionWords = new(StringComparer.Ordinal)
+    {
+        "actually", "instead", "not", "dont", "don't", "doesnt", "doesn't", "no", "rather", "but", "except", "without", "change", "wrong",
+        "verdade", "não", "nao", "mas", "porém", "porem", "invés", "inves", "sem", "exceto",
+        "realidad", "pero", "sino", "vez", "sin", "excepto", "mejor",
+    };
+
+    /// <summary>
+    /// Semantic test used while the customer is still talking: does the newer text change what a good answer would
+    /// say? Unlike <see cref="IsMaterialChange"/>, a couple of extra words that only elaborate do not count. A draft
+    /// is restarted (and a published or prepared one treated as outdated) only when:
+    /// <list type="bullet">
+    /// <item>a new question is asked;</item>
+    /// <item>the customer corrects or negates something ("actually", "not", "instead", pt/es equivalents);</item>
+    /// <item>a new concrete fact appears: a number, budget, timeline, technology, requirement or decision;</item>
+    /// <item>substantial new content arrives (at least 3 content words and 30% of what the draft was based on);</item>
+    /// <item>earlier words were rewritten so the content changed (similarity below 0.7).</item>
+    /// </list>
+    /// </summary>
+    public static bool ChangesMeaning(string draftBasis, string currentBasis)
+    {
+        var a = TextNormalizer.Normalize(draftBasis);
+        var b = TextNormalizer.Normalize(currentBasis);
+        if (a == b) return false;
+        if (a.Length == 0) return b.Length > 0;
+
+        if (CountQuestions(currentBasis) > CountQuestions(draftBasis)) return true;
+
+        var added = TextNormalizer.NewContentTokens(a, b);
+        if (added.Count > 0)
+        {
+            if (added.Any(t => CorrectionWords.Contains(t) || t.Any(char.IsDigit))) return true;
+            if (NewFacts(draftBasis, currentBasis)) return true;
+            var basisContent = TextNormalizer.CountContentTokens(TextNormalizer.Tokenize(a));
+            if (added.Count >= Math.Max(3, (int)Math.Ceiling(basisContent * 0.3))) return true;
+        }
+        return TextNormalizer.Similarity(a, b, contentWordsOnly: true) < 0.7;
+    }
+
+    private static int CountQuestions(string text)
+    {
+        var n = 0;
+        foreach (var ch in text) if (ch == '?') n++;
+        return n;
+    }
+
+    private static bool NewFacts(string older, string newer)
+    {
+        var before = Memory.ConversationMemory.ExtractSignals(older);
+        return Memory.ConversationMemory.ExtractSignals(newer).Any(s => !before.Contains(s));
+    }
 }

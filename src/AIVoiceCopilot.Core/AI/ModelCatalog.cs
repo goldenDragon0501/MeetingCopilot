@@ -8,9 +8,11 @@ public enum ModelKind
     Language,
     /// <summary>The llama.cpp server program itself (a zip of open-source binaries).</summary>
     Engine,
+    /// <summary>True streaming speech model for Sherpa-ONNX (a .tar.bz2 archive extracted to modelssherpa&lt;name&gt;).</summary>
+    StreamingSpeech,
 }
 
-/// <summary>A downloadable open component. Every entry is open source or openly licensed (MIT / Apache 2.0).</summary>
+/// <summary>A downloadable open component. Every entry is open source or openly licensed (MIT, Apache 2.0, OpenMDW).</summary>
 public sealed record ModelInfo(
     ModelKind Kind,
     string FileName,
@@ -57,6 +59,11 @@ public static class ModelCatalog
         "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
         491_400_032, "Apache-2.0", "For slower computers. Simpler answers.");
 
+    public static readonly ModelInfo Qwen3Small = new(ModelKind.Language, "Qwen3-1.7B-Q4_K_M.gguf",
+        "Qwen3 1.7B (alternative, similar speed)",
+        "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf",
+        1_107_409_472, "Apache-2.0", "Measured on a 6-core CPU: similar speed and quality to Qwen2.5 1.5B (77–84% of expected concepts vs 77%).");
+
     public static readonly ModelInfo StrongLlm = new(ModelKind.Language, "Qwen3-4B-Q4_K_M.gguf",
         "Qwen3 4B (stronger reasoning)",
         "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf",
@@ -72,11 +79,24 @@ public static class ModelCatalog
         $"https://github.com/ggml-org/llama.cpp/releases/download/{EngineVersion}/llama-{EngineVersion}-bin-win-vulkan-x64.zip",
         38_084_869, "MIT", "Uses an AMD, NVIDIA or Intel GPU. Set GPU layers in Settings.");
 
+    private const string Sherpa = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/";
+
+    public static readonly ModelInfo ZipformerEnglish = new(ModelKind.StreamingSpeech, "sherpa-onnx-streaming-zipformer-en-2023-06-26",
+        "Zipformer English (streaming, fastest)", Sherpa + "sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2", 296_000_000, "Apache-2.0",
+        "True streaming recognition for English calls. Recommended when the customer speaks English.");
+
+    public static readonly ModelInfo NemotronMultilingual = new(ModelKind.StreamingSpeech, "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-320ms-int8-2026-06-11",
+        "Nemotron 3.5 multilingual (streaming; English, Spanish, Portuguese and more)",
+        Sherpa + "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-320ms-int8-2026-06-11.tar.bz2", 453_000_000, "OpenMDW-1.1",
+        "True streaming recognition in 19 transcription-ready languages. Needs a recent 6+ core CPU.");
+
+    public static IReadOnlyList<ModelInfo> StreamingSpeechModels { get; } = new[] { ZipformerEnglish, NemotronMultilingual };
+
     public static IReadOnlyList<ModelInfo> SpeechModels { get; } = new[] { WhisperTiny, WhisperBase, WhisperSmall };
-    public static IReadOnlyList<ModelInfo> LanguageModels { get; } = new[] { TinyLlm, DefaultFastLlm, StrongLlm };
+    public static IReadOnlyList<ModelInfo> LanguageModels { get; } = new[] { TinyLlm, DefaultFastLlm, Qwen3Small, StrongLlm };
     public static IReadOnlyList<ModelInfo> Engines { get; } = new[] { EngineCpu, EngineVulkan };
 
     public static ModelInfo? Find(string fileName) =>
-        SpeechModels.Concat(LanguageModels).Concat(Engines)
+        SpeechModels.Concat(StreamingSpeechModels).Concat(LanguageModels).Concat(Engines)
             .FirstOrDefault(m => string.Equals(m.FileName, fileName, StringComparison.OrdinalIgnoreCase));
 }

@@ -39,8 +39,13 @@ public sealed class LocalLlmEngine : IAsyncDisposable
             "--port", port.ToString(System.Globalization.CultureInfo.InvariantCulture),
             "-c", Math.Clamp(settings.EngineContextSize, 1024, 32768).ToString(System.Globalization.CultureInfo.InvariantCulture),
             "--jinja",
+            // One request runs at a time (a new draft cancels the old one), so a single slot keeps the whole context
+            // for it and always reuses the cached prompt prefix: less prompt processing before the first word.
+            "-np", "1",
         };
         if (settings.EngineGpuLayers > 0) args.AddRange(new[] { "-ngl", settings.EngineGpuLayers.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+        // 0 = llama.cpp chooses. Measured on 6 vCPUs: reserving cores for speech recognition (4 + 2 threads) made the
+        // end-to-end pipeline slower, not faster, so the engine default is kept.
         if (settings.EngineThreads > 0) args.AddRange(new[] { "-t", settings.EngineThreads.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         return string.Join(' ', args);
     }

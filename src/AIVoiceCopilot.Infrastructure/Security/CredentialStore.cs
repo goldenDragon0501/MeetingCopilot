@@ -8,9 +8,17 @@ public static class CredentialNames
     /// <summary>Optional key for a self-hosted OpenAI-compatible server (most local servers need none).</summary>
     public const string AiServer = "AIServer";
 
+    /// <summary>Optional Deepgram key for the Flux cloud speech provider (proprietary; off by default).</summary>
+    public const string Deepgram = "Deepgram";
+
+    /// <summary>Optional key for the cloud AI provider used for complex questions (off by default).</summary>
+    public const string CloudAi = "CloudAI";
+
     public static string EnvironmentVariable(string name) => name switch
     {
         AiServer => "AIVOICE_SERVER_API_KEY",
+        Deepgram => "DEEPGRAM_API_KEY",
+        CloudAi => "AIVOICE_CLOUD_API_KEY",
         _ => name.ToUpperInvariant() + "_API_KEY",
     };
 }
