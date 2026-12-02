@@ -2,15 +2,15 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Palette -->
-    <Color x:Key="BgColor">#0F1A3D</Color>
-    <Color x:Key="HeaderColor">#16244F</Color>
-    <Color x:Key="PanelColor">#1A2A57</Color>
-    <Color x:Key="Panel2Color">#22356A</Color>
-    <Color x:Key="AccentColor">#2EF0D0</Color>
-    <Color x:Key="Accent2Color">#38BDF8</Color>
-    <Color x:Key="TextColor">#F8FAFC</Color>
-    <Color x:Key="Text2Color">#B6C4E0</Color>
-    <Color x:Key="BorderColor">#3A5088</Color>
+    <Color x:Key="BgColor">#030B18</Color>
+    <Color x:Key="HeaderColor">#071426</Color>
+    <Color x:Key="PanelColor">#0B192D</Color>
+    <Color x:Key="Panel2Color">#101F35</Color>
+    <Color x:Key="AccentColor">#00E5C5</Color>
+    <Color x:Key="Accent2Color">#00B8D4</Color>
+    <Color x:Key="TextColor">#F1F5F9</Color>
+    <Color x:Key="Text2Color">#94A9C4</Color>
+    <Color x:Key="BorderColor">#263C56</Color>
     <Color x:Key="DangerColor">#EF4444</Color>
     <Color x:Key="WarnColor">#F5B93D</Color>
 
@@ -27,88 +27,64 @@
     <SolidColorBrush x:Key="WarnBrush" Color="{StaticResource WarnColor}"/>
     <SolidColorBrush x:Key="AccentSoftBrush" Color="#2600E5C5"/>
     <SolidColorBrush x:Key="DangerSoftBrush" Color="#2EEF4444"/>
-    <SolidColorBrush x:Key="HoverBrush" Color="#2A3F75"/>
-    <SolidColorBrush x:Key="PressedBrush" Color="#33498A"/>
+    <SolidColorBrush x:Key="HoverBrush" Color="#1A2B45"/>
+    <SolidColorBrush x:Key="PressedBrush" Color="#21375A"/>
 
-    <Color x:Key="VioletColor">#A78BFA</Color>
-    <Color x:Key="RoseColor">#F472B6</Color>
-    <Color x:Key="GoldColor">#FBBF24</Color>
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#00E5C5" Offset="0"/>
+        <GradientStop Color="#00B8D4" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Subtle glass: translucent panel with a faint top highlight -->
+    <LinearGradientBrush x:Key="GlassBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#E6112440" Offset="0"/>
+        <GradientStop Color="#E60B192D" Offset="0.35"/>
+        <GradientStop Color="#F00A1628" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#4D3A5C80" Offset="0"/>
+        <GradientStop Color="#FF263C56" Offset="0.5"/>
+        <GradientStop Color="#661E6E7A" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ActiveBorderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF00E5C5" Offset="0"/>
+        <GradientStop Color="#FF00B8D4" Offset="1"/>
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="WindowGlowBrush" Center="0.5,0" GradientOrigin="0.5,0" RadiusX="0.8" RadiusY="0.6">
+        <GradientStop Color="#1500E5C5" Offset="0"/>
+        <GradientStop Color="#00030B18" Offset="1"/>
+    </RadialGradientBrush>
+
+    <!-- Keys added in 0.2.0, mapped onto the dark navy / cyan palette -->
+    <!-- Solid window background (also used by the settings dialog) -->
+    <SolidColorBrush x:Key="WindowBaseBrush" Color="{StaticResource BgColor}"/>
+    <!-- "Secondary" accent: a light sky cyan used for your own speech and the final-answer state -->
+    <Color x:Key="VioletColor">#7DD3FC</Color>
+    <Color x:Key="RoseColor">#00B8D4</Color>
+    <Color x:Key="GoldColor">#F5B93D</Color>
     <SolidColorBrush x:Key="VioletBrush" Color="{StaticResource VioletColor}"/>
     <SolidColorBrush x:Key="RoseBrush" Color="{StaticResource RoseColor}"/>
     <SolidColorBrush x:Key="GoldBrush" Color="{StaticResource GoldColor}"/>
-    <SolidColorBrush x:Key="VioletSoftBrush" Color="#2EA78BFA"/>
-    <SolidColorBrush x:Key="RoseSoftBrush" Color="#2EF472B6"/>
-
-    <!-- Artistic accents: aurora gradients used for titles, the brand mark and decorative strokes -->
+    <SolidColorBrush x:Key="VioletSoftBrush" Color="#1F7DD3FC"/>
+    <SolidColorBrush x:Key="RoseSoftBrush" Color="#1F00B8D4"/>
+    <!-- Former aurora gradients: now the plain cyan accent gradient -->
     <LinearGradientBrush x:Key="AuroraGradient" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#2EF0D0" Offset="0"/>
-        <GradientStop Color="#38BDF8" Offset="0.35"/>
-        <GradientStop Color="#A78BFA" Offset="0.7"/>
-        <GradientStop Color="#F472B6" Offset="1"/>
+        <GradientStop Color="#00E5C5" Offset="0"/>
+        <GradientStop Color="#00B8D4" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="AuroraDiagonal" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#2EF0D0" Offset="0"/>
-        <GradientStop Color="#7C9CFF" Offset="0.55"/>
-        <GradientStop Color="#F472B6" Offset="1"/>
+        <GradientStop Color="#00E5C5" Offset="0"/>
+        <GradientStop Color="#00B8D4" Offset="1"/>
     </LinearGradientBrush>
-    <!-- Customer bubble (left) and host bubble (right) -->
-    <LinearGradientBrush x:Key="CustomerBubbleBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#2A2EF0D0" Offset="0"/>
-        <GradientStop Color="#1438BDF8" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="HostBubbleBrush" StartPoint="1,0" EndPoint="0,1">
-        <GradientStop Color="#33A78BFA" Offset="0"/>
-        <GradientStop Color="#1AF472B6" Offset="1"/>
-    </LinearGradientBrush>
+    <!-- Transcript paragraphs: customer (left) and you (right) -->
+    <SolidColorBrush x:Key="CustomerBubbleBrush" Color="#0F2236"/>
+    <SolidColorBrush x:Key="HostBubbleBrush" Color="#122039"/>
     <!-- Live draft (top half) and final response (bottom half) surfaces -->
-    <LinearGradientBrush x:Key="LiveSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#66233A78" Offset="0"/>
-        <GradientStop Color="#40263D7A" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="FinalSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#33224C7A" Offset="0"/>
-        <GradientStop Color="#40243E80" Offset="0.6"/>
-        <GradientStop Color="#33452F7A" Offset="1"/>
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#2EF0D0" Offset="0"/>
-        <GradientStop Color="#38BDF8" Offset="1"/>
-    </LinearGradientBrush>
-
-    <!-- Glass: translucent panels let the aurora background glow through -->
-    <LinearGradientBrush x:Key="GlassBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#C7243A73" Offset="0"/>
-        <GradientStop Color="#C21B2C5C" Offset="0.4"/>
-        <GradientStop Color="#CC17264F" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#995FE3D2" Offset="0"/>
-        <GradientStop Color="#663F5A99" Offset="0.45"/>
-        <GradientStop Color="#99A78BFA" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="ActiveBorderBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF2EF0D0" Offset="0"/>
-        <GradientStop Color="#FFA78BFA" Offset="1"/>
-    </LinearGradientBrush>
-    <!-- Window background: deep indigo with soft aurora light -->
-    <LinearGradientBrush x:Key="WindowBaseBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#13214A" Offset="0"/>
-        <GradientStop Color="#101B40" Offset="0.5"/>
-        <GradientStop Color="#1A1A48" Offset="1"/>
-    </LinearGradientBrush>
-    <RadialGradientBrush x:Key="WindowGlowBrush" Center="0.15,0.05" GradientOrigin="0.15,0.05" RadiusX="0.55" RadiusY="0.7">
-        <GradientStop Color="#552EF0D0" Offset="0"/>
-        <GradientStop Color="#002EF0D0" Offset="1"/>
-    </RadialGradientBrush>
-    <RadialGradientBrush x:Key="GlowVioletBrush" Center="0.85,0.15" GradientOrigin="0.85,0.15" RadiusX="0.5" RadiusY="0.75">
-        <GradientStop Color="#55A78BFA" Offset="0"/>
-        <GradientStop Color="#00A78BFA" Offset="1"/>
-    </RadialGradientBrush>
-    <RadialGradientBrush x:Key="GlowRoseBrush" Center="0.6,1.05" GradientOrigin="0.6,1.05" RadiusX="0.55" RadiusY="0.6">
-        <GradientStop Color="#40F472B6" Offset="0"/>
-        <GradientStop Color="#00F472B6" Offset="1"/>
-    </RadialGradientBrush>
+    <SolidColorBrush x:Key="LiveSurfaceBrush" Color="#660A1628"/>
+    <SolidColorBrush x:Key="FinalSurfaceBrush" Color="#0D1C31"/>
+    <!-- No coloured background glows in the dark navy design -->
+    <SolidColorBrush x:Key="GlowVioletBrush" Color="Transparent"/>
+    <SolidColorBrush x:Key="GlowRoseBrush" Color="Transparent"/>
 
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
@@ -216,7 +192,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{StaticResource HoverBrush}"/>
-                            <Setter TargetName="bd" Property="BorderBrush" Value="#5A76B0"/>
+                            <Setter TargetName="bd" Property="BorderBrush" Value="#3B5A7E"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{StaticResource PressedBrush}"/>
@@ -274,7 +250,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Border x:Name="track" Width="34" Height="18" CornerRadius="9" Background="#2C4074"
+                        <Border x:Name="track" Width="34" Height="18" CornerRadius="9" Background="#1C2C44"
                                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" VerticalAlignment="Center">
                             <Ellipse x:Name="knob" Width="12" Height="12" Fill="{StaticResource Text2Brush}"
                                      HorizontalAlignment="Left" Margin="3,0,0,0"/>
@@ -306,7 +282,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Border x:Name="box" Width="18" Height="18" CornerRadius="5" Background="#1C2E5C"
+                        <Border x:Name="box" Width="18" Height="18" CornerRadius="5" Background="#13233A"
                                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" VerticalAlignment="Top" Margin="0,1,0,0">
                             <TextBlock x:Name="mark" Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="11"
                                        Foreground="#03141F" Visibility="Collapsed"/>
@@ -328,7 +304,7 @@
     <!-- Inputs -->
     <Style TargetType="TextBox">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-        <Setter Property="Background" Value="#1C2E5C"/>
+        <Setter Property="Background" Value="#0E1D32"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
         <Setter Property="SelectionBrush" Value="{StaticResource Accent2Brush}"/>
@@ -353,7 +329,7 @@
     </Style>
     <Style TargetType="PasswordBox">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-        <Setter Property="Background" Value="#1C2E5C"/>
+        <Setter Property="Background" Value="#0E1D32"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
         <Setter Property="Padding" Value="8,5"/>
@@ -374,12 +350,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="bd" Background="#1C2E5C" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                    <Border x:Name="bd" Background="#0E1D32" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8">
                         <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="10" HorizontalAlignment="Right" Margin="0,0,10,0"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="BorderBrush" Value="#5A76B0"/>
+                            <Setter TargetName="bd" Property="BorderBrush" Value="#3B5A7E"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -403,7 +379,7 @@
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
                         <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
                                PopupAnimation="Fade" Focusable="False">
-                            <Border Background="#1D305E" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8"
+                            <Border Background="#0F2038" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,4,0,0"
                                     MaxHeight="320" Padding="4">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -443,10 +419,10 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="t" Background="#43598E" CornerRadius="3"/>
+                    <Border x:Name="t" Background="#33496B" CornerRadius="3"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="t" Property="Background" Value="#5E79B0"/>
+                            <Setter TargetName="t" Property="Background" Value="#4C6A92"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -495,7 +471,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid VerticalAlignment="Center" Height="18">
-                        <Border Height="4" CornerRadius="2" Background="#2C4074" VerticalAlignment="Center"/>
+                        <Border Height="4" CornerRadius="2" Background="#1C2C44" VerticalAlignment="Center"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
@@ -545,7 +521,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="GridSplitter">
                     <Grid Background="Transparent">
-                        <Border x:Name="grip" Width="3" Height="44" CornerRadius="1.5" Background="#41598F"
+                        <Border x:Name="grip" Width="3" Height="44" CornerRadius="1.5" Background="#2A4060"
                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -564,7 +540,7 @@
     <!-- ToolTip and menus -->
     <Style TargetType="ToolTip">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-        <Setter Property="Background" Value="#1D305E"/>
+        <Setter Property="Background" Value="#0F2038"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
         <Setter Property="Template">
@@ -582,7 +558,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Background="#1D305E" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
+                    <Border Background="#0F2038" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
                         <StackPanel IsItemsHost="True"/>
                     </Border>
                 </ControlTemplate>

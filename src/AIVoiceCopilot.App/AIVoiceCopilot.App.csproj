@@ -11,7 +11,7 @@
     <RootNamespace>AIVoiceCopilot.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Product>AIVoice Copilot</Product>
     <Description>Real-time AI meeting assistant</Description>
     <TieredPGO>true</TieredPGO>
@@ -39,6 +39,15 @@
                              Condition="$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('whisper')) And $([System.String]::new('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes')) And !$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('$(RuntimeIdentifier)'))" />
       <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
                              Condition="$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('whisper'))"
+                             ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+
+  <!-- sherpa-onnx (streaming speech) loads sherpa-onnx-c-api.dll and onnxruntime.dll from beside the executable. -->
+  <Target Name="KeepSherpaNativesBesideExe" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
+                             Condition="$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('sherpa-onnx-c-api')) Or $([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('onnxruntime'))"
                              ExcludeFromSingleFile="true" />
     </ItemGroup>
   </Target>

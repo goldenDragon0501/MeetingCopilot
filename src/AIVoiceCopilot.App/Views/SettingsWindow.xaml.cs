@@ -28,12 +28,14 @@ public partial class SettingsWindow : Window
         SourceInitialized += (_, _) => NativeMethods.ApplyDarkFrame(this);
 
         ProviderBox.ItemsSource = Enum.GetValues<AiProviderKind>();
+        SpeechProviderBox.ItemsSource = new[] { TranscriptionProviderKind.SherpaOnnx, TranscriptionProviderKind.Whisper, TranscriptionProviderKind.DeepgramFlux };
         CaptureModeBox.ItemsSource = new[] { CaptureMode.ApplicationLoopback, CaptureMode.DeviceLoopback };
         KeytermsBox.Text = string.Join(", ", settings.Transcription.Keyterms);
 
         EngineRows.ItemsSource = Rows(ModelCatalog.Engines);
         LlmRows.ItemsSource = Rows(ModelCatalog.LanguageModels);
         SpeechRows.ItemsSource = Rows(ModelCatalog.SpeechModels);
+        StreamingRows.ItemsSource = Rows(ModelCatalog.StreamingSpeechModels);
         RefreshModelChoices();
 
         if (RuntimeCheck.IsVcRuntimeOutdated(out var vc))
@@ -43,6 +45,8 @@ public partial class SettingsWindow : Window
         }
 
         ShowKeyState(ServerKeyState, CredentialNames.AiServer);
+        ShowKeyState(DeepgramKeyState, CredentialNames.Deepgram);
+        ShowKeyState(CloudKeyState, CredentialNames.CloudAi);
         LoadDevices();
     }
 
@@ -71,6 +75,9 @@ public partial class SettingsWindow : Window
         FastModelBox.ItemsSource = ggufs;
         StrongModelBox.ItemsSource = new[] { string.Empty }.Concat(ggufs).ToList();
         WhisperModelBox.ItemsSource = ModelStore.InstalledFiles(".bin");
+        StreamingModelBox.ItemsSource = new[] { "auto" }.Concat(Directory.Exists(ModelStore.SherpaFolder)
+            ? Directory.GetDirectories(ModelStore.SherpaFolder).Select(Path.GetFileName).OfType<string>() : Array.Empty<string>()).ToList();
+        StreamingModelBox.Text = _settings.Transcription.StreamingModel;
         FastModelBox.Text = _settings.Ai.LocalFastModelFile;
         StrongModelBox.Text = _settings.Ai.LocalStrongModelFile;
         WhisperModelBox.Text = _settings.Transcription.WhisperModelFile;
@@ -142,7 +149,16 @@ public partial class SettingsWindow : Window
         _settings.Ai.LocalFastModelFile = FastModelBox.Text.Trim();
         _settings.Ai.LocalStrongModelFile = StrongModelBox.Text.Trim();
         _settings.Transcription.WhisperModelFile = WhisperModelBox.Text.Trim();
-        _settings.Prediction.LiveRefreshIntervalMs = Math.Clamp(_settings.Prediction.LiveRefreshIntervalMs, 500, 10000);
+        _settings.Transcription.StreamingModel = string.IsNullOrWhiteSpace(StreamingModelBox.Text) ? "auto" : StreamingModelBox.Text.Trim();
+        var t = _settings.Transcription;
+        t.EndpointingMinMs = Math.Clamp(t.EndpointingMinMs, 150, 3000);
+        t.EndpointingMaxMs = Math.Clamp(t.EndpointingMaxMs, t.EndpointingMinMs, 5000);
+        t.InterimIntervalMs = Math.Clamp(t.InterimIntervalMs, 200, 5000);
+        var p = _settings.Prediction;
+        p.DebounceMs = Math.Clamp(p.DebounceMs, 0, 3000);
+        p.LiveMinWordsMin = Math.Clamp(p.LiveMinWordsMin, 1, 30);
+        p.LiveMinWordsMax = Math.Clamp(p.LiveMinWordsMax, p.LiveMinWordsMin, 40);
+        p.MinRestartIntervalMs = Math.Clamp(p.MinRestartIntervalMs, 0, 5000);
 
         foreach (var (_, gesture) in _settings.Hotkeys.All())
         {
@@ -156,6 +172,8 @@ public partial class SettingsWindow : Window
         try
         {
             if (ServerKey.Password.Length > 0) CredentialStore.Set(CredentialNames.AiServer, ServerKey.Password);
+            if (DeepgramKey.Password.Length > 0) CredentialStore.Set(CredentialNames.Deepgram, DeepgramKey.Password);
+            if (CloudKey.Password.Length > 0) CredentialStore.Set(CredentialNames.CloudAi, CloudKey.Password);
         }
         catch (Exception ex)
         {

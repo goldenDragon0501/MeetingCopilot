@@ -11,7 +11,7 @@ using AIVoiceCopilot.Infrastructure.Transcription;
 
 namespace AIVoiceCopilot.App.Services;
 
-/// <summary>Offline check of the packaged speech pipeline: WAV file → streaming session → Whisper → text file.</summary>
+/// <summary>Offline check of the packaged speech pipeline: WAV file → configured provider (streaming or Whisper) → text file.</summary>
 public static class SpeechSelfTest
 {
     public static async Task RunAsync(string wavPath, string outputPath)
@@ -31,16 +31,35 @@ public static class SpeechSelfTest
             channel.Writer.Complete();
 
             var sw = Stopwatch.StartNew();
-            await using var recognizer = new WhisperRecognizer(model, settings);
+            ITranscriptionSession session;
+            IAsyncDisposable? owned = null;
+            SherpaOnnxRecognizer? sherpa = null;
+            var provider = SpeechProviderPlan.Resolve(settings);
+            lines.Add($"provider: {provider}");
+            if (provider == TranscriptionProviderKind.SherpaOnnx)
+            {
+                var dir = ModelStore.StreamingModelPath(SpeechProviderPlan.StreamingModelFor(settings)!);
+                lines.Add($"streaming model: {dir}");
+                sherpa = new SherpaOnnxRecognizer(dir, settings.Threads, settings.Language, settings.Keyterms);
+                session = new IncrementalSpeechSession(Speaker.Customer, sherpa, settings, new LatencyMetrics());
+            }
+            else
+            {
+                var whisper = new WhisperRecognizer(model, settings);
+                owned = whisper;
+                session = new StreamingSpeechSession(Speaker.Customer, whisper, settings, new LatencyMetrics());
+            }
             lines.Add($"model load: {sw.ElapsedMilliseconds} ms");
             sw.Restart();
-            await new StreamingSpeechSession(Speaker.Customer, recognizer, settings, new LatencyMetrics())
+            await session
                 .RunAsync(channel.Reader, u =>
                 {
                     lines.Add($"{(u.IsFinal ? "final" : "interim")} [{u.Start.TotalSeconds:0.00}-{u.End.TotalSeconds:0.00}s]: {u.Text}");
                     return ValueTask.CompletedTask;
                 }, CancellationToken.None);
             lines.Add($"recognition: {sw.ElapsedMilliseconds} ms for {pcm.Length / 32000.0:0.0} s of audio");
+            sherpa?.Dispose();
+            if (owned is not null) await owned.DisposeAsync();
         }
         catch (Exception ex)
         {

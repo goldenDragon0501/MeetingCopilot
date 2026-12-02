@@ -46,7 +46,8 @@ public sealed class SessionController : IAsyncDisposable
     private readonly List<Task> _tasks = new();
     private readonly List<IAudioSource> _sources = new();
     private readonly List<ITranscriptionSession> _stt = new();
-    private readonly List<WhisperRecognizer> _recognizers = new();
+    private readonly List<IAsyncDisposable> _recognizers = new();
+    private SherpaOnnxRecognizer? _streamingRecognizer; // shared by both channels (thread-safe per stream)
     private IAiProvider? _provider;
     private SessionRepository? _repository;
     private long _storedSessionId;
@@ -131,9 +132,8 @@ public sealed class SessionController : IAsyncDisposable
     /// <summary>Starts live capture and transcription. Returns an error message, or null on success.</summary>
     public async Task<string?> StartLiveAsync()
     {
-        var whisperFile = Settings.Transcription.WhisperModelFile;
-        if (!ModelStore.Exists(whisperFile))
-            return "Live transcription needs a speech model. Open Settings → Speech and download one (Whisper Base is recommended).";
+        var speechError = SpeechProviderPlan.Validate(Settings.Transcription);
+        if (speechError is not null) return speechError;
 
         var providerError = ValidateAiProvider();
         if (providerError is not null) return providerError;
@@ -152,6 +152,14 @@ public sealed class SessionController : IAsyncDisposable
 
         try
         {
+            // Streaming models take a few seconds to load (Nemotron: about 8 s measured): load off the UI thread.
+            var t = Settings.Transcription;
+            if (SpeechProviderPlan.Resolve(t) == TranscriptionProviderKind.SherpaOnnx && _streamingRecognizer is null)
+            {
+                HealthChanged?.Invoke("Speech", "Loading the streaming speech model…", HealthLevel.Warning);
+                var dir = ModelStore.StreamingModelPath(SpeechProviderPlan.StreamingModelFor(t)!);
+                _streamingRecognizer = await Task.Run(() => new SherpaOnnxRecognizer(dir, t.Threads, t.Language, t.Keyterms));
+            }
             StartChannel(Speaker.Customer, ResolveCustomerSource);
             if (Settings.Audio.CaptureMicrophone) StartChannel(Speaker.User, ResolveMicrophone);
         }
@@ -167,7 +175,9 @@ public sealed class SessionController : IAsyncDisposable
     /// <summary>Loads the local model in the background so the first answer does not wait for it.</summary>
     private void WarmUpProvider()
     {
-        if (GetProvider() is not LocalEngineProvider local) return;
+        var provider = GetProvider();
+        if (provider is TieredAiProvider tiered) provider = tiered.Local;
+        if (provider is not LocalEngineProvider local) return;
         if (RuntimeCheck.IsVcRuntimeOutdated(out var vc)) Notice?.Invoke(RuntimeCheck.VcRuntimeAdvice(vc));
         HealthChanged?.Invoke("AI", "Loading the local model…", HealthLevel.Warning);
         var ct = _cts!.Token;
@@ -207,7 +217,7 @@ public sealed class SessionController : IAsyncDisposable
 
     private void StartChannel(Speaker speaker, Func<AudioSourceInfo?> resolve)
     {
-        var recognizer = new WhisperRecognizer(ModelStore.PathFor(Settings.Transcription.WhisperModelFile), Settings.Transcription);
+        var session = CreateSpeechSession(speaker);
         var ct = _cts!.Token;
         var raw = Channel.CreateBounded<AudioChunk>(new BoundedChannelOptions(500)
         {
@@ -247,8 +257,6 @@ public sealed class SessionController : IAsyncDisposable
             finally { gated.Writer.TryComplete(); }
         }));
 
-        var session = new StreamingSpeechSession(speaker, recognizer, Settings.Transcription, Metrics);
-        _recognizers.Add(recognizer);
         session.StatusChanged += (status, detail) => HealthChanged?.Invoke(
             speaker == Speaker.Customer ? "Speech" : "Speech (you)",
             detail ?? status.ToString(),
@@ -262,6 +270,25 @@ public sealed class SessionController : IAsyncDisposable
         _stt.Add(session);
         var engine = Engine!;
         _tasks.Add(Task.Run(() => session.RunAsync(gated.Reader, u => engine.PostAsync(u, ct), ct)));
+    }
+
+    /// <summary>Creates the speech session for one channel from the configured provider.</summary>
+    private ITranscriptionSession CreateSpeechSession(Speaker speaker)
+    {
+        var t = Settings.Transcription;
+        switch (SpeechProviderPlan.Resolve(t))
+        {
+            case TranscriptionProviderKind.DeepgramFlux:
+                return new DeepgramFluxSession(speaker, CredentialStore.Get(CredentialNames.Deepgram)!, t, Metrics);
+            case TranscriptionProviderKind.SherpaOnnx:
+                _streamingRecognizer ??= new SherpaOnnxRecognizer(ModelStore.StreamingModelPath(SpeechProviderPlan.StreamingModelFor(t)!),
+                    t.Threads, t.Language, t.Keyterms);
+                return new IncrementalSpeechSession(speaker, _streamingRecognizer, t, Metrics);
+            default:
+                var whisper = new WhisperRecognizer(ModelStore.PathFor(t.WhisperModelFile), t);
+                _recognizers.Add(whisper);
+                return new StreamingSpeechSession(speaker, whisper, t, Metrics);
+        }
     }
 
     private AudioSourceInfo? ResolveCustomerSource()
@@ -325,6 +352,13 @@ public sealed class SessionController : IAsyncDisposable
                 options: new OpenAiCompatibleOptions { Name = "Self-hosted open model", Temperature = Settings.Ai.Temperature }),
             _ => new MockAiProvider(),
         };
+        if (Settings.Ai.CloudConfigured && Settings.Ai.Provider != AiProviderKind.Mock)
+        {
+            // Optional, off by default: complex questions and F9 go to the configured cloud API.
+            var cloud = new OpenAiCompatibleProvider(CredentialStore.Get(CredentialNames.CloudAi), Settings.Ai.CloudBaseUrl,
+                options: new OpenAiCompatibleOptions { Name = "Cloud " + Settings.Ai.CloudModel, Temperature = Settings.Ai.Temperature });
+            _provider = new TieredAiProvider(_provider, cloud);
+        }
         return _provider;
     }
 
@@ -349,6 +383,8 @@ public sealed class SessionController : IAsyncDisposable
         _stt.Clear();
         foreach (var r in _recognizers) await r.DisposeAsync();
         _recognizers.Clear();
+        _streamingRecognizer?.Dispose();
+        _streamingRecognizer = null;
         if (Engine is not null) await Engine.DisposeAsync();
         Engine = null;
         _cts?.Dispose();

@@ -116,6 +116,25 @@
                             <PasswordBox x:Name="ServerKey"/>
                             <TextBlock x:Name="ServerKeyState" Style="{StaticResource Hint}"/>
 
+                            <TextBlock Text="Cloud model for complex questions (optional, off by default)" Style="{StaticResource Section}"/>
+                            <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap"
+                                       Text="When on, complex technical questions and F9 go to a cloud OpenAI-compatible API (for example OpenAI, Groq or OpenRouter). The customer's words for those requests leave this computer. Everyday answers stay on the local open model, which stays loaded."/>
+                            <CheckBox Content="Use a cloud model for complex questions and F9" IsChecked="{Binding Ai.CloudForComplex}" Margin="0,8,0,0"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="API address" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.CloudBaseUrl}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Model name" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Ai.CloudModel}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Cloud API key" Style="{StaticResource Label}"/>
+                            <PasswordBox x:Name="CloudKey"/>
+                            <TextBlock x:Name="CloudKeyState" Style="{StaticResource Hint}"/>
+
                             <TextBlock Text="Answers" Style="{StaticResource Section}"/>
                             <TextBlock Text="Creativity (temperature, 0 to 1)" Style="{StaticResource Label}"/>
                             <TextBox Text="{Binding Ai.Temperature}" Width="120" HorizontalAlignment="Left"/>
@@ -128,9 +147,18 @@
                 <TabItem Header="Speech">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
                         <StackPanel Margin="4,0,14,10">
-                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,4"
-                                       Text="Speech is recognised on this computer with OpenAI Whisper (MIT) through whisper.cpp. Audio never leaves your PC."/>
-                            <TextBlock Text="Whisper speech models" Style="{StaticResource Section}"/>
+                            <TextBlock Text="Speech recognition" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="SpeechProviderBox" SelectedItem="{Binding Transcription.Provider}"/>
+                            <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,4"
+                                       Text="SherpaOnnx: true streaming on this computer (Apache 2.0); each moment of audio is processed once. Nemotron (multilingual, most accurate) needs about 3 CPU cores; on a slower PC choose the Zipformer English model (about 1 core). Whisper: on this computer, re-reads the sentence as it grows (fallback). DeepgramFlux: optional cloud service (proprietary); audio is sent to Deepgram. If the chosen provider is not ready, Whisper is used."/>
+                            <TextBlock Text="Streaming speech models (Sherpa-ONNX)" Style="{StaticResource Section}"/>
+                            <ItemsControl x:Name="StreamingRows" ItemTemplate="{StaticResource ModelRow}"/>
+                            <TextBlock Text="Streaming model in use (auto = by language)" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="StreamingModelBox" IsEditable="True"/>
+                            <TextBlock Text="Deepgram API key (only for DeepgramFlux)" Style="{StaticResource Label}"/>
+                            <PasswordBox x:Name="DeepgramKey"/>
+                            <TextBlock x:Name="DeepgramKeyState" Style="{StaticResource Hint}"/>
+                            <TextBlock Text="Whisper speech models (fallback)" Style="{StaticResource Section}"/>
                             <ItemsControl x:Name="SpeechRows" ItemTemplate="{StaticResource ModelRow}"/>
                             <Grid Margin="0,4,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -143,21 +171,27 @@
                                     <TextBox Text="{Binding Transcription.Language}"/>
                                 </StackPanel>
                             </Grid>
+                            <TextBlock Text="Timing" Style="{StaticResource Section}"/>
                             <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Pause that ends a sentence (ms)" Style="{StaticResource Label}"/>
-                                    <TextBox Text="{Binding Transcription.EndpointingMs}"/>
+                                    <TextBlock Text="End of sentence, min (ms)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Transcription.EndpointingMinMs}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Live text refresh (ms)" Style="{StaticResource Label}"/>
-                                    <TextBox Text="{Binding Transcription.InterimIntervalMs}"/>
+                                    <TextBlock Text="End of sentence, max (ms)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Transcription.EndpointingMaxMs}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Whisper live refresh (ms)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Transcription.InterimIntervalMs}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="6">
                                     <TextBlock Text="Speech level (dBFS)" Style="{StaticResource Label}"/>
                                     <TextBox Text="{Binding Transcription.SpeechThresholdDb}"/>
                                 </StackPanel>
                             </Grid>
+                            <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="The pause that ends a sentence adapts: a finished question ends after the minimum, a sentence trailing off on 'and', 'because' or 'um' waits up to the maximum."/>
                             <TextBlock Style="{StaticResource Hint}" Text="Lower the speech level (for example -50) if quiet speakers are missed; raise it (for example -38) if background noise turns into text."/>
                             <TextBlock Text="Technical vocabulary (comma separated)" Style="{StaticResource Label}"/>
                             <TextBox x:Name="KeytermsBox"/>
@@ -181,7 +215,7 @@
                             </Grid>
                             <TextBlock Text="Playback device (device capture)" Style="{StaticResource Label}"/>
                             <ComboBox x:Name="PlaybackBox" DisplayMemberPath="DisplayName"/>
-                            <CheckBox Content="Capture my microphone (optional; your words appear on the right of the transcript)" IsChecked="{Binding Audio.CaptureMicrophone}" Margin="0,16,0,0"/>
+                            <CheckBox Content="Capture my microphone (optional; helps the assistant follow the conversation, never shown in the transcript)" IsChecked="{Binding Audio.CaptureMicrophone}" Margin="0,16,0,0"/>
                             <TextBlock Text="Microphone" Style="{StaticResource Label}"/>
                             <ComboBox x:Name="MicBox" DisplayMemberPath="DisplayName"/>
                             <CheckBox Content="Noise suppression (gate quiet background noise)" IsChecked="{Binding Audio.NoiseSuppression}" Margin="0,16,0,0"/>
@@ -205,17 +239,26 @@
                             <TextBox Text="{Binding Prediction.ResponseLanguage}"/>
                             <CheckBox Content="Write a live draft while the customer is still speaking" IsChecked="{Binding Prediction.LiveDrafting}" Margin="0,16,0,0"/>
                             <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Words before the live draft starts" Style="{StaticResource Label}"/>
-                                    <TextBox Text="{Binding Prediction.LiveMinWords}"/>
+                                    <TextBlock Text="Start words (question)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Prediction.LiveMinWordsMin}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Live draft refresh while they talk (ms)" Style="{StaticResource Label}"/>
-                                    <TextBox Text="{Binding Prediction.LiveRefreshIntervalMs}"/>
+                                    <TextBlock Text="Start words (small talk)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Prediction.LiveMinWordsMax}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Request debounce (ms)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Prediction.DebounceMs}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock Text="Restart guard (ms)" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding Prediction.MinRestartIntervalMs}"/>
                                 </StackPanel>
                             </Grid>
-                            <TextBlock Style="{StaticResource Hint}" Text="On a slower computer, raise the refresh interval (for example 3000) so each draft has time to finish."/>
+                            <CheckBox Content="Restart a draft only when the customer's meaning changes (recommended)" IsChecked="{Binding Prediction.SemanticRestart}" Margin="0,10,0,0"/>
+                            <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="A draft starts after the fewer words once the customer asks something or mentions a budget, timeline or technology. It is restarted only for a new question, a correction, a new fact or substantial new content, so a slow local model can finish it."/>
                             <CheckBox Content="Prepare the final answer in the background as soon as the customer finishes" IsChecked="{Binding Prediction.SpeculativeGeneration}" Margin="0,16,0,0"/>
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
