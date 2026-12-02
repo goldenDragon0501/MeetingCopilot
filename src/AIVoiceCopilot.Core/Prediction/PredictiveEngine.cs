@@ -1,0 +1,560 @@
+using System.Diagnostics;
+using System.Text;
+using System.Threading.Channels;
+using AIVoiceCopilot.Core.AI;
+using AIVoiceCopilot.Core.Knowledge;
+using AIVoiceCopilot.Core.Memory;
+using AIVoiceCopilot.Core.Metrics;
+using AIVoiceCopilot.Core.Responses;
+using AIVoiceCopilot.Core.Transcript;
+
+namespace AIVoiceCopilot.Core.Prediction;
+
+public sealed class PredictionSettings
+{
+    /// <summary>Generate automatically ahead of F8. When false, generation starts only on F8/Ctrl+F8.</summary>
+    public bool SpeculativeGeneration { get; set; } = true;
+
+    /// <summary>End-of-turn score at which a speculative draft starts after the debounce period.</summary>
+    public double SpeculativeThreshold { get; set; } = 0.45;
+
+    /// <summary>End-of-turn score at which a draft starts immediately, without waiting for the debounce.</summary>
+    public double CommitThreshold { get; set; } = 0.75;
+
+    public int MinWords { get; set; } = 4;
+
+    /// <summary>Quiet time on the transcript before a speculative draft starts below <see cref="CommitThreshold"/>.</summary>
+    public int DebounceMs { get; set; } = 250;
+
+    /// <summary>Minimum spacing between restarts caused by new customer content (caps API churn).</summary>
+    public int MinRestartIntervalMs { get; set; } = 400;
+
+    /// <summary>Customer silence after which new customer speech starts a new turn.</summary>
+    public int TurnGapMs { get; set; } = 8000;
+
+    /// <summary>New content words needed before a prepared draft is considered stale.</summary>
+    public int MinNewContentTokens { get; set; } = 2;
+
+    /// <summary>Use the user's own (consented) speech to understand the conversation. It is never shown by default.</summary>
+    public bool UseUserSpeechForContext { get; set; } = true;
+
+    public string? MeetingTopic { get; set; }
+    public string? UserProfile { get; set; }
+    public string ResponseLanguage { get; set; } = "auto";
+}
+
+public enum EngineCommand
+{
+    Reveal,
+    Detailed,
+    Alternative,
+    Hide,
+    Force,
+    TogglePause,
+}
+
+/// <summary>
+/// The predictive intelligence engine.
+/// <para>
+/// All transcript updates and commands flow through one bounded channel and are handled by a single consumer, so
+/// turn state needs no locks and events are processed in order. AI requests run concurrently on the thread pool and
+/// write into the <see cref="ResponseBuffer"/>, which is the only shared structure.
+/// </para>
+/// <para>Principle: begin reasoning early, reveal only on request (F8), never reveal stale content.</para>
+/// </summary>
+public sealed class PredictiveEngine : IAsyncDisposable
+{
+    private abstract record Input;
+    private sealed record UpdateInput(TranscriptUpdate Update) : Input;
+    private sealed record CommandInput(EngineCommand Command, long Timestamp) : Input;
+    private sealed record TickInput : Input;
+
+    private readonly TranscriptStore _store;
+    private readonly ResponseBuffer _buffer;
+    private readonly ConversationMemory _memory;
+    private readonly Func<IAiProvider> _providerFactory;
+    private readonly AiSettings _ai;
+    private readonly PredictionSettings _settings;
+    private readonly LatencyMetrics _metrics;
+    private readonly TimeProvider _time;
+    private readonly Channel<Input> _inputs;
+    private readonly CancellationTokenSource _cts = new();
+    private readonly Task _loop;
+    private readonly Task _ticker;
+
+    private KnowledgeBase? _knowledge;
+    private string _knowledgeQuery = string.Empty;
+    private IReadOnlyList<KnowledgeHit> _knowledgeHits = Array.Empty<KnowledgeHit>();
+
+    // Turn state (touched only by the consumer loop).
+    private long _turnId = 1;
+    private long _turnStartFinalId;
+    private long _lastCustomerActivity;
+    private long _lastTranscriptChange;
+    private long _lastGenerationStart; // 0 = no generation yet
+
+    private double MsSinceLastGeneration() =>
+        _lastGenerationStart == 0 ? double.MaxValue : _time.GetElapsedTime(_lastGenerationStart).TotalMilliseconds;
+    private bool _lastSpeechFinal;
+    private bool _turnRevealed;
+    private bool _userRespondedInTurn;
+    private readonly StringBuilder _userSpeechInTurn = new();
+    private string _lastTurnText = string.Empty;
+    private string _failedBasis = string.Empty;
+    private int _failuresForBasis;
+    private bool _paused;
+
+    public PredictiveEngine(
+        TranscriptStore store,
+        ResponseBuffer buffer,
+        ConversationMemory memory,
+        Func<IAiProvider> providerFactory,
+        AiSettings ai,
+        PredictionSettings settings,
+        LatencyMetrics? metrics = null,
+        TimeProvider? time = null,
+        TimeSpan? tickInterval = null)
+    {
+        _store = store;
+        _buffer = buffer;
+        _memory = memory;
+        _providerFactory = providerFactory;
+        _ai = ai;
+        _settings = settings;
+        _metrics = metrics ?? LatencyMetrics.Shared;
+        _time = time ?? TimeProvider.System;
+        _inputs = Channel.CreateBounded<Input>(new BoundedChannelOptions(2048)
+        {
+            SingleReader = true,
+            FullMode = BoundedChannelFullMode.Wait,
+        });
+        _lastCustomerActivity = _lastTranscriptChange = _time.GetTimestamp();
+        _loop = Task.Run(RunAsync);
+        _ticker = tickInterval == TimeSpan.Zero ? Task.CompletedTask : Task.Run(() => TickAsync(tickInterval ?? TimeSpan.FromMilliseconds(100)));
+    }
+
+    public event Action<TurnAnalysis>? AnalysisUpdated;
+    public event Action<bool>? PausedChanged;
+    public event Action<string>? Notice;
+
+    public bool IsPaused => _paused;
+    public long TurnId => Interlocked.Read(ref _turnId);
+    public ResponseBuffer Buffer => _buffer;
+    public TranscriptStore Store => _store;
+    public ConversationMemory Memory => _memory;
+
+    public void SetKnowledgeBase(KnowledgeBase? kb)
+    {
+        _knowledge = kb;
+        _knowledgeQuery = string.Empty;
+        _knowledgeHits = Array.Empty<KnowledgeHit>();
+    }
+
+    /// <summary>Called by transcription providers. Applies backpressure instead of dropping final text.</summary>
+    public ValueTask PostAsync(TranscriptUpdate update, CancellationToken ct = default) =>
+        _inputs.Writer.WriteAsync(new UpdateInput(update), ct);
+
+    /// <summary>Hotkey/UI commands. The press timestamp is used to measure reveal latency.</summary>
+    public bool Send(EngineCommand command) =>
+        _inputs.Writer.TryWrite(new CommandInput(command, Stopwatch.GetTimestamp()));
+
+    /// <summary>Forces an evaluation (used by tests with a manual clock).</summary>
+    public bool Tick() => _inputs.Writer.TryWrite(new TickInput());
+
+    /// <summary>Waits until all inputs posted so far have been processed.</summary>
+    public async Task FlushAsync()
+    {
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await _inputs.Writer.WriteAsync(new FlushInput(tcs));
+        await tcs.Task;
+    }
+
+    private sealed record FlushInput(TaskCompletionSource Done) : Input;
+
+    private async Task TickAsync(TimeSpan interval)
+    {
+        using var timer = new PeriodicTimer(interval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_cts.Token))
+                _inputs.Writer.TryWrite(new TickInput());
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task RunAsync()
+    {
+        try
+        {
+            await foreach (var input in _inputs.Reader.ReadAllAsync(_cts.Token))
+            {
+                try
+                {
+                    switch (input)
+                    {
+                        case UpdateInput u: HandleUpdate(u.Update); break;
+                        case CommandInput c: HandleCommand(c.Command, c.Timestamp); break;
+                        case TickInput: Evaluate(fromTick: true); break;
+                        case FlushInput f: f.Done.TrySetResult(); break;
+                        case ResetInput r: ResetSession(); r.Done.TrySetResult(); break;
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    Notice?.Invoke($"Engine error: {ex.Message}");
+                }
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    // ---------------------------------------------------------------- transcript handling
+
+    private void HandleUpdate(TranscriptUpdate u)
+    {
+        if (u.Speaker == Speaker.Customer && !string.IsNullOrWhiteSpace(u.Text))
+        {
+            if (ShouldStartNewTurn()) StartNewTurn();
+        }
+
+        var change = _store.Apply(u);
+        if (change.Kind == TranscriptChangeKind.DuplicateIgnored)
+        {
+            if (u.IsFinal) _metrics.Increment(MetricNames.DuplicatesIgnored);
+            return;
+        }
+        if (change.Kind == TranscriptChangeKind.EmptyIgnored)
+        {
+            // Text-less end-of-speech marker (e.g. Deepgram UtteranceEnd): raises the end-of-turn score.
+            if (u.Speaker == Speaker.Customer && u.SpeechFinal)
+            {
+                _lastSpeechFinal = true;
+                Evaluate(fromTick: false);
+            }
+            return;
+        }
+
+        var now = _time.GetTimestamp();
+        if (u.Speaker == Speaker.Customer)
+        {
+            _lastCustomerActivity = now;
+            _lastTranscriptChange = now;
+            if (u.SpeechFinal) _lastSpeechFinal = true;
+            else if (!u.IsFinal) _lastSpeechFinal = false;
+            Evaluate(fromTick: false);
+        }
+        else if (u.IsFinal && _settings.UseUserSpeechForContext)
+        {
+            // The user speaking after the customer means the user is answering: the next customer speech is a new turn.
+            if (CurrentTurnText().Length > 0) _userRespondedInTurn = true;
+            if (_userSpeechInTurn.Length > 0) _userSpeechInTurn.Append(' ');
+            _userSpeechInTurn.Append(u.Text.Trim());
+        }
+    }
+
+    private bool ShouldStartNewTurn()
+    {
+        if (CurrentTurnTextFinalsOnly().Length == 0) return false;
+        if (_turnRevealed || _userRespondedInTurn) return true;
+        return _time.GetElapsedTime(_lastCustomerActivity).TotalMilliseconds >= _settings.TurnGapMs;
+    }
+
+    private void StartNewTurn()
+    {
+        var text = CurrentTurnText();
+        var revealed = _buffer.Revealed;
+        var answer = revealed is not null && revealed.TurnId == _turnId ? revealed.Answer : null;
+        _memory.AddTurn(text, answer, _userSpeechInTurn.Length > 0 ? _userSpeechInTurn.ToString() : null,
+            answered: _turnRevealed || _userRespondedInTurn);
+        _lastTurnText = text;
+
+        Interlocked.Increment(ref _turnId);
+        _turnStartFinalId = _store.LastFinalId;
+        _turnRevealed = false;
+        _userRespondedInTurn = false;
+        _userSpeechInTurn.Clear();
+        _failuresForBasis = 0;
+        _failedBasis = string.Empty;
+        _buffer.BeginNewTurn();
+    }
+
+    private string CurrentTurnTextFinalsOnly()
+    {
+        var finals = _store.GetFinalsAfter(_turnStartFinalId, Speaker.Customer);
+        return finals.Count == 0 ? string.Empty : string.Join(' ', finals.Select(f => f.Text));
+    }
+
+    /// <summary>Customer text of the current turn: finals since the turn began plus the live interim.</summary>
+    public string CurrentTurnText()
+    {
+        var finals = CurrentTurnTextFinalsOnly();
+        var interim = _store.GetInterim(Speaker.Customer)?.Text;
+        if (string.IsNullOrEmpty(interim)) return finals;
+        return finals.Length == 0 ? interim : finals + " " + interim;
+    }
+
+    // ---------------------------------------------------------------- prediction
+
+    private void Evaluate(bool fromTick)
+    {
+        if (_paused) return;
+        var text = CurrentTurnText();
+        if (text.Length == 0)
+        {
+            if (!fromTick) _buffer.SetListening();
+            return;
+        }
+
+        var silenceMs = _time.GetElapsedTime(_lastCustomerActivity).TotalMilliseconds;
+        var midUtterance = _store.GetInterim(Speaker.Customer) is not null && !_lastSpeechFinal;
+        var analysis = TurnAnalyzer.Analyze(text, silenceMs, _lastSpeechFinal, midUtterance);
+        if (!fromTick || silenceMs < 3000) AnalysisUpdated?.Invoke(analysis);
+
+        PrefetchKnowledge(text);
+
+        var current = _buffer.Current;
+        var draftForTurn = current is not null && current.TurnId == _turnId &&
+                           current.State is BufferState.Generating or BufferState.Ready or BufferState.Published;
+
+        if (draftForTurn)
+        {
+            if (current!.State == BufferState.Published) return; // already shown; next customer speech opens a new turn
+            if (!BasisComparer.IsMaterialChange(current.BasisText, text, _settings.MinNewContentTokens)) return;
+
+            // The customer added relevant information: the prepared draft is stale.
+            if (MsSinceLastGeneration() < _settings.MinRestartIntervalMs)
+            {
+                if (_buffer.Invalidate()) _metrics.Increment(MetricNames.Invalidations);
+                return; // a tick will restart it shortly
+            }
+            if (_buffer.Invalidate()) _metrics.Increment(MetricNames.Invalidations);
+        }
+
+        if (!_settings.SpeculativeGeneration) { _buffer.SetAnalyzing(); return; }
+        if (analysis.WordCount < _settings.MinWords && analysis.Intent != InquiryIntent.Greeting) { _buffer.SetAnalyzing(); return; }
+        if (text == _failedBasis && _failuresForBasis >= 2) return;
+        if (MsSinceLastGeneration() < _settings.MinRestartIntervalMs) return;
+
+        var quietMs = _time.GetElapsedTime(_lastTranscriptChange).TotalMilliseconds;
+        var start = analysis.EndOfTurnScore >= _settings.CommitThreshold ||
+                    (analysis.EndOfTurnScore >= _settings.SpeculativeThreshold && quietMs >= _settings.DebounceMs);
+        if (start)
+        {
+            _metrics.Record(MetricNames.EndOfTurn, silenceMs);
+            StartGeneration(ResponseKind.Standard, text, analysis, reveal: false);
+        }
+        else
+        {
+            _buffer.SetAnalyzing();
+        }
+    }
+
+    private void PrefetchKnowledge(string text)
+    {
+        if (_knowledge is null || _knowledge.ChunkCount == 0) return;
+        if (TextNormalizer_Similar(text, _knowledgeQuery)) return;
+        _knowledgeQuery = text;
+        _knowledgeHits = _knowledge.Search(text, top: 3);
+    }
+
+    private static bool TextNormalizer_Similar(string a, string b) =>
+        b.Length > 0 && Text.TextNormalizer.NewContentTokens(b, a).Count < 2;
+
+    private void StartGeneration(ResponseKind kind, string basis, TurnAnalysis analysis, bool reveal)
+    {
+        var tier = ModelRouter.ChooseTier(_ai, kind, analysis);
+        var model = ModelRouter.ModelFor(_ai, tier);
+        string? previousAnswer = kind == ResponseKind.Alternative ? _buffer.Revealed?.Answer ?? _buffer.Current?.Answer : null;
+        if (_knowledge is not null) PrefetchKnowledge(basis);
+
+        var prompt = PromptBuilder.BuildUserPrompt(new PromptInput(
+            basis, analysis, kind, _settings.MeetingTopic, _settings.UserProfile, _settings.ResponseLanguage,
+            _memory.BuildContext(), _knowledgeHits, previousAnswer));
+        var request = new AiRequest(PromptBuilder.SystemPrompt, prompt, model, tier, PromptBuilder.MaxTokensFor(kind));
+
+        var draft = _buffer.Begin(kind, _turnId, basis, _store.CustomerRevision, model, tier, reveal);
+        _lastGenerationStart = _time.GetTimestamp();
+        if (reveal) _turnRevealed = true;
+        _metrics.Increment(MetricNames.Generations);
+
+        _ = Task.Run(() => RunGenerationAsync(draft, request, basis));
+    }
+
+    private async Task RunGenerationAsync(ResponseDraft draft, AiRequest request, string basis)
+    {
+        var started = Stopwatch.GetTimestamp();
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var parser = new StreamingResponseParser();
+            var firstToken = true;
+            try
+            {
+                var provider = _providerFactory();
+                await foreach (var ev in provider.StreamAsync(request, draft.Token).WithCancellation(draft.Token))
+                {
+                    if (ev.Kind == AiStreamEventKind.TextDelta && ev.Text is { Length: > 0 })
+                    {
+                        if (firstToken)
+                        {
+                            firstToken = false;
+                            _metrics.RecordSince(MetricNames.AiFirstToken, started);
+                        }
+                        _buffer.Update(draft, parser.Append(ev.Text));
+                    }
+                    else if (ev.Kind == AiStreamEventKind.Completed)
+                    {
+                        if (ev.InputTokens > 0) _metrics.Increment(MetricNames.InputTokens, ev.InputTokens);
+                        if (ev.OutputTokens > 0) _metrics.Increment(MetricNames.OutputTokens, ev.OutputTokens);
+                        if (ev.CachedInputTokens > 0) _metrics.Increment(MetricNames.CachedInputTokens, ev.CachedInputTokens);
+                        if (ev.StopReason == "refusal")
+                            throw new AiProviderException("The model declined to answer this request.");
+                    }
+                }
+
+                var parsed = parser.Current;
+                if (!parsed.IsValid && attempt == 0 && !draft.Token.IsCancellationRequested)
+                {
+                    Notice?.Invoke("Response was not in the expected format; retrying once.");
+                    continue;
+                }
+                _metrics.RecordSince(MetricNames.AiComplete, started);
+                _buffer.Complete(draft, parsed);
+                if (!parsed.IsValid) RecordFailure(basis);
+                return;
+            }
+            catch (OperationCanceledException) when (draft.Token.IsCancellationRequested)
+            {
+                return; // superseded or invalidated: expected
+            }
+            catch (Exception ex)
+            {
+                var retryable = ex is AiProviderException { Retryable: true } || ex is HttpRequestException;
+                if (retryable && attempt == 0 && firstToken)
+                {
+                    await Task.Delay(300, CancellationToken.None);
+                    continue;
+                }
+                _metrics.Increment(MetricNames.GenerationFailures);
+                _buffer.Fail(draft, ex.Message);
+                Notice?.Invoke($"AI request failed: {ex.Message}");
+                RecordFailure(basis);
+                return;
+            }
+        }
+    }
+
+    private void RecordFailure(string basis)
+    {
+        // Read/written from the generation task; races are benign (worst case one extra retry).
+        if (_failedBasis == basis) _failuresForBasis++;
+        else { _failedBasis = basis; _failuresForBasis = 1; }
+    }
+
+    // ---------------------------------------------------------------- commands
+
+    private void HandleCommand(EngineCommand command, long pressedAt)
+    {
+        switch (command)
+        {
+            case EngineCommand.Reveal: Reveal(pressedAt); break;
+            case EngineCommand.Hide: _buffer.Hide(); break;
+            case EngineCommand.TogglePause: TogglePause(); break;
+            case EngineCommand.Detailed: GenerateOnDemand(ResponseKind.Detailed); break;
+            case EngineCommand.Alternative: GenerateOnDemand(ResponseKind.Alternative); break;
+            case EngineCommand.Force: GenerateOnDemand(ResponseKind.Forced); break;
+        }
+    }
+
+    private void Reveal(long pressedAt)
+    {
+        var text = CurrentTurnText();
+        var turnId = _turnId;
+        var outcome = _buffer.TryReveal(
+            d => d.TurnId == turnId && !BasisComparer.IsMaterialChange(d.BasisText, text, _settings.MinNewContentTokens),
+            out var shown);
+
+        switch (outcome)
+        {
+            case RevealOutcome.Ready:
+            case RevealOutcome.Reshown:
+                _metrics.Increment(MetricNames.RevealHit);
+                _metrics.RecordSince(MetricNames.RevealLatency, pressedAt);
+                _turnRevealed = true;
+                break;
+            case RevealOutcome.Streaming:
+                _metrics.Increment(MetricNames.RevealStreaming);
+                _metrics.RecordSince(MetricNames.RevealLatency, pressedAt);
+                _turnRevealed = true;
+                break;
+            case RevealOutcome.Nothing:
+                var basis = text.Length > 0 ? text : _lastTurnText;
+                if (basis.Length == 0)
+                {
+                    Notice?.Invoke("Nothing to answer yet: no customer speech in this turn.");
+                    return;
+                }
+                _metrics.Increment(MetricNames.RevealMiss);
+                // No valid prepared draft: generate now and stream it visibly.
+                var analysis = TurnAnalyzer.Analyze(basis, _time.GetElapsedTime(_lastCustomerActivity).TotalMilliseconds, _lastSpeechFinal);
+                StartGeneration(ResponseKind.Standard, basis, analysis, reveal: true);
+                _metrics.RecordSince(MetricNames.RevealLatency, pressedAt);
+                break;
+        }
+    }
+
+    private void GenerateOnDemand(ResponseKind kind)
+    {
+        if (_paused) { Notice?.Invoke("AI processing is paused (Ctrl+F9 to resume)."); return; }
+        var text = CurrentTurnText();
+        var basis = text.Length > 0 ? text : _lastTurnText;
+        if (basis.Length == 0)
+        {
+            Notice?.Invoke("Nothing to answer yet: no customer speech captured.");
+            return;
+        }
+        var analysis = TurnAnalyzer.Analyze(basis, _time.GetElapsedTime(_lastCustomerActivity).TotalMilliseconds, _lastSpeechFinal);
+        StartGeneration(kind, basis, analysis, reveal: true);
+    }
+
+    private void TogglePause()
+    {
+        _paused = !_paused;
+        if (_paused)
+        {
+            if (_buffer.Invalidate()) _metrics.Increment(MetricNames.Invalidations);
+            _buffer.SetListening();
+        }
+        PausedChanged?.Invoke(_paused);
+    }
+
+    /// <summary>Resets conversation state for a new session (transcript, memory, buffer). Runs on the engine loop.</summary>
+    public Task ResetSessionAsync()
+    {
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!_inputs.Writer.TryWrite(new ResetInput(tcs))) tcs.TrySetResult();
+        return tcs.Task;
+    }
+
+    private sealed record ResetInput(TaskCompletionSource Done) : Input;
+
+    private void ResetSession()
+    {
+        _store.Clear();
+        _memory.Clear();
+        _buffer.Clear();
+        _turnStartFinalId = _store.LastFinalId;
+        _turnRevealed = false;
+        _userRespondedInTurn = false;
+        _userSpeechInTurn.Clear();
+        _lastTurnText = string.Empty;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _inputs.Writer.TryComplete();
+        _cts.Cancel();
+        _buffer.Invalidate();
+        try { await Task.WhenAll(_loop, _ticker).ConfigureAwait(false); } catch (OperationCanceledException) { }
+        _cts.Dispose();
+    }
+}

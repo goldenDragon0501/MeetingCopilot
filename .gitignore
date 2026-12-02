@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+
+# Test results
+TestResults/
+*.trx
+coverage*.xml
+
+# Local data and secrets (API keys are stored in Windows Credential Manager, never in files)
+*.db
+*.db-wal
+*.db-shm
+.env
+*.env
+appsettings.local.json
+.claude/settings.local.json
