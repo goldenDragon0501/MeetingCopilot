@@ -65,15 +65,20 @@ public class TurnAnalyzerTests
     [Fact]
     public void Model_router_uses_strong_tier_for_complex_and_detailed()
     {
-        var settings = new AiSettings { Provider = AiProviderKind.Anthropic };
+        var settings = new AiSettings { Provider = AiProviderKind.LocalEngine, LocalStrongModelFile = "strong.gguf" };
         var simple = TurnAnalyzer.Analyze("Are you available next week?", 900, true);
         var complex = TurnAnalyzer.Analyze("What database and cloud architecture would you use for the API integration?", 900, true);
 
         Assert.Equal(ModelTier.Fast, ModelRouter.ChooseTier(settings, ResponseKind.Standard, simple));
         Assert.Equal(ModelTier.Strong, ModelRouter.ChooseTier(settings, ResponseKind.Standard, complex));
         Assert.Equal(ModelTier.Strong, ModelRouter.ChooseTier(settings, ResponseKind.Detailed, simple));
-        Assert.Equal("claude-haiku-5-5", ModelRouter.ModelFor(settings, ModelTier.Fast));
-        Assert.Equal("claude-opus-5-5", ModelRouter.ModelFor(settings, ModelTier.Strong));
+        Assert.Equal(ModelCatalog.DefaultFastLlm.FileName, ModelRouter.ModelFor(settings, ModelTier.Fast));
+        Assert.Equal("strong.gguf", ModelRouter.ModelFor(settings, ModelTier.Strong));
+
+        // Without a strong model everything stays on the fast one.
+        settings.LocalStrongModelFile = string.Empty;
+        Assert.Equal(ModelTier.Fast, ModelRouter.ChooseTier(settings, ResponseKind.Detailed, complex));
+        settings.LocalStrongModelFile = "strong.gguf";
 
         settings.UseStrongModelForComplex = false;
         Assert.Equal(ModelTier.Fast, ModelRouter.ChooseTier(settings, ResponseKind.Detailed, complex));

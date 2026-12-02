@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.2.0 (2026-12-02)
+
+Open models only, a live draft while the customer speaks, and a conversation-style interface.
+
+### Changed
+
+- **100% open source, open models.**
+  - Speech recognition now runs on your computer with Whisper (whisper.cpp through Whisper.net, MIT).
+  - Answers come from open Qwen models (Apache 2.0) through the bundled llama.cpp server (MIT), or from your own
+    Ollama, llama.cpp, vLLM or LocalAI server.
+  - Removed Deepgram, the Anthropic SDK and the OpenAI cloud defaults. No API key is needed.
+  - Added LICENSE (MIT) and THIRD-PARTY-NOTICES.md.
+- **AI response area split in two.**
+  - Top half: a live draft written while the customer is still talking and refreshed as they add details, with a
+    live-understanding strip (what they are doing, the key sentence, budget, timeline and technology signals, topics,
+    and an end-of-turn meter).
+  - Bottom half: the final response, revealed with F8. An outdated draft is never published.
+- **Live transcript.** Speech flows into connected paragraphs instead of timestamped rows. The customer is on the
+  left and you are on the right. The newest words stay in view, with *Jump to live* after scrolling up.
+- **Tone.** Answers are formal yet conversational, with natural spoken rhythm. Follow-up questions are phrased the
+  way a native speaker asks them on a call.
+- **Layout.** Your self-view is a half-size tile on the left of a compact card, and the follow-up questions moved
+  under it in the left column.
+- **Look.** A lighter indigo theme with aurora gradients, glass panels, flowing wave lines and sparkles.
+- **Text size.** A window-wide scale (header A−/A+, Ctrl +/−/0, Ctrl + wheel), plus per-panel sizes, including the
+  follow-up questions.
+
+### Added
+
+- Model downloads in Settings: Whisper Tiny, Base and Small; Qwen2.5 0.5B and 1.5B; Qwen3 4B; llama.cpp CPU and
+  Vulkan. URLs are pinned.
+- Visual C++ runtime check with clear advice, because current llama.cpp builds need 14.40 or newer.
+- `--selftest-speech <wav> <out>` to verify the packaged speech engine.
+- Settings migration from 0.1: cloud providers switch to local ones; other preferences are kept.
+
+### Removed
+
+- `DeepgramStreamingSession`, `AnthropicProvider` and their keys. `uninstall.ps1 -RemoveData` still clears 0.1 keys.
+
+
 ## 0.1.0 (2026-12-02)
 
 First development release.

@@ -20,12 +20,12 @@ public class PredictiveEngineTests
         public readonly LatencyMetrics Metrics = new();
         public readonly PredictiveEngine Engine;
 
-        public Harness(TimeSpan? ttft = null, bool speculative = true)
+        public Harness(TimeSpan? ttft = null, bool speculative = true, bool live = false)
         {
             Store = new TranscriptStore(Time);
             Provider = new MockAiProvider { TimeToFirstToken = ttft ?? TimeSpan.Zero, PerTokenDelay = TimeSpan.Zero };
             Engine = new PredictiveEngine(Store, Buffer, Memory, () => Provider, new AiSettings(),
-                new PredictionSettings { SpeculativeGeneration = speculative }, Metrics, Time, tickInterval: TimeSpan.Zero);
+                new PredictionSettings { SpeculativeGeneration = speculative, LiveDrafting = live }, Metrics, Time, tickInterval: TimeSpan.Zero);
         }
 
         public async Task Say(params TranscriptUpdate[] updates)

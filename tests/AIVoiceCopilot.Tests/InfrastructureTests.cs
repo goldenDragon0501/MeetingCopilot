@@ -10,68 +10,6 @@ using AIVoiceCopilot.Infrastructure.Transcription;
 
 namespace AIVoiceCopilot.Tests;
 
-public class DeepgramParsingTests
-{
-    private static DeepgramStreamingSession Session(TranscriptionSettings? s = null) =>
-        new(Speaker.Customer, "test-key", s ?? new TranscriptionSettings(), new LatencyMetrics());
-
-    private static byte[] Results(string text, bool isFinal, bool speechFinal, double start, double duration) =>
-        Encoding.UTF8.GetBytes(
-            "{\"type\":\"Results\",\"channel_index\":[0,1]," +
-            $"\"duration\":{duration.ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
-            $"\"start\":{start.ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
-            $"\"is_final\":{(isFinal ? "true" : "false")},\"speech_final\":{(speechFinal ? "true" : "false")}," +
-            "\"channel\":{\"alternatives\":[{\"transcript\":\"" + text + "\",\"confidence\":0.97,\"languages\":[\"en\"],\"words\":[]}]}}");
-
-    [Fact]
-    public void Parses_interim_and_final_results_with_timestamps()
-    {
-        var s = Session();
-        var interim = s.Parse(Results("how would you", false, false, 1.0, 0.8))!;
-        var final = s.Parse(Results("How would you scale it?", true, true, 1.0, 1.6))!;
-
-        Assert.False(interim.IsFinal);
-        Assert.True(final.IsFinal);
-        Assert.True(final.SpeechFinal);
-        Assert.Equal(TimeSpan.FromSeconds(1.0), final.Start);
-        Assert.Equal(TimeSpan.FromSeconds(2.6), final.End);
-        Assert.Equal("en", final.Language);
-    }
-
-    [Fact]
-    public void Final_ending_before_last_delivered_final_is_dropped()
-    {
-        var s = Session();
-        Assert.NotNull(s.Parse(Results("first sentence", true, true, 0, 2)));
-        Assert.Null(s.Parse(Results("first sentence", true, true, 0, 2)));
-        Assert.NotNull(s.Parse(Results("second sentence", true, true, 2.1, 1.5)));
-    }
-
-    [Fact]
-    public void Utterance_end_becomes_text_less_speech_final_marker()
-    {
-        var u = Session().Parse(Encoding.UTF8.GetBytes("""{"type":"UtteranceEnd","channel":[0,1],"last_word_end":3.1}"""))!;
-        Assert.True(u.IsFinal);
-        Assert.True(u.SpeechFinal);
-        Assert.Equal(string.Empty, u.Text);
-    }
-
-    [Fact]
-    public void Metadata_messages_are_ignored() =>
-        Assert.Null(Session().Parse(Encoding.UTF8.GetBytes("""{"type":"Metadata","request_id":"x"}""")));
-
-    [Fact]
-    public void Url_contains_streaming_options_and_keyterms()
-    {
-        var uri = Session(new TranscriptionSettings { Language = "multi", Keyterms = { "Kubernetes", "Stripe" } }).BuildUri().ToString();
-        Assert.Contains("interim_results=true", uri);
-        Assert.Contains("language=multi", uri);
-        Assert.Contains("encoding=linear16", uri);
-        Assert.Contains("sample_rate=16000", uri);
-        Assert.Contains("keyterm=Kubernetes", uri);
-    }
-}
-
 public class OpenAiStreamingTests
 {
     private sealed class SseHandler(string body, HttpStatusCode status = HttpStatusCode.OK) : HttpMessageHandler
@@ -134,13 +72,6 @@ public class OpenAiStreamingTests
         });
         Assert.True(ex.Retryable);
     }
-
-    [Theory]
-    [InlineData("claude-opus-5-5", true)]
-    [InlineData("claude-sonnet-5-5", true)]
-    [InlineData("claude-haiku-5-5", false)]
-    public void Server_side_fallback_only_on_supported_claude_models(string model, bool expected) =>
-        Assert.Equal(expected, AnthropicProvider.SupportsServerFallback(model));
 }
 
 public class SessionRepositoryTests
@@ -185,13 +116,13 @@ public class SessionRepositoryTests
         try
         {
             var s = new Core.Settings.AppSettings();
-            s.Ai.Provider = AiProviderKind.Anthropic;
+            s.Ai.Provider = AiProviderKind.OpenAICompatible;
             s.Hotkeys.Reveal = "Ctrl+Shift+R";
             SettingsStore.Save(s, path);
             var json = File.ReadAllText(path);
             Assert.DoesNotContain("ApiKey", json, StringComparison.OrdinalIgnoreCase);
             var loaded = SettingsStore.Load(path);
-            Assert.Equal(AiProviderKind.Anthropic, loaded.Ai.Provider);
+            Assert.Equal(AiProviderKind.OpenAICompatible, loaded.Ai.Provider);
             Assert.Equal("Ctrl+Shift+R", loaded.Hotkeys.Reveal);
         }
         finally

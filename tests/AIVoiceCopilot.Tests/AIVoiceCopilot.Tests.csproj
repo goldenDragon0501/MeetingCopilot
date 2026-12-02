@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Assets/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\AIVoiceCopilot.Core\AIVoiceCopilot.Core.csproj" />
     <ProjectReference Include="..\..\src\AIVoiceCopilot.Infrastructure\AIVoiceCopilot.Infrastructure.csproj" />
   </ItemGroup>

@@ -1,121 +1,143 @@
 # Development status
 
-Last updated: 2026-12-02 · version 0.1.0
+Last updated: 2026-12-02 · version 0.2.0
 
-This file distinguishes what has been **implemented and verified on this machine** from what has been
-**implemented but not verified**, and what is **not done**. Nothing here is claimed beyond what was run.
+This file separates three things:
+
+- what is **implemented and verified on this machine**;
+- what is **implemented but not verified**;
+- what is **not done**.
+
+Nothing here is claimed beyond what was run.
 
 ## Test environment
 
-- Windows Server 2025 Datacenter, x64, 6 logical CPUs, 1280×800 remote desktop session.
-- One audio endpoint: "Jump Desktop Virtual Speaker". No microphone.
-- .NET SDK 10.0.404 (installed per user for this work). No Visual Studio installed; built with the `dotnet` CLI.
-- No Deepgram, Anthropic or OpenAI API keys were available.
+- Windows Server 2025 Datacenter, x64, 6 logical CPUs (AVX2, no AVX-512), 12 GB RAM, no GPU, 1280×800 remote session.
+- One audio endpoint ("Jump Desktop Virtual Speaker"). No microphone.
+- .NET SDK 10.0.404. Built with the `dotnet` CLI.
+- Microsoft Visual C++ runtime **14.34** (older than the 14.40 that current llama.cpp builds need; see below).
 - No meeting applications installed (Chrome only).
+
+## What changed in 0.2.0
+
+| Request | Status |
+|---|---|
+| Transcript as continuous sentences, not split by timestamps | **Done, verified** (UI snapshots, `TranscriptFlow` tests). Paragraphs per speaker; one time label per paragraph. |
+| Newest text stays visible when the transcript overflows | **Done.** Auto-follow with *Jump to live* after scrolling up. Verified in snapshots with short transcripts; long scrolling was not exercised with real speech. |
+| Host speech on the opposite side | **Done, verified in simulation** (customer left, you right). Live microphone transcription was not tested: there is no microphone on this machine. |
+| Responses generated in real time while the customer speaks; draft uses half of the area; F8 reveals the final answer below | **Done, verified** with the offline mock (engine tests, UI simulation). Not verified with a real local model (see the open items). |
+| Formal yet conversational tone; natural follow-up questions | **Done** in the system prompt and the offline mock. Real model output was not observed. |
+| Interface reflects real-time understanding | **Done, verified:** live headline, focus sentence, signal chips, key terms and an end-of-turn meter. |
+| Open models only; 100% open-source components | **Done.** Deepgram, Anthropic and the OpenAI cloud defaults were removed. Whisper (MIT) and Qwen (Apache 2.0) run through whisper.cpp and llama.cpp (MIT). The project is MIT-licensed. See THIRD-PARTY-NOTICES.md. |
+| Adjustable font sizes | **Done:** window-wide text scale plus per-panel sizes for the answer, transcript and follow-ups. |
+| Host video on the left at half size; follow-up layout adjusted | **Done, verified** in snapshots. Your self-view is a half-width 16:9 tile in a compact card under the customer video, with the follow-up questions below it. |
+| Less dark, more artistic interface | **Done, verified** in snapshots: lighter indigo palette, aurora gradients, glass panels, wave lines and sparkles. |
 
 ## Build and tests
 
 - `dotnet build AIVoiceCopilot.sln`: 0 errors, 0 warnings.
-- `dotnet test`: **73 passed, 0 failed**. The suite was also run three consecutive times to check timing stability.
+- `dotnet test`: **90 passed, 0 failed**.
 
 | Area | Tests |
 |---|---|
-| Transcript store and dedupe | 12 (interim replace, final promotion, duplicate and replayed finals, speaker separation, revisions, edit, search, normalisation) |
-| Turn analysis and invalidation | 11 (questions in English and Spanish, continuation, mid-utterance penalty, greeting, complexity, filler vs new requirement, model routing) |
-| Response parsing and prompt | 7 (exactly-two enforcement, partial-tag streaming, numbering, missing wrapper, prompt ordering) |
-| Response buffer | 9 (hidden until reveal, instant publish, streaming reveal, stale rejection, cancellation, supersede, invalid response, hide and reshow, revealed draft keeps streaming) |
-| Predictive engine (integration, offline provider, manual clock) | 11 (speculation hidden, F8 makes no new request, invalidate and regenerate, filler keeps draft, outdated never revealed, F8 miss path, same final processed once, user speech, pause, silence trigger, F9/F10) |
+| Transcript store and dedupe | 12 |
+| Transcript paragraphs (`TranscriptFlow`) | 2 (same-speaker flow, alternating sides, withdrawn interim) |
+| Turn analysis, invalidation, routing | 11 |
+| Live understanding | 2 |
+| Response parsing and prompt | 7 + 1 (reasoning block stripped) |
+| Response buffer | 9 + 1 (live draft streams before reveal; final stays hidden) |
+| Predictive engine | 11 + 2 (live draft starts mid-sentence; refresh pacing; F8 never publishes an outdated live draft) |
+| Streaming speech segmentation (fake recognizer) | 10 (interims and one final, silence, falling behind, noise, long monologue, annotations, context sizing) |
+| **Real Whisper recognition** | 1 (9.5 s text-to-speech clip → exact transcript) |
+| Local engine and OpenAI-compatible client | 5 (server arguments, no key sent, thinking disabled, `/no_think` for Qwen3, open-license catalog) |
+| Settings migration from 0.1 | 1 |
 | Memory, knowledge, metrics, audio math | 8 |
-| Infrastructure | 12 (Deepgram message parsing, URL, replay suppression; OpenAI SSE streaming and retryable 429; refusal-fallback model gating; SQLite upsert and delete; settings round trip) |
-| Real WASAPI on host | 3 (device discovery; device loopback reaches Capturing and stops; process loopback activation reaches Capturing) |
+| OpenAI-compatible SSE streaming, SQLite, settings round trip | 5 |
+| Real WASAPI on host | 3 |
 
-## Phase status
+## Measured
 
-| Phase | Status |
+**Speech recognition**: Whisper Base q5_1 on the 6-vCPU test CPU.
+
+| Measurement | Result |
 |---|---|
-| 1. Environment and UI | **Done, verified.** Three-column layout, theme, resizable splitters, presets, mock conversation, interactive reveal simulation. Verified by rendering the real window (see `docs/screenshots`). |
-| 2. Audio | **Implemented. Activation verified on real hardware.** Process loopback, device loopback, microphone, gate, echo guard, reconnection. Capture reached `Capturing` on the virtual speaker and in process-loopback mode. Captured audio *content* was not verified: nothing was playing, and no test tone was played on the remote session. Recovery after unplugging a device was not exercised (no physical devices). |
-| 3. Transcription | **Implemented. Protocol handling unit-tested. Not verified against the live Deepgram service** (no key). Customer-only display and duplicate prevention are verified. Multilingual input is only configured (`language=multi`), not tested with real speech. |
-| 4. AI | **Implemented.** The OpenAI-compatible streaming path is tested against recorded SSE. The Anthropic provider compiles against the official SDK (13.16.0) but **was not called live** (no key). Memory and the exactly-two-follow-ups rule are tested. |
-| 5. Predictive processing | **Done, verified offline** (tests, benchmark scenarios, UI simulation). |
-| 6. Universal integration | **Partly done.** Window discovery rules for Zoom, Teams, Meet, Discord, Telegram, WhatsApp, Workana, Skype, Slack and Webex; DWM live video; crop presets; side-by-side arrangement; global hotkeys with conflict reporting. **Not tested with any real meeting app** (none installed, no calls). DWM thumbnail placement was not visually verified, because snapshot mode renders the visual tree, which does not include compositor thumbnails. |
-| 7. Optimization | **Local pipeline benchmarked** (below). Provider latency, CPU and RAM under a real call, and provider benchmarking (speed, quality, cost) are **not measured**: they need keys and real calls. |
-| 8. Distribution | **Done, verified.** Self-contained single-file win-x64 exe (73.6 MB, zip 67.8 MB). The zip was extracted, `install.ps1` run, the installed exe ran its verification, and `uninstall.ps1` removed everything. The installer is a PowerShell script, not MSI or MSIX. |
+| Model load | 0.4–0.6 s |
+| 9.5 s clip, full 30 s encoder window | 4.1–4.8 s |
+| 9.5 s clip, encoder context sized to the audio (what the app uses) | 1.9–2.4 s |
+| Packaged exe self-test (`--selftest-speech`) | 4 finals, 2.4 s for 9.5 s of audio |
 
-## Measured performance
+The packaged self-test produced these finals, which are word-for-word the spoken text:
 
-Release build, offline (no network), from `tools/AIVoiceCopilot.Benchmarks`. Full output is in
-`docs/benchmarks/2026-12-02-benchmarks.txt`.
+- "Hi."
+- "Thanks for joining."
+- "We need a dashboard that shows real-time sales data."
+- "How long would it take to build the first version?"
+
+Live passes on this CPU cost about 1–2 s each, so the transcript updates about every 1.5–2.5 s while someone talks.
+Faster CPUs, or Whisper Tiny, update more often.
+
+**Local pipeline** (offline, from `docs/benchmarks/2026-12-02-benchmarks-v0.2.txt`):
 
 | Measurement | P50 | P95 | P99 |
 |---|---|---|---|
-| F8 reveal of a prepared response (buffer) | 2.1 µs | 3.7 µs | 13.8 µs |
-| F8 command → content visible (engine, excludes WPF render) | 36 µs | 97 µs | 0.55 ms |
-| Final transcript → hidden Ready (mock provider, no network) | 0.26 ms | 0.66 ms | 0.94 ms |
-| Transcript apply (interim + final with dedupe) | 14 µs | 79 µs | 166 µs |
-| Turn analysis | 8 µs | 12 µs | 36 µs |
-| Prompt build with 30-turn memory | 76 µs | 115 µs | 312 µs |
+| F8 reveal of a prepared response (buffer) | 2.4 µs | 4.7 µs | 17.7 µs |
+| F8 command → content visible (engine) | 32 µs | 127 µs | 0.60 ms |
+| Final transcript → hidden Ready (mock, no network) | 0.38 ms | 0.97 ms | 2.2 ms |
 
-The F8 publication target (10–50 ms) is met by a wide margin in-process. A WPF frame (about 16 ms at 60 Hz) still
-has to be added before pixels change.
+**UI simulation** (`docs/benchmarks/2026-12-02-ui-simulation-metrics-v0.2.csv`):
 
-In the app's simulation run (`docs/benchmarks/2026-12-02-ui-simulation-metrics.csv`):
+- F8 reveal: P50 0.21 ms (two reveals, both buffer hits);
+- 10 AI requests and 7 invalidated drafts for the scripted 4-question call (0.1 made 4 and 1). This is the expected
+  cost of live drafting, which refreshes the draft while the customer is still talking.
 
-- `reveal.f8_latency_ms`: P50 0.20 ms, max 2.05 ms (2 reveals, both buffer hits);
-- 4 AI requests and 1 invalidation for a 4-question scripted call;
-- 1 injected duplicate final blocked.
+## Not verified, and why
 
-The mock time-to-first-token (380 ms) is a configured delay, **not** a provider measurement.
+1. **Answers from a real local model.** The llama.cpp path is implemented and unit-tested (server arguments, request
+   body, streaming parser, process lifetime code), but no real model answer was observed on this machine, for two
+   reasons:
+   - An in-process attempt with LLamaSharp (0.25 and 0.30) crashed with an access violation while initialising the
+     native library. This matches the known incompatibility between new llama.cpp builds and Visual C++ runtimes
+     older than 14.40; this machine has 14.34. The app now detects this and tells the user which update to install.
+   - Running the downloaded `llama-server.exe` directly was not permitted by this environment's automation policy,
+     and installing Ollama was blocked the same way.
 
-Speculation scenarios (offline):
-
-| Scenario | Requests | Invalidations | Correct content on F8 |
-|---|---|---|---|
-| Single question | 1 | 0 | yes |
-| Question then filler | 1 | 0 | yes |
-| Question then new requirement | 2 | 1 | yes |
-| Statement then question | 2 | 1 | yes |
-
-**Not yet measured:** audio capture latency on real audio, speech-to-text latency, real model time to first token
-and completion latency, incorrect-prediction rate on real calls, and CPU/RAM during a live call. The app measures
-and displays these (performance panel) once live keys are configured.
-
-## Known limitations and open items
-
-1. **Reference image.** The prompt referred to an attached reference image, but none was provided. The UI follows
-   the written specification (palette, layout, proportions, controls). It should be compared against the image
-   and adjusted.
-2. **Live providers not exercised.** Deepgram, Claude and OpenAI calls need keys. The OpenAI default model IDs
-   (`gpt-5-mini` / `gpt-5`) are placeholders.
-3. **Meeting apps.** Per-platform validation (Meet, Workana, Discord, Telegram, Zoom, Teams, WhatsApp) has not been
-   done. Video tiles are isolated with crop presets, so the right preset depends on each app's layout. An
-   interactive region picker would be better.
-4. **Deepgram Flux** (English turn-detection model) and **OpenAI realtime transcription** are not implemented.
-   The `ITranscriptionSession` interface is ready for them.
-5. **Parallel multi-model generation** is not implemented. By design only one model runs per request until
-   benchmarks justify more.
-6. **Prompt caching.** The Claude system prompt carries a cache breakpoint, but it is shorter than the minimum
-   cacheable prefix, so it will not cache until the profile and knowledge content are moved into the cached
-   prefix.
-7. **External meeting controls** (mute or leave in the meeting app) are intentionally not provided: no supported
-   integration exists. Ending the AI session never touches the call.
-8. **Code signing.** The exe is unsigned, so SmartScreen may warn on first run.
+   Therefore the following are **untested**:
+   - time to first token, answer quality and tone from Qwen;
+   - how often live drafts finish before the next refresh on a CPU.
+2. **Live meeting audio.** Whisper was verified on a WAV file, both in-process and in the packaged exe. Capture from
+   a real meeting app was not, because there was no call and no audio playing. Microphone transcription was not
+   tested because there is no microphone.
+3. **Meeting apps and DWM video placement.** These are unchanged from 0.1 and were still not tested with real
+   meeting apps.
+4. **GPU (Vulkan) engine.** It can be downloaded from Settings, but was not tested because there is no GPU.
 
 ## Local Windows validation procedure
 
 On a Windows 10 2004+ or 11 PC with speakers or a headset:
 
-1. Install from the zip (see README), start the app and click **Run simulation**. Press F8 when the pill shows
-   *Ready*, then try F9, F10 and F11.
-2. Settings: add Deepgram and Anthropic (or OpenAI) keys, choose application capture, and select the meeting app.
-3. Start a test call (for example a second device joined to Meet, Zoom or Teams). Link the meeting window, set the
-   crop presets, and click **Start AI session**.
-4. Check that:
-   - only the other party's words appear;
-   - answers become *Ready* before you press F8;
-   - F8 shows them instantly;
-   - adding new requirements before F8 changes the answer.
-5. Open **Performance details** and record P50/P95/P99 for `stt.final_latency_ms`, `ai.time_to_first_token_ms`,
-   `ai.complete_ms` and `reveal.f8_latency_ms`, plus the buffer availability rate.
-6. Unplug or switch the output device mid-call, and confirm capture resumes (status pill shows *Reconnecting*,
-   then *Connected*).
+1. Install from the zip and click **Run simulation**. Watch the live draft fill the top half, press F8 for the final
+   answer below, and try Ctrl + / Ctrl − for text size.
+2. Settings:
+   - **Speech** → download Whisper Base;
+   - **AI** → download Qwen2.5 1.5B Instruct;
+   - if a Visual C++ warning is shown, install the redistributable it links to.
+3. Join a test call (for example, a second device in Meet, Zoom or Teams). Link the meeting window, select the
+   meeting app under **Audio**, turn on the microphone, and start the AI session.
+4. Check:
+   - the customer's words flow on the left and yours on the right;
+   - the live draft appears while the customer is still talking and updates when they add details;
+   - F8 shows the final answer for the full question;
+   - the follow-up questions sound natural.
+5. Open **Performance details** and record P50/P95/P99 for `stt.final_latency_ms` (recognition time),
+   `ai.time_to_first_token_ms`, `ai.complete_ms` and `reveal.f8_latency_ms`.
+6. On a slow PC, raise *Live draft refresh* (Settings → Assistant) to 3000 ms, or use Whisper Tiny and Qwen2.5 0.5B.
+
+## Known limitations and open items
+
+1. Whisper is not a streaming model. Interim text is produced by re-recognising the utterance, so live text lags
+   about one recognition pass behind speech, and CPU use is high while people talk.
+2. Live drafting multiplies model requests. Most are cancelled early, but on a CPU-only PC each refresh still costs
+   prompt processing.
+3. The reference image mentioned in the original specification was never provided. The look follows the written
+   requests.
+4. The executable is unsigned, so SmartScreen may warn on first run.

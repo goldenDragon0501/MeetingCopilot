@@ -1,0 +1,6 @@
+[  1.10s] simulation started
+[  4.23s] live draft visible: True; final visible: False; understanding: Greeting you []
+[  4.79s] buffer Ready: True; final response shown before F8: False; transcript paragraphs: 1
+[  5.38s] after F8: visible=True, follow-ups=[To get us started, what prompted you to look for help with this right now?] [And what would a great outcome from today's call look like for you?]
+[ 25.00s] second turn Ready: True
+[ 30.18s] detailed answer length: 527 chars

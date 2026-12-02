@@ -1,0 +1,13 @@
+metric,count,p50_ms,p95_ms,p99_ms,max_ms
+ai.complete_ms,3,2282.039,3945.868,3945.868,3945.868
+ai.time_to_first_token_ms,10,380.962,405.732,405.732,405.732
+reveal.f8_latency_ms,2,0.206,2.646,2.646,2.646
+turn.end_detection_ms,9,70.654,339.521,339.521,339.521
+
+ai.input_tokens,1760
+ai.output_tokens,376
+ai.requests,10
+buffer.invalidations,7
+buffer.reveal_hit,2
+stt.duplicates_ignored,1
+duplicates_blocked_store,1
