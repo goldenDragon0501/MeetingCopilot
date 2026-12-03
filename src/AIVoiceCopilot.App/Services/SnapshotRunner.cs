@@ -40,7 +40,7 @@ public sealed class SnapshotRunner(MainWindow window, MainViewModel vm, SessionC
 
             // Wait for the first prepared (hidden) response.
             var ready = await WaitFor(() => session.Buffer.State == BufferState.Ready, TimeSpan.FromSeconds(40));
-            Log(sw, $"buffer Ready: {ready}; final response shown before F8: {vm.HasResponse}; transcript paragraphs: {vm.Transcript.Count}");
+            Log(sw, $"buffer Ready: {ready}; final response shown before F8: {vm.HasResponse}; transcript lines: {vm.Transcript.Count}");
             await Task.Delay(300);
             await Save("2-ready-hidden");
 
@@ -64,6 +64,30 @@ public sealed class SnapshotRunner(MainWindow window, MainViewModel vm, SessionC
             await Task.Delay(300);
             await Save("5-detailed");
             Log(sw, $"detailed answer length: {vm.ResponseText.Length} chars");
+
+            // Clear entire conversation while an answer is being generated and the simulated customer keeps talking.
+            vm.Send(EngineCommand.Force);
+            await WaitFor(() => session.Buffer.State == BufferState.Generating, TimeSpan.FromSeconds(3));
+            var linesBefore = vm.Transcript.Count;
+            var generatingAtClear = session.Buffer.State == BufferState.Generating;
+            var clearedThrough = session.Store.LastIssuedId;
+            await vm.ClearConversationAsync();
+            Log(sw, $"clear during generation={generatingAtClear}: transcript {linesBefore} → {vm.Transcript.Count} lines, final visible={vm.HasResponse}, live='{vm.LiveText}', follow-ups=[{vm.FollowUp1}][{vm.FollowUp2}], memory turns={session.Memory.Turns.Count}");
+            await Save("6-cleared");
+            await Task.Delay(2500);
+            var reappeared = vm.Transcript.Count(l => l.SegmentId <= clearedThrough);
+            Log(sw, $"2.5 s after clear: old lines shown again={reappeared}, new lines={vm.Transcript.Count}, session still running={vm.IsSessionActive}, final visible={vm.HasResponse}");
+
+            // Larger text (text zoom).
+            vm.ZoomInCommand.Execute(null);
+            vm.ZoomInCommand.Execute(null);
+            vm.ZoomInCommand.Execute(null);
+            vm.TranscriptFontUpCommand.Execute(null);
+            vm.TranscriptFontUpCommand.Execute(null);
+            await WaitFor(() => vm.HasLive, TimeSpan.FromSeconds(15));
+            await Task.Delay(600);
+            Log(sw, $"text zoom {vm.TextScaleText}, transcript {vm.TranscriptFontSize}px");
+            await Save("7-text-zoom");
         }
         catch (Exception ex)
         {

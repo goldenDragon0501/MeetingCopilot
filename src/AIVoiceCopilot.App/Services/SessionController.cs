@@ -275,6 +275,7 @@ public sealed class SessionController : IAsyncDisposable
                 var lastSpeech = 0L;
                 await foreach (var chunk in raw.Reader.ReadAllAsync(ct))
                 {
+                    AddFedAudio(speaker, chunk.DurationMs);
                     if (speaker == Speaker.Customer) _gate.ObserveCustomer(chunk);
                     var mute = speaker == Speaker.Customer && !CustomerAudioEnabled;
                     if (mute || _gate.ShouldSilence(chunk)) Array.Clear(chunk.Pcm, 0, chunk.Length);
@@ -438,6 +439,56 @@ public sealed class SessionController : IAsyncDisposable
         Memory.Clear();
         Buffer.Clear();
         _savedDrafts.Clear();
+        lock (_fedAudioMs) _fedAudioMs.Clear();
+    }
+
+    // ------------------------------------------------------------------ clear conversation
+
+    /// <summary>Per channel: milliseconds of audio handed to speech recognition in this session (its stream clock).</summary>
+    private readonly Dictionary<Speaker, double> _fedAudioMs = new();
+
+    private void AddFedAudio(Speaker speaker, double ms)
+    {
+        lock (_fedAudioMs) _fedAudioMs[speaker] = _fedAudioMs.GetValueOrDefault(speaker) + ms;
+    }
+
+    /// <summary>
+    /// "Clear entire conversation": works at any moment (customer speaking, recognition or generation running, an
+    /// answer waiting for F8). Deletes the transcript, partial text, live and final responses, follow-ups, the
+    /// conversation memory, pending generations and duplicate-detection state, and the stored records of this
+    /// session. Capture, speech recognition, the loaded model, settings, knowledge and devices keep running, so
+    /// listening continues immediately. Audio captured before the clear can never reappear as transcript.
+    /// </summary>
+    public async Task<long> ClearConversationAsync()
+    {
+        Dictionary<Speaker, TimeSpan> boundary;
+        lock (_fedAudioMs) boundary = _fedAudioMs.ToDictionary(kv => kv.Key, kv => TimeSpan.FromMilliseconds(kv.Value));
+        // Nothing more is written to the stored session being deleted.
+        var stored = _storedSessionId;
+        _storedSessionId = 0;
+        long clearedThrough;
+        if (Engine is { } engine) clearedThrough = await engine.ClearConversationAsync(boundary);
+        else
+        {
+            Store.Clear();
+            Memory.Clear();
+            Buffer.Clear();
+            clearedThrough = Store.LastIssuedId;
+        }
+        lock (_savedDrafts) _savedDrafts.Clear();
+
+        // Stored records of the cleared conversation are deleted; what follows is stored as a new session.
+        if (_repository is not null && stored != 0)
+        {
+            try
+            {
+                await Task.Delay(50); // an insert issued just before the clear lands first, so it is deleted too
+                await _repository.DeleteSessionAsync(stored);
+                if (Mode != SessionMode.Idle) await StartPersistenceAsync();
+            }
+            catch (Exception ex) { Notice?.Invoke("Could not delete the stored conversation: " + ex.Message); }
+        }
+        return clearedThrough;
     }
 
     // ------------------------------------------------------------------ optional persistence

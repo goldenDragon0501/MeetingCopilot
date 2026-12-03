@@ -4,6 +4,17 @@
 
 ### Added
 
+- **Clear conversation** button in the transcript header. It works at any moment: while the customer speaks, while
+  recognition or generation runs, or with an answer waiting for F8. It clears:
+  - the transcript and partial text;
+  - the live and final responses and both follow-up questions;
+  - the conversation memory, running generations and duplicate-detection state;
+  - the stored records of the session.
+
+  Capture, speech recognition, the loaded model, settings and knowledge keep running. Speech captured before the
+  clear is cut off by its audio position, so late or buffered recognition cannot bring deleted words back.
+- **Text zoom up to 200%** (header A−/A+, Ctrl +/−, Ctrl + mouse wheel), plus separate text size buttons for the
+  live/final response, the transcript and the follow-up questions.
 - **Call modes**, selected in the header, next to the layout:
   - **Video call:** the 0.4 behaviour.
   - **Voice call:** meeting app audio, video panels released.
@@ -14,6 +25,22 @@
   F8 publication, the two follow-up questions, duplicate and staleness checks work the same in every mode.
 
 ### Changed
+
+- **Layout corrections:**
+  - The center column is split into **Live AI Response** (always visible, streamed while the customer speaks) and
+    **Final Response** (hidden until F8 or Reveal), with a drag handle to resize them.
+  - The "hearing" line, keyword chips and turn meter are removed.
+  - Action bar: Reveal, Copy, Regenerate, Hide.
+- **Customer transcript:**
+  - Plain text on the panel, one line per sentence and a thin rule after each finished one.
+  - The partial text updates the current line in place.
+  - Customer speech only.
+  - No bubbles, timestamps, speaker labels, search box or waveform.
+- **Auto-scroll:** the newest text always stays in view in the transcript, the live response and the final response.
+- **The audio connection** is shown in the bottom bar.
+- **An outdated final answer is hidden:** when a new inquiry from the customer starts a new draft, the published
+  answer disappears. The answer to the new inquiry appears only on a new F8, never by itself. A short "ok" alone does
+  not hide it.
 
 - **Prompt order:** the instructions now come before the customer's words, with a one-line reminder after them. A
   draft restarted while the customer keeps talking re-reads about 25 prompt tokens instead of about 45.

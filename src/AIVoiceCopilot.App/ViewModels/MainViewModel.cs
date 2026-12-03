@@ -19,8 +19,8 @@ public sealed class MainViewModel : ObservableObject
 {
     private readonly SessionController _session;
     private readonly Dispatcher _ui;
-    private readonly TranscriptFlow _flow = new();
-    private readonly Dictionary<long, TranscriptBlockViewModel> _blocks = new();
+    private readonly Dictionary<long, TranscriptLineViewModel> _lines = new();
+    private long _clearedThroughId; // segments up to this id belong to a cleared conversation
     private readonly DispatcherTimer _clock;
     private readonly Stopwatch _sessionTime = new();
     private TimeSpan _lastCpu;
@@ -31,9 +31,7 @@ public sealed class MainViewModel : ObservableObject
         _session = session;
         _ui = Application.Current.Dispatcher;
 
-        Transcript = new ObservableCollection<TranscriptBlockViewModel>();
-        TranscriptView = CollectionViewSource.GetDefaultView(Transcript);
-        TranscriptView.Filter = FilterTranscript;
+        Transcript = new ObservableCollection<TranscriptLineViewModel>();
 
         _session.Store.Changed += c => _ui.InvokeAsync(() => OnTranscriptChanged(c), DispatcherPriority.Normal);
         _session.Buffer.StateChanged += s => _ui.InvokeAsync(() => BufferState = s, DispatcherPriority.Normal);
@@ -58,21 +56,22 @@ public sealed class MainViewModel : ObservableObject
         CopyResponseCommand = new RelayCommand(() => Copy(ResponseText), () => HasResponse);
         CopyFollowUpCommand = new RelayCommand(p => Copy(p as string), p => !string.IsNullOrEmpty(p as string));
         ToggleExpandCommand = new RelayCommand(() => ResponseExpanded = !ResponseExpanded);
-        FontUpCommand = new RelayCommand(() => ResponseFontSize = Math.Min(40, ResponseFontSize + 2));
+        FontUpCommand = new RelayCommand(() => ResponseFontSize = Math.Min(48, ResponseFontSize + 2));
         FontDownCommand = new RelayCommand(() => ResponseFontSize = Math.Max(12, ResponseFontSize - 2));
-        TranscriptFontUpCommand = new RelayCommand(() => TranscriptFontSize = Math.Min(30, TranscriptFontSize + 1));
+        TranscriptFontUpCommand = new RelayCommand(() => TranscriptFontSize = Math.Min(40, TranscriptFontSize + 1));
         TranscriptFontDownCommand = new RelayCommand(() => TranscriptFontSize = Math.Max(10, TranscriptFontSize - 1));
         StartLiveCommand = new RelayCommand(async () => await StartLiveAsync(), () => !IsSessionActive);
         StartSimulationCommand = new RelayCommand(async () => await StartSimulationAsync());
         EndSessionCommand = new RelayCommand(async () => await EndSessionAsync(), () => IsSessionActive);
-        CommitEditCommand = new RelayCommand(p => CommitEdit(p as TranscriptBlockViewModel));
-        CancelEditCommand = new RelayCommand(p => { if (p is TranscriptBlockViewModel t) t.IsEditing = false; });
-        ZoomInCommand = new RelayCommand(() => TextScale = Math.Min(1.5, Math.Round(TextScale + 0.05, 2)));
+        CommitEditCommand = new RelayCommand(p => CommitEdit(p as TranscriptLineViewModel));
+        CancelEditCommand = new RelayCommand(p => { if (p is TranscriptLineViewModel t) t.IsEditing = false; });
+        BeginEditCommand = new RelayCommand(p => (p as TranscriptLineViewModel)?.BeginEdit());
+        ClearConversationCommand = new RelayCommand(async () => await ClearConversationAsync());
+        ZoomInCommand = new RelayCommand(() => TextScale = Math.Min(2.0, Math.Round(TextScale + 0.05, 2)));
         ZoomOutCommand = new RelayCommand(() => TextScale = Math.Max(0.85, Math.Round(TextScale - 0.05, 2)));
         ZoomResetCommand = new RelayCommand(() => TextScale = 1.0);
-        FollowUpFontUpCommand = new RelayCommand(() => FollowUpFontSize = Math.Min(28, FollowUpFontSize + 1));
+        FollowUpFontUpCommand = new RelayCommand(() => FollowUpFontSize = Math.Min(36, FollowUpFontSize + 1));
         FollowUpFontDownCommand = new RelayCommand(() => FollowUpFontSize = Math.Max(11, FollowUpFontSize - 1));
-        ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
         DeleteSessionCommand = new RelayCommand(async () => await DeleteSessionAsync());
 
         _clock = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => OnClock(), _ui);
@@ -110,6 +109,12 @@ public sealed class MainViewModel : ObservableObject
     private readonly Dictionary<string, (string Detail, HealthLevel Level)> _health = new();
     public string HealthDetails => string.Join("\n", _health.Select(h => $"{h.Key}: {h.Value.Detail}"));
 
+    /// <summary>Status bar: what the customer audio is connected to (moved out of the left column).</summary>
+    public string AudioStatusText =>
+        Settings.CallMode == CallMode.Text ? "Text mode: not listening"
+        : _health.TryGetValue("Audio", out var a) ? $"Audio: {a.Detail}"
+        : $"Audio: {CallModes.Label(Settings.CallMode)} · not capturing";
+
     public string ProfileInitials => Settings.Ui.ProfileInitials;
 
     public IReadOnlyList<string> Layouts { get; } = new[] { "Balanced", "Focus AI", "Video focus", "Transcript focus" };
@@ -134,6 +139,7 @@ public sealed class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(IsTextMode));
             OnPropertyChanged(nameof(ShowsVideo));
             OnPropertyChanged(nameof(CallModeHint));
+            OnPropertyChanged(nameof(AudioStatusText));
             CallModeChanged?.Invoke(mode);
             SaveSettings();
         }
@@ -234,12 +240,6 @@ public sealed class MainViewModel : ObservableObject
 
     // ---- live draft (top half): written while the customer is still speaking
 
-    public bool ShowLiveDraft
-    {
-        get => Settings.Ui.ShowLiveDraft;
-        set { Settings.Ui.ShowLiveDraft = value; OnPropertyChanged(); }
-    }
-
     private DraftSnapshot? _live;
     private string _liveText = string.Empty;
     public string LiveText { get => _liveText; private set => Set(ref _liveText, value); }
@@ -294,7 +294,7 @@ public sealed class MainViewModel : ObservableObject
     private void RefreshFollowUps()
     {
         var source = _draft is not null && _draft.FollowUps.Count > 0 ? _draft
-            : ShowLiveDraft && _live is not null && _live.State != BufferState.Invalidated ? _live : null;
+            : _live is not null && _live.State != BufferState.Invalidated ? _live : null;
         FollowUp1 = source is { FollowUps.Count: > 0 } ? source.FollowUps[0] : string.Empty;
         FollowUp2 = source is { FollowUps.Count: > 1 } ? source.FollowUps[1] : string.Empty;
         FollowUpsArePreview = source is { FollowUps.Count: > 0 } && !ReferenceEquals(source, _draft);
@@ -306,7 +306,7 @@ public sealed class MainViewModel : ObservableObject
     public double TextScale
     {
         get => Settings.Ui.TextScale <= 0 ? 1 : Settings.Ui.TextScale;
-        set { Settings.Ui.TextScale = Math.Clamp(value, 0.85, 1.5); OnPropertyChanged(); OnPropertyChanged(nameof(TextScaleText)); }
+        set { Settings.Ui.TextScale = Math.Clamp(value, 0.85, 2.0); OnPropertyChanged(); OnPropertyChanged(nameof(TextScaleText)); }
     }
     public string TextScaleText => $"{TextScale * 100:0}%";
 
@@ -341,19 +341,10 @@ public sealed class MainViewModel : ObservableObject
         ResponseMeta = $"{kind} · {d.Model}";
     }
 
-    // ------------------------------------------------------------------ transcript (right)
+    // ------------------------------------------------------------------ transcript (right): customer speech only
 
-    public ObservableCollection<TranscriptBlockViewModel> Transcript { get; }
-    public ICollectionView TranscriptView { get; }
-
-    private string _searchText = string.Empty;
-    public string SearchText { get => _searchText; set { if (Set(ref _searchText, value)) TranscriptView.Refresh(); } }
-
-    public bool ShowUserSpeech
-    {
-        get => Settings.Ui.ShowUserSpeechInTranscript;
-        set { Settings.Ui.ShowUserSpeechInTranscript = value; OnPropertyChanged(); TranscriptView.Refresh(); }
-    }
+    /// <summary>One line per customer sentence; the partial transcription updates the last line in place.</summary>
+    public ObservableCollection<TranscriptLineViewModel> Transcript { get; }
 
     public string CustomerName
     {
@@ -371,55 +362,86 @@ public sealed class MainViewModel : ObservableObject
     private double _transcriptFontSize;
     public double TranscriptFontSize { get => _transcriptFontSize == 0 ? Settings.Ui.TranscriptFontSize : _transcriptFontSize; set { if (Set(ref _transcriptFontSize, value)) Settings.Ui.TranscriptFontSize = value; } }
 
-    public bool ShowWaveform { get => Settings.Ui.ShowWaveform; set { Settings.Ui.ShowWaveform = value; OnPropertyChanged(); } }
-
     private int _duplicatesBlocked;
     public int DuplicatesBlocked { get => _duplicatesBlocked; private set => Set(ref _duplicatesBlocked, value); }
 
+    /// <summary>Raised for every visible transcript change, partial text included (the view scrolls to the end).</summary>
     public event Action? TranscriptAppended;
 
-    private bool FilterTranscript(object o)
-    {
-        var t = (TranscriptBlockViewModel)o;
-        if (t.IsEmpty) return false;
-        if (!ShowUserSpeech && t.Speaker == Speaker.User) return false;
-        return string.IsNullOrWhiteSpace(SearchText) || t.Text.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>Segments are merged into flowing paragraphs per speaker (customer left, you right).</summary>
     private void OnTranscriptChanged(TranscriptChange c)
     {
-        var result = _flow.Apply(c);
-        if (result is not { } r) return;
-        if (r.IsNew)
+        var s = c.Segment;
+        // Customer speech only; segments of a cleared conversation never come back (late notifications included).
+        if (s is null || s.Speaker != Speaker.Customer || s.Id <= _clearedThroughId) return;
+        var withdrawn = c.Kind == TranscriptChangeKind.InterimRemoved || string.IsNullOrWhiteSpace(s.Text);
+        if (_lines.TryGetValue(s.Id, out var line))
         {
-            var name = r.Block.Speaker == Speaker.Customer ? (r.Block.SpeakerLabel ?? CustomerName) : "You";
-            var vm = new TranscriptBlockViewModel(r.Block, name);
-            _blocks[r.Block.Id] = vm;
-            Transcript.Add(vm);
+            if (withdrawn)
+            {
+                _lines.Remove(s.Id);
+                Transcript.Remove(line);
+            }
+            else line.Update(s);
         }
-        else if (_blocks.TryGetValue(r.Block.Id, out var vm))
+        else
         {
-            var wasEmpty = vm.IsEmpty;
-            vm.Refresh();
-            if (wasEmpty != vm.IsEmpty || !string.IsNullOrEmpty(SearchText)) TranscriptView.Refresh();
+            if (withdrawn) return;
+            line = new TranscriptLineViewModel(s);
+            _lines[s.Id] = line;
+            Transcript.Add(line);
         }
         TranscriptAppended?.Invoke();
     }
 
-    private void CommitEdit(TranscriptBlockViewModel? t)
+    private void CommitEdit(TranscriptLineViewModel? t)
     {
         if (t is null) return;
         t.IsEditing = false;
-        if (!_session.Store.Edit(t.EditingSegmentId, t.EditText)) return;
+        if (!_session.Store.Edit(t.SegmentId, t.EditText)) return;
         ShowNotice("Transcript corrected. Drafts prepared from the old wording are no longer considered current.");
     }
 
     private void ClearTranscript()
     {
-        _flow.Clear();
-        _blocks.Clear();
+        _lines.Clear();
         Transcript.Clear();
+    }
+
+    // ------------------------------------------------------------------ clear entire conversation
+
+    /// <summary>
+    /// Clears the transcript, partial text, live and final responses and follow-ups at once, then lets the session
+    /// clear its AI context, pending generations and stored records. Capture, recognition and the model keep running.
+    /// </summary>
+    public async Task ClearConversationAsync()
+    {
+        _clearedThroughId = Math.Max(_clearedThroughId, _session.Store.LastIssuedId);
+        ClearConversationView();
+        try
+        {
+            var through = await _session.ClearConversationAsync();
+            // Speech decoded while the engine was clearing belongs to the cleared conversation too.
+            _clearedThroughId = Math.Max(_clearedThroughId, through);
+            foreach (var stale in Transcript.Where(l => l.SegmentId <= _clearedThroughId).ToList())
+            {
+                _lines.Remove(stale.SegmentId);
+                Transcript.Remove(stale);
+            }
+            ShowNotice(IsSessionActive ? "Conversation cleared. Still listening." : "Conversation cleared.");
+        }
+        catch (Exception ex)
+        {
+            ShowNotice("Could not clear the conversation: " + ex.Message);
+        }
+    }
+
+    private void ClearConversationView()
+    {
+        ClearTranscript();
+        ShowDraft(null);
+        ShowLive(null);
+        Analysis = null;
+        DuplicatesBlocked = 0;
     }
 
     // ------------------------------------------------------------------ bottom bar
@@ -486,7 +508,8 @@ public sealed class MainViewModel : ObservableObject
     public ICommand EndSessionCommand { get; }
     public ICommand CommitEditCommand { get; }
     public ICommand CancelEditCommand { get; }
-    public ICommand ClearSearchCommand { get; }
+    public ICommand BeginEditCommand { get; }
+    public ICommand ClearConversationCommand { get; }
     public ICommand DeleteSessionCommand { get; }
     public ICommand ZoomInCommand { get; }
     public ICommand ZoomOutCommand { get; }
@@ -575,8 +598,8 @@ public sealed class MainViewModel : ObservableObject
     {
         _session.ApplySettings(settings);
         foreach (var p in new[] { nameof(Settings), nameof(RevealShortcut), nameof(ProfileInitials), nameof(CustomerName), nameof(Language),
-                     nameof(MicrophoneEnabled), nameof(ShowWaveform), nameof(MeetingTopic), nameof(TextScale), nameof(TextScaleText),
-                     nameof(ShowLiveDraft), nameof(FollowUpFontSize), nameof(ShowUserSpeech) })
+                     nameof(MicrophoneEnabled), nameof(MeetingTopic), nameof(TextScale), nameof(TextScaleText),
+                     nameof(FollowUpFontSize), nameof(CallModeLabel), nameof(AudioStatusText) })
             OnPropertyChanged(p);
     }
 
@@ -587,6 +610,7 @@ public sealed class MainViewModel : ObservableObject
         if (level == HealthLevel.Inactive) _health.Remove(component);
         else _health[component] = (detail, level);
         OnPropertyChanged(nameof(HealthDetails));
+        OnPropertyChanged(nameof(AudioStatusText));
 
         if (_health.Count == 0)
         {

@@ -274,7 +274,6 @@ public sealed class ResponseBuffer
         if (changed) RevealedChanged?.Invoke(null);
     }
 
-    /// <summary>A new customer turn started: drop unrevealed work and go back to listening. Revealed content stays visible.</summary>
     /// <summary>
     /// F8 found the current draft still generating. Returns true when answer text is already visible; otherwise the
     /// press time is kept so the first answer words record F8 → first visible text.
@@ -291,6 +290,10 @@ public sealed class ResponseBuffer
         }
     }
 
+    /// <summary>
+    /// A new customer turn started: drop unrevealed work and go back to listening. Revealed content stays visible
+    /// until the new turn's first draft starts (<see cref="RetireRevealed"/>), so a short "mm-hmm" does not hide it.
+    /// </summary>
     public void BeginNewTurn()
     {
         lock (_gate)
@@ -320,11 +323,38 @@ public sealed class ResponseBuffer
         SetState(BufferState.Listening);
     }
 
+    /// <summary>
+    /// A new customer inquiry made the published answer outdated: it is hidden (and stopped if it is still
+    /// streaming), so only a new F8 shows the answer to the new inquiry. Returns true if something was hidden.
+    /// </summary>
+    public bool RetireRevealed()
+    {
+        lock (_gate)
+        {
+            var d = _revealed;
+            if (d is null) return false;
+            if (d.State == BufferState.Generating)
+            {
+                d.State = BufferState.Invalidated;
+                try { d.Cts.Cancel(); } catch (ObjectDisposedException) { }
+            }
+            _revealed = null;
+        }
+        RevealedChanged?.Invoke(null);
+        return true;
+    }
+
+    /// <summary>Clears everything (Clear conversation, new session): every draft is stopped, nothing stays visible.</summary>
     public void Clear()
     {
         lock (_gate)
         {
             CancelCurrentLocked(BufferState.Invalidated);
+            if (_revealed is { State: BufferState.Generating } r && !ReferenceEquals(r, _current))
+            {
+                r.State = BufferState.Invalidated;
+                try { r.Cts.Cancel(); } catch (ObjectDisposedException) { }
+            }
             _current = null;
             _revealed = null;
         }

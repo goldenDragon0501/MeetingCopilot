@@ -239,6 +239,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
                         case TickInput: Evaluate(fromTick: true); break;
                         case FlushInput f: f.Done.TrySetResult(); break;
                         case ResetInput r: ResetSession(); r.Done.TrySetResult(); break;
+                        case ClearInput c: c.Done.TrySetResult(ClearConversation(c.AudioBoundary)); break;
                     }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
@@ -254,6 +255,10 @@ public sealed class PredictiveEngine : IAsyncDisposable
 
     private void HandleUpdate(TranscriptUpdate u)
     {
+        // After "Clear conversation": recognition of audio captured before the clear (an utterance that started
+        // earlier, or buffered audio decoded late) must not bring deleted words back.
+        if (_audioBoundary.TryGetValue(u.Speaker, out var boundary) && u.Start + ClearTolerance < boundary) return;
+
         if (u.Speaker == Speaker.Customer && !string.IsNullOrWhiteSpace(u.Text))
         {
             if (ShouldStartNewTurn()) StartNewTurn();
@@ -459,6 +464,11 @@ public sealed class PredictiveEngine : IAsyncDisposable
             _memory.BuildContext(), _knowledgeHits, previousAnswer, _settings.ResponseLength));
         var compact = _ai.Provider == AiProviderKind.LocalEngine && !(tier == ModelTier.Strong && _ai.CloudConfigured);
         var request = new AiRequest(PromptBuilder.SystemPromptFor(compact), prompt, model, tier, PromptBuilder.MaxTokensFor(kind, analysis.Complexity, _settings.ResponseLength));
+
+        // A prepared draft for a new or changed inquiry means the published answer is outdated: hide it, so the
+        // next answer appears only on a new F8 (never automatically).
+        if (!reveal && _buffer.RetireRevealed())
+            Timeline.Record(_turnId, TimelineEvent.DraftCancelled, detail: "published answer hidden: new inquiry");
 
         var draft = _buffer.Begin(kind, _turnId, basis, _store.CustomerRevision, model, tier, reveal);
         _lastGenerationStart = _time.GetTimestamp();
@@ -702,6 +712,52 @@ public sealed class PredictiveEngine : IAsyncDisposable
         _userRespondedInTurn = false;
         _userSpeechInTurn.Clear();
         _lastTurnText = string.Empty;
+    }
+
+    // ---------------------------------------------------------------- clear conversation
+
+    /// <summary>
+    /// Speech recognisers start an utterance's time up to ~0.3 s before the first word (pre-roll of silence): an
+    /// utterance starting within this margin before the clear is treated as new speech.
+    /// </summary>
+    public static readonly TimeSpan ClearTolerance = TimeSpan.FromMilliseconds(350);
+
+    private readonly Dictionary<Speaker, TimeSpan> _audioBoundary = new();
+
+    /// <summary>
+    /// "Clear conversation": deletes the transcript, the partial transcription, live and final responses, follow-up
+    /// questions, conversation memory and the duplicate-detection state, cancels every running generation and opens
+    /// a new turn. The engine, model, capture and speech recognition keep running.
+    /// <para><paramref name="audioBoundary"/> is, per speaker, the audio-stream position reached when the user
+    /// cleared: later recognition results for audio before it are discarded, so buffered or late transcripts cannot
+    /// restore deleted content. Runs in order with transcript updates on the engine loop.</para>
+    /// <para>Returns the highest transcript segment id that existed when the conversation was cleared: views drop
+    /// every segment up to it, including change notifications still on their way.</para>
+    /// </summary>
+    public Task<long> ClearConversationAsync(IReadOnlyDictionary<Speaker, TimeSpan>? audioBoundary = null)
+    {
+        var tcs = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!_inputs.Writer.TryWrite(new ClearInput(audioBoundary, tcs))) tcs.TrySetResult(ClearConversation(audioBoundary));
+        return tcs.Task;
+    }
+
+    private sealed record ClearInput(IReadOnlyDictionary<Speaker, TimeSpan>? AudioBoundary, TaskCompletionSource<long> Done) : Input;
+
+    private long ClearConversation(IReadOnlyDictionary<Speaker, TimeSpan>? audioBoundary)
+    {
+        if (audioBoundary is not null)
+            foreach (var (speaker, position) in audioBoundary)
+                _audioBoundary[speaker] = position;
+        Interlocked.Increment(ref _turnId); // drafts of the old turn can never be revealed
+        ResetSession();
+        _failedBasis = string.Empty;
+        _failuresForBasis = 0;
+        _lastSpeechFinal = false;
+        _lastCustomerActivity = _lastTranscriptChange = _time.GetTimestamp();
+        _lastGenerationStart = 0;
+        _knowledgeQuery = string.Empty;
+        Interlocked.Exchange(ref _speechOnset, 0);
+        return _store.LastIssuedId;
     }
 
     public async ValueTask DisposeAsync()

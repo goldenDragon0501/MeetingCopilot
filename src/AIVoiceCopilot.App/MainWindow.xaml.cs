@@ -71,7 +71,7 @@ public partial class MainWindow : Window
         Vm.LayoutChanged += ApplyLayout;
         Vm.CallModeChanged += _ => ApplyCallMode();
         ApplyCallMode();
-        Vm.TranscriptAppended += ScrollTranscriptIfAtBottom;
+        Vm.TranscriptAppended += ScrollTranscriptToEnd;
         Vm.PropertyChanged += OnVmPropertyChanged;
         Vm.ConfirmConsent = () => ConsentDialog.Ask(this, Vm.Settings.Audio.CaptureMicrophone);
         Vm.Layout = Vm.Settings.Ui.Layout;
@@ -81,8 +81,9 @@ public partial class MainWindow : Window
         _transcriptScroll = FindChild<ScrollViewer>(TranscriptList);
         if (_transcriptScroll is not null) _transcriptScroll.ScrollChanged += OnTranscriptScrolled;
         MyPanel.SizeChanged += (_, _) => SizeMyVideo();
-        LiveTextBlock.SizeChanged += (_, _) => LiveScroll.ScrollToEnd(); // the newest words of the live draft stay in view
-        ApplyLiveDraftVisibility();
+        // The newest words always stay in view: live draft while it streams, final answer after F8.
+        LiveTextBlock.SizeChanged += (_, _) => LiveScroll.ScrollToEnd();
+        ResponseTextBlock.SizeChanged += (_, _) => ResponseScroll.ScrollToEnd();
         SizeMyVideo();
 
         // Text size: Ctrl + / Ctrl − / Ctrl 0 and Ctrl + mouse wheel.
@@ -97,15 +98,6 @@ public partial class MainWindow : Window
             (args.Delta > 0 ? Vm.ZoomInCommand : Vm.ZoomOutCommand).Execute(null);
             args.Handled = true;
         };
-    }
-
-    /// <summary>The live draft takes the top half of the AI area; hidden, the final response uses all of it.</summary>
-    private void ApplyLiveDraftVisibility()
-    {
-        var show = Vm.ShowLiveDraft;
-        LiveArea.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        LiveRow.Height = show ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        LiveGapRow.Height = new GridLength(show ? 10 : 0);
     }
 
     // ------------------------------------------------------------------ hotkeys
@@ -131,7 +123,6 @@ public partial class MainWindow : Window
         MicLevel.SetLevel(_videosSwapped ? customer : mic);
         ClientFrame.BorderBrush = ClientLevel.IsSpeaking ? SpeakingBrush : IdleBorder;
         MyFrame.BorderBrush = MicLevel.IsSpeaking ? SpeakingBrush : IdleBorder;
-        if (Vm.ShowWaveform && Vm.IsSessionActive) Wave.Push(customer);
 
         ClientPlaceholder.Visibility = ClientSurface.IsActive ? Visibility.Collapsed : Visibility.Visible;
         MyPlaceholder.Visibility = MySurface.IsActive ? Visibility.Collapsed : Visibility.Visible;
@@ -157,7 +148,6 @@ public partial class MainWindow : Window
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.ResponseExpanded)) ToggleResponseExpanded(Vm.ResponseExpanded);
-        else if (e.PropertyName == nameof(MainViewModel.ShowLiveDraft)) ApplyLiveDraftVisibility();
         else if (e.PropertyName == nameof(MainViewModel.IsSessionActive)) ApplyMeterTimer();
     }
 
@@ -327,41 +317,30 @@ public partial class MainWindow : Window
         (ClientCrop.SelectedItem, MyCrop.SelectedItem) = (MyCrop.SelectedItem, ClientCrop.SelectedItem);
     }
 
-    // ------------------------------------------------------------------ transcript and live draft scrolling
+    // ------------------------------------------------------------------ transcript scrolling
 
-    private bool _followTranscript = true;
+    private bool _scrollPending;
 
-    /// <summary>Keeps the newest words in view while following the conversation; scrolling up pauses following.</summary>
-    private void ScrollTranscriptIfAtBottom()
+    /// <summary>
+    /// The latest words always stay visible: every transcript change (partial text included) scrolls to the end.
+    /// Changes arriving together are coalesced into one scroll after layout.
+    /// </summary>
+    private void ScrollTranscriptToEnd()
     {
-        _transcriptScroll ??= FindChild<ScrollViewer>(TranscriptList);
-        if (_transcriptScroll is null) return;
-        if (_followTranscript)
-            Dispatcher.InvokeAsync(() => _transcriptScroll.ScrollToEnd(), DispatcherPriority.Background);
-        else
-            JumpToLive.Visibility = Visibility.Visible;
+        if (_scrollPending) return;
+        _scrollPending = true;
+        Dispatcher.InvokeAsync(() =>
+        {
+            _scrollPending = false;
+            _transcriptScroll ??= FindChild<ScrollViewer>(TranscriptList);
+            _transcriptScroll?.ScrollToEnd();
+        }, DispatcherPriority.Background);
     }
 
     private void OnTranscriptScrolled(object sender, ScrollChangedEventArgs e)
     {
-        if (_transcriptScroll is null) return;
-        // Content growth keeps us at the bottom; only a user scroll (offset change without extent change) toggles following.
-        if (e.ExtentHeightChange == 0)
-        {
-            _followTranscript = _transcriptScroll.VerticalOffset >= _transcriptScroll.ScrollableHeight - 24;
-            if (_followTranscript) JumpToLive.Visibility = Visibility.Collapsed;
-        }
-        else if (_followTranscript)
-        {
-            _transcriptScroll.ScrollToEnd();
-        }
-    }
-
-    private void OnJumpToLive(object sender, RoutedEventArgs e)
-    {
-        _followTranscript = true;
-        JumpToLive.Visibility = Visibility.Collapsed;
-        _transcriptScroll?.ScrollToEnd();
+        // A sentence growing in place or the panel resizing: keep the end in view.
+        if (e.ExtentHeightChange != 0 || e.ViewportHeightChange != 0) _transcriptScroll?.ScrollToEnd();
     }
 
     private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject

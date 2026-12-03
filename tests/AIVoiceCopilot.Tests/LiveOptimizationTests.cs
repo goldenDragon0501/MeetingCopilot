@@ -120,7 +120,9 @@ public class LiveOptimizationTests
         Assert.True(await Updates.WaitUntil(() => buffer.Current!.DraftId != published && buffer.State == BufferState.Ready));
         Assert.Contains("timeline", buffer.Current!.BasisText);
         Assert.Contains("mobile", buffer.Current.BasisText);
-        Assert.Equal(published, buffer.Revealed!.DraftId); // the published answer stays until the next F8
+        // 0.5: the published answer no longer fits what the customer asked, so it is hidden; the updated answer
+        // never appears by itself, only on the next F8.
+        Assert.Null(buffer.Revealed);
 
         engine.Send(EngineCommand.Reveal);
         await engine.FlushAsync();

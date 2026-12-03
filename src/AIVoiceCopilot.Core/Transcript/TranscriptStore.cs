@@ -212,6 +212,9 @@ public sealed class TranscriptStore
 
     public long LastFinalId { get { lock (_gate) return _finals.Count == 0 ? 0 : _finals[^1].Id; } }
 
+    /// <summary>The highest segment id handed out so far (ids are never reused, not even after <see cref="Clear"/>).</summary>
+    public long LastIssuedId { get { lock (_gate) return _nextId - 1; } }
+
     public IReadOnlyList<TranscriptSegment> Search(string query, Speaker? speaker = Speaker.Customer)
     {
         if (string.IsNullOrWhiteSpace(query)) return GetFinals(speaker);
@@ -234,6 +237,7 @@ public sealed class TranscriptStore
             _interims.Clear();
             _revision++;
             _customerRevision++;
+            DuplicatesIgnored = 0;
         }
     }
 }

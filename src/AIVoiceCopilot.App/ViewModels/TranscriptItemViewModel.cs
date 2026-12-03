@@ -3,69 +3,45 @@ using AIVoiceCopilot.Core.Transcript;
 namespace AIVoiceCopilot.App.ViewModels;
 
 /// <summary>
-/// One paragraph of continuous speech in the live transcript: the customer's words on the left, yours on the right.
-/// Sentences flow together instead of being split per recognised segment.
+/// One sentence (one recognised utterance) of the customer transcript. The partial transcription updates the same
+/// line in place; when it is final, a thin separator closes it and the next utterance starts a new line.
 /// </summary>
-public sealed class TranscriptBlockViewModel : ObservableObject
+public sealed class TranscriptLineViewModel : ObservableObject
 {
-    private readonly FlowBlock _block;
-    private IReadOnlyList<FlowPart> _parts = Array.Empty<FlowPart>();
-    private int _revision;
+    private string _text;
+    private bool _isFinal;
     private bool _isEditing;
     private string _editText = string.Empty;
 
-    public TranscriptBlockViewModel(FlowBlock block, string speakerName)
+    public TranscriptLineViewModel(TranscriptSegment segment)
     {
-        _block = block;
-        SpeakerName = speakerName;
-        TimeText = block.Started.ToLocalTime().ToString("HH:mm");
-        Refresh();
+        SegmentId = segment.Id;
+        _text = segment.Text;
+        _isFinal = segment.IsFinal;
     }
 
-    public long Id => _block.Id;
-    public Speaker Speaker => _block.Speaker;
-    public bool IsCustomer => Speaker == Speaker.Customer;
-    public bool IsHost => Speaker == Speaker.User;
-    public string SpeakerName { get; }
-    public string TimeText { get; }
-    public string Initials => string.Concat(SpeakerName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    public long SegmentId { get; }
 
-    /// <summary>Recognised pieces in order; the last one may still be changing (interim).</summary>
-    public IReadOnlyList<FlowPart> Parts { get => _parts; private set => Set(ref _parts, value); }
+    public string Text { get => _text; private set => Set(ref _text, value); }
 
-    /// <summary>Changes whenever the paragraph text changes (drives re-rendering of the flowing text).</summary>
-    public int Revision { get => _revision; private set => Set(ref _revision, value); }
+    /// <summary>False while the customer is still saying this sentence (shown softer, no separator yet).</summary>
+    public bool IsFinal { get => _isFinal; private set => Set(ref _isFinal, value); }
 
-    public bool IsLive => _parts.Count > 0 && !_parts[^1].IsFinal;
-    public bool IsEmpty => _parts.Count == 0;
-    public string Text => _block.Text;
-    public bool IsEdited => _parts.Any(p => p.IsEdited);
-
-    public void Refresh()
+    public void Update(TranscriptSegment segment)
     {
-        Parts = _block.Parts.ToArray();
-        Revision++;
-        OnPropertyChanged(nameof(IsLive));
-        OnPropertyChanged(nameof(IsEmpty));
-        OnPropertyChanged(nameof(Text));
-        OnPropertyChanged(nameof(IsEdited));
+        Text = segment.Text;
+        IsFinal = segment.IsFinal;
     }
 
-    // ---- inline correction of one sentence (double-click it)
+    // ---- inline correction (double-click a finished sentence)
 
-    public System.Windows.Input.ICommand BeginEditCommand => _beginEdit ??= new RelayCommand(p => { if (p is long id) BeginEdit(id); });
-    private System.Windows.Input.ICommand? _beginEdit;
-
-    public long EditingSegmentId { get; private set; }
     public bool IsEditing { get => _isEditing; set => Set(ref _isEditing, value); }
     public string EditText { get => _editText; set => Set(ref _editText, value); }
 
-    public bool BeginEdit(long segmentId)
+    public bool BeginEdit()
     {
-        var part = _parts.FirstOrDefault(p => p.SegmentId == segmentId);
-        if (part is null || !part.IsFinal) return false;
-        EditingSegmentId = segmentId;
-        EditText = part.Text;
+        if (!IsFinal) return false;
+        EditText = Text;
         IsEditing = true;
         return true;
     }
