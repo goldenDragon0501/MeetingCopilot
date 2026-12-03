@@ -133,7 +133,8 @@ Open **Settings** (gear icon):
    **Zipformer English** (300 MB, fastest, English only). **Whisper Base** (60 MB) is the fallback.
 2. **AI**: download **Qwen2.5 1.5B Instruct** (1.1 GB). The llama.cpp engine is already included.
    - Optional: **Qwen3 4B** for complex questions and F9.
-   - Optional: the **GPU (Vulkan)** engine, then set *GPU layers* to 99.
+   - Optional: the **GPU (Vulkan)** engine, then set *GPU layers* to 99. In 0.4.0 the app still uses the bundled
+     CPU engine (fixed from 0.5.0).
 3. **Audio**: choose *Application* capture and select the meeting app (for example `Zoom`, `ms-teams`, or `chrome`
    for Meet). Turn on the microphone if you want the assistant to follow your side of the conversation.
 4. **Assistant**: describe yourself (skills, services, rates you are comfortable quoting). Answers never invent
@@ -179,6 +180,10 @@ AIVoiceCopilot.exe --selftest-speech question.wav C:\temp\stt.txt  # transcribe 
 - [ARCHITECTURE.md](ARCHITECTURE.md): components, data flow, live drafting, local engines, threading.
 - [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md): what is verified, what is not, and measured performance (before/after).
 - [docs/benchmarks/](docs/benchmarks/): raw benchmark outputs and how to reproduce them (`tools/AIVoiceCopilot.LiveBench`).
+- [tools/hardware-benchmark/](tools/hardware-benchmark/): measure your own computer and get a recommended mode
+  (double-click `Run-Benchmark.cmd`; no developer tools needed).
+- [docs/REAL-CALL-VALIDATION.md](docs/REAL-CALL-VALIDATION.md): checklist for testing in real calls before relying
+  on the app.
 - [CHANGELOG.md](CHANGELOG.md)
 
 ## Responsible use

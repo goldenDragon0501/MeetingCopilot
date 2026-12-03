@@ -3,8 +3,35 @@ no subscription.
 
 ## Download
 
-`AIVoiceCopilot-0.4.0-win-x64.zip`: extract it, run `install.ps1`, then in **Settings** download Nemotron
-(speech) and Qwen2.5 1.5B Q4_0 (answers). Settings from earlier versions are kept, as the **Custom** mode.
+`AIVoiceCopilot-0.4.0-win-x64.zip` (96.4 MB, Windows 10 2004+ / 11, x64)
+
+SHA-256: `1ec90bbdda4919ce66590fb6a6b3b0a6b2ba1dce1c81afc4b75b75ab979a1c12`
+
+To check the download in PowerShell, run the command below and compare the result with the value above:
+
+```powershell
+(Get-FileHash .\AIVoiceCopilot-0.4.0-win-x64.zip -Algorithm SHA256).Hash
+```
+
+### Install
+
+1. Right-click the zip → *Properties* → tick *Unblock* (if shown) → OK, then extract it.
+2. In the extracted folder:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\install.ps1 -Desktop
+   ```
+   It installs for the current user, needs no administrator rights or .NET, and replaces an older version in place.
+3. Start **AIVoice Copilot** from the Start menu.
+4. In **Settings**, download:
+   - **Nemotron**, for speech;
+   - **Qwen2.5 1.5B Q4_0**, for answers.
+5. Pick a mode in Settings → Assistant. Settings from earlier versions are kept, as the **Custom** mode.
+
+Before relying on it in calls:
+
+- download `AIVoiceCopilot-hardware-benchmark.zip` from this release, extract it and double-click
+  `Run-Benchmark.cmd` (it recommends a mode for your computer);
+- follow `docs/REAL-CALL-VALIDATION.md`.
 
 ## Highlights
 
@@ -28,7 +55,10 @@ Measured on a 6-vCPU VPS with no GPU, under shared-host load.
 - **On CPU-only hardware like the test VPS, answers are still streaming when F8 is pressed right after the customer
   stops.** The first words appear after about 2 s; the complete answer after 6–10 s. The bottleneck is local
   generation speed (5–12 tokens/s).
-- **GPUs were not tested** (none available).
+- **GPUs were not tested** (none available). Also, 0.4.0 always uses its bundled CPU engine, even when the GPU
+  (Vulkan) engine is downloaded. This will be fixed in 0.5.0.
+- **Not production-ready yet:** compatibility with real customer calls and the response time on your own computer
+  have not been verified.
 - **Live meeting apps and microphones were not tested** (none on the test machine).
 
 Details are in DEVELOPMENT_STATUS.md and docs/HARDWARE.md.

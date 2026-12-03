@@ -55,6 +55,13 @@ Rough guidance from the measurements, to be confirmed on your own computer:
 |---|---|
 | 4 cores, no GPU | Maximum Speed (Zipformer speech for English, smallest model) |
 | 6–8 cores, no GPU | Balanced |
-| 8+ cores, or a GPU with Vulkan (AMD, NVIDIA, Intel Arc) | Balanced or Maximum Quality. Download the Vulkan engine in Settings → AI and set GPU layers to 99. **GPU speed was not tested** (there is no GPU here). |
+| 8+ cores, or a GPU with Vulkan (AMD, NVIDIA, Intel Arc) | Balanced or Maximum Quality. **GPU speed was not tested** (there is no GPU here). |
 
-To measure your own computer with the tools used for these benchmarks, see [benchmarks/README.md](benchmarks/README.md).
+**Known issue in 0.4.0:** the app always uses the CPU engine bundled with it, even when the GPU (Vulkan) engine is
+downloaded, so GPU layers have no effect. This is fixed from 0.5.0.
+
+**To measure your own computer**, run `tools\hardware-benchmark\Run-Benchmark.cmd`. It needs no developer tools.
+It measures the answer model on your CPU (and GPU, if the Vulkan engine is downloaded) and recommends a mode. See
+[tools/hardware-benchmark/README.md](../tools/hardware-benchmark/README.md). Then check the whole app in real calls
+with [REAL-CALL-VALIDATION.md](REAL-CALL-VALIDATION.md). The developer tools used for the benchmarks are described
+in [benchmarks/README.md](benchmarks/README.md).
