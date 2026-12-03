@@ -85,7 +85,7 @@
             <Style.Triggers>
                 <EventTrigger RoutedEvent="Loaded">
                     <BeginStoryboard>
-                        <Storyboard>
+                        <Storyboard Timeline.DesiredFrameRate="10">
                             <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.25" Duration="0:0:0.9"
                                              AutoReverse="True" RepeatBehavior="Forever"/>
                         </Storyboard>
@@ -580,7 +580,7 @@
                                                     <Style.Triggers>
                                                         <EventTrigger RoutedEvent="Loaded">
                                                             <BeginStoryboard>
-                                                                <Storyboard>
+                                                                <Storyboard Timeline.DesiredFrameRate="10">
                                                                     <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.1" Duration="0:0:0.5" AutoReverse="True" RepeatBehavior="Forever"/>
                                                                 </Storyboard>
                                                             </BeginStoryboard>

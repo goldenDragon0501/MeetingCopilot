@@ -97,18 +97,21 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             var aiReady = new TaskCompletionSource();
             session.HealthChanged += (c, d, l) => { if (c == "AI" && d.EndsWith("ready", StringComparison.Ordinal)) aiReady.TrySetResult(); };
             await Application.Current.Dispatcher.InvokeAsync(vm.StartLiveAsync).Task.Unwrap();
-            if (session.Mode != SessionMode.Live) throw new InvalidOperationException("The live session did not start (see the app notice).");
+            if (session.Mode != SessionMode.Live)
+                throw new InvalidOperationException("The live session did not start: " + (session.ValidateAiProvider()
+                    ?? Infrastructure.Transcription.SpeechProviderPlan.Validate(s.Transcription) ?? vm.Notice ?? "unknown reason"));
             await Task.WhenAny(aiReady.Task, Task.Delay(180_000));
             var engine = session.Engine!;
             var self = Process.GetCurrentProcess();
             var llama = FindEngineProcess(self);
-            var dwm = Process.GetProcessesByName("dwm").FirstOrDefault();
 
             Line($"Call-mode benchmark: {CallModes.Label(mode)} · speech {s.Transcription.StreamingModel} · model {s.Ai.LocalFastModelFile} · F8 {reactionMs} ms after the customer stops · {clips.Count} turns ({DateTime.Now:yyyy-MM-dd HH:mm})");
             Line($"  capture: {(mode == CallMode.Text ? "none (text posted when the turn's speech ends)" : mode == CallMode.AudioOnly ? "playback device loopback" : "application loopback of the player")}; video: {(CallModes.ShowsVideo(mode) ? "player window linked (30 fps)" : "off")}");
             Line();
 
-            var cpu0 = (self.TotalProcessorTime, llama?.TotalProcessorTime ?? TimeSpan.Zero, dwm?.TotalProcessorTime ?? TimeSpan.Zero);
+            // The compositor (dwm) cannot be opened by a normal process, so the whole machine's busy time is measured
+            // too: it includes dwm's video-thumbnail work, the player and everything else running.
+            var cpu0 = (Cpu(self), Cpu(llama), MachineBusy());
             var wall = Stopwatch.StartNew();
             var finalLat = new List<double>(); var f8Text = new List<double>(); var f8Complete = new List<double>();
             int prepared = 0, streaming = 0, generatedOnF8 = 0, complete = 0, valid = 0, outdated = 0, transcriptComplete = 0, drafts = 0;
@@ -162,12 +165,18 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
                 Line($"   questions: {string.Join(" | ", shown?.FollowUps ?? Array.Empty<string>())}");
                 Line($"   at F8: {why}");
 
-                // The engine starts a new customer turn after 8 s of silence: wait before the next one.
-                var gap = 9000 - Stopwatch.GetElapsedTime(speechEnd).TotalMilliseconds;
-                if (gap > 0) await Task.Delay(TimeSpan.FromMilliseconds(gap));
+                // The engine starts a new customer turn after 8 s without new customer words. Late finals count as
+                // customer activity, so wait 9 s after both the speech end and the last final transcript.
+                while (true)
+                {
+                    var last = Math.Max(speechEnd, Interlocked.Read(ref lastFinalTs));
+                    var gap = 9000 - Stopwatch.GetElapsedTime(last).TotalMilliseconds;
+                    if (gap <= 0) break;
+                    await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(gap, 1000)));
+                }
             }
 
-            self.Refresh(); llama?.Refresh(); dwm?.Refresh();
+            self.Refresh(); llama?.Refresh();
             var sec = wall.Elapsed.TotalSeconds;
             var n = clips.Count;
             Line();
@@ -178,8 +187,8 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             Line($"  state at F8                             {string.Join(", ", states.Select(kv => $"{kv.Key} {kv.Value}"))}");
             Line($"  prepared (Ready) {prepared} · streaming {streaming} · generated on F8 {generatedOnF8} · drafts {drafts} ({(double)drafts / Math.Max(1, n):F1} per turn)");
             Line($"  customer's last words in the transcript at F8   {transcriptComplete}/{n}");
-            Line($"  valid published answers (answer + 2 questions)  {valid}/{n} · outdated answers published {outdated}");
-            Line($"  CPU (average cores over {sec:F0} s): app {(self.TotalProcessorTime - cpu0.Item1).TotalSeconds / sec:F2} · model engine {(llama is null ? double.NaN : (llama.TotalProcessorTime - cpu0.Item2).TotalSeconds / sec):F2} · dwm {(dwm is null ? double.NaN : (dwm.TotalProcessorTime - cpu0.Item3).TotalSeconds / sec):F2}");
+            Line($"  valid published answers (answer + 2 questions)  {valid}/{n} · published answers built on an incomplete transcript (meaning changed later) {outdated}");
+            Line($"  CPU (average cores over {sec:F0} s): app {(Cpu(self) - cpu0.Item1).TotalSeconds / sec:F2} · model engine {(Cpu(llama) - cpu0.Item2).TotalSeconds / sec:F2} · whole machine {(MachineBusy() - cpu0.Item3).TotalSeconds / sec:F2} of {Environment.ProcessorCount}");
             Line($"  RAM: app {self.PeakWorkingSet64 / 1048576.0:F0} MB peak · model engine {(llama?.WorkingSet64 ?? 0) / 1048576.0:F0} MB");
         }
         catch (Exception ex)
@@ -207,6 +216,18 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
         var tail = r.TakeLast(3).ToArray();
         return tail.Count(w => h.Contains(w, StringComparison.Ordinal)) >= Math.Min(2, tail.Length);
     }
+
+    private static TimeSpan Cpu(Process? p)
+    {
+        try { return p?.TotalProcessorTime ?? TimeSpan.Zero; } catch { return TimeSpan.Zero; }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+
+    /// <summary>CPU time used by everything on the machine (kernel time includes idle, so idle is subtracted).</summary>
+    private static TimeSpan MachineBusy() =>
+        GetSystemTimes(out var idle, out var kernel, out var user) ? TimeSpan.FromTicks(kernel + user - idle) : TimeSpan.Zero;
 
     private static Process? FindEngineProcess(Process self)
     {

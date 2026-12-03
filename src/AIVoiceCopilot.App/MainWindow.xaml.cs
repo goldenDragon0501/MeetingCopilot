@@ -77,7 +77,7 @@ public partial class MainWindow : Window
         Vm.Layout = Vm.Settings.Ui.Layout;
         ApplyLayout(Vm.Layout);
         RegisterHotkeys();
-        _meterTimer.Start();
+        ApplyMeterTimer();
         _transcriptScroll = FindChild<ScrollViewer>(TranscriptList);
         if (_transcriptScroll is not null) _transcriptScroll.ScrollChanged += OnTranscriptScrolled;
         MyPanel.SizeChanged += (_, _) => SizeMyVideo();
@@ -158,6 +158,18 @@ public partial class MainWindow : Window
     {
         if (e.PropertyName == nameof(MainViewModel.ResponseExpanded)) ToggleResponseExpanded(Vm.ResponseExpanded);
         else if (e.PropertyName == nameof(MainViewModel.ShowLiveDraft)) ApplyLiveDraftVisibility();
+        else if (e.PropertyName == nameof(MainViewModel.IsSessionActive)) ApplyMeterTimer();
+    }
+
+    /// <summary>
+    /// The 30 fps meters run only during a session. Idle, one final tick clears them. (0.4 ran them forever; with
+    /// software rendering on a machine without GPU every tick costs CPU that the answer model needs.)
+    /// </summary>
+    private void ApplyMeterTimer()
+    {
+        if (Vm.IsSessionActive) { _meterTimer.Start(); return; }
+        _meterTimer.Stop();
+        OnMeterTick(null, EventArgs.Empty);
     }
 
     /// <summary>Expanded: the AI response takes the full body width; video and transcript collapse.</summary>

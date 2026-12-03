@@ -477,10 +477,13 @@ public sealed class PredictiveEngine : IAsyncDisposable
         {
             var parser = new StreamingResponseParser();
             var firstToken = true;
+            var copyChecked = false;
+            var abandonCopy = false;
+            using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(draft.Token);
             try
             {
                 var provider = _providerFactory();
-                await foreach (var ev in provider.StreamAsync(request, draft.Token).WithCancellation(draft.Token))
+                await foreach (var ev in provider.StreamAsync(request, attemptCts.Token).WithCancellation(attemptCts.Token))
                 {
                     if (ev.Kind == AiStreamEventKind.TextDelta && ev.Text is { Length: > 0 })
                     {
@@ -491,6 +494,21 @@ public sealed class PredictiveEngine : IAsyncDisposable
                             Timeline.Record(draft.TurnId, TimelineEvent.FirstToken, draft.Id);
                         }
                         var parsedNow = parser.Append(ev.Text);
+                        if (!copyChecked && parsedNow.Answer.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 8)
+                        {
+                            // Catch a copied format example while it streams, before F8 can show it: abandon the
+                            // attempt (the retry below regenerates once).
+                            copyChecked = true;
+                            if (EchoGuard.IsExampleCopy(parsedNow.Answer, basis))
+                            {
+                                _buffer.Update(draft, parsedNow with { Answer = string.Empty, FollowUp1 = string.Empty, FollowUp2 = string.Empty });
+                                Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "copied the format example (while streaming)");
+                                if (attempt == 0) { abandonCopy = true; break; }
+                                _buffer.Complete(draft, parsedNow with { Answer = string.Empty });
+                                RecordFailure(basis);
+                                return;
+                            }
+                        }
                         _buffer.Update(draft, parsedNow);
                         RecordRevealText(draft, parsedNow.Answer.Length > 0);
                     }
@@ -504,12 +522,21 @@ public sealed class PredictiveEngine : IAsyncDisposable
                     }
                 }
 
-                var parsed = parser.Finish();
-                if (parsed.IsValid && EchoGuard.IsEcho(parsed.Answer, basis))
+                if (abandonCopy)
                 {
-                    // The model repeated the customer's words instead of answering: not a usable answer.
+                    // Leaving the loop closed the stream (the engine stops generating); regenerate once.
+                    Notice?.Invoke("Response copied the format example; regenerating.");
+                    continue;
+                }
+
+                var parsed = parser.Finish();
+                if (parsed.IsValid && (EchoGuard.IsEcho(parsed.Answer, basis) || EchoGuard.IsExampleCopy(parsed.Answer, basis)))
+                {
+                    // The model repeated the customer's words, or copied the prompt's format example, instead of
+                    // answering: not a usable answer.
+                    var why = EchoGuard.IsEcho(parsed.Answer, basis) ? "echoed the customer" : "copied the format example";
                     parsed = parsed with { Answer = string.Empty };
-                    Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "echoed the customer");
+                    Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, why);
                 }
                 if (!parsed.IsValid && attempt == 0 && !draft.Token.IsCancellationRequested)
                 {

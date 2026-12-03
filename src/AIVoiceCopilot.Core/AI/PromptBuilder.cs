@@ -86,8 +86,15 @@ public static class PromptBuilder
         Output format: one line and nothing else: your spoken reply, then " - ", then your first follow-up question,
         then " - ", then your second follow-up question. Example, for a customer who asked "Can you also look after
         our hosting?":
-        Sure, I can take care of hosting as well, usually on AWS or Azure depending on what you run today. - Out of curiosity, where is it hosted at the moment? - Is uptime or cost the bigger priority for you?
-        """;
+
+        """ + CompactExampleAnswer + " - " + CompactExampleQuestion1 + " - " + CompactExampleQuestion2;
+
+    /// <summary>The format example in <see cref="CompactSystemPrompt"/>. Small models sometimes copy it when the
+    /// customer has said little; <see cref="EchoGuard.IsExampleCopy"/> rejects such answers.</summary>
+    public const string CompactExampleAnswer =
+        "Sure, I can take care of hosting as well, usually on AWS or Azure depending on what you run today.";
+    public const string CompactExampleQuestion1 = "Out of curiosity, where is it hosted at the moment?";
+    public const string CompactExampleQuestion2 = "Is uptime or cost the bigger priority for you?";
 
     public static string SystemPromptFor(bool compact) => compact ? CompactSystemPrompt : SystemPrompt;
 
