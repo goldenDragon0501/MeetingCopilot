@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-02 · version 0.4.0
+Last updated: 2026-12-03 · version 0.4.0 released, 0.5.0 in development
 
 This file separates measured results from estimates. Nothing here is claimed beyond what was run. All raw outputs
 are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is described in
@@ -8,6 +8,99 @@ are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is des
 
 **Cost: $0.** No paid API (OpenAI, Anthropic, Deepgram) was called for 0.4.0, and the stored credentials were not
 used. Every mode runs locally for free.
+
+## Version 0.5.0 (in development, branch `dev/v0.5.0`)
+
+Measured on 2026-12-03 on the same VPS. Raw files are named `docs/benchmarks/2026-12-03-v0.5-*`. Cost $0; no paid
+API was called. **Not production-ready:** real customer calls and response time on a real PC are still unverified
+(see [docs/REAL-CALL-VALIDATION.md](docs/REAL-CALL-VALIDATION.md)). 156 automated tests pass.
+
+### Changes and their measured effect
+
+**Prompt order** (`…-prompt-order-ab.txt`). The instructions now come before the customer's words.
+
+- **Method:** all 102 inquiries (en/pt/es); each answered with both orders back to back, alternating which went
+  first; growing-turn pattern (a draft of 70% of the words, then the full turn).
+
+| | 0.4 order | 0.5 order |
+|---|---|---|
+| Prompt tokens re-read on restart (P50) | 80 | **29** |
+| First token (P50) | 1,153 ms | **599 ms** |
+| Complete answer (P50) | 5.8 s | 5.6 s |
+| Valid / echoed / customer's language / concepts | 100 / 7 / 85 / 78% | 101 / **3** / **89** / 77% |
+
+**Answer grammar** (`…-grammar-ab.txt`). Punctuation inside a word is now bounded.
+
+- **Bug fixed:** the 0.4 grammar let `Maps,IFTTT,IFTTT,…` escape the word limit, and one answer in the order A/B
+  ran for 33 s.
+- **Method:** 30 inquiries (10 per language), interleaved the same way.
+- **Result:** same speed (14 tok/s P50 for both), 30/30 valid for both, no answer hit the token cap.
+
+**Example-copy guard.** In the first call-mode smoke test, a draft started on "How much would a simple…" published
+the system prompt's hosting example. Such answers are now abandoned after 8 words, while still streaming, and
+regenerated. Unit-tested.
+
+**Idle CPU.** The meters run only during a session, and the two endless animations are capped at 10 fps. Measured
+with a fresh copy of each version side by side for 40 s:
+
+- CPU: 0.206 → **0.148** cores;
+- RAM: 223 → **129** MB.
+
+**GPU engine.** A downloaded Vulkan engine is now used when GPU layers > 0. In 0.4 the bundled CPU engine always won.
+Unit-tested; not measured, because there is no GPU here.
+
+### Call modes in the real app (`…-callmode-*.txt`)
+
+**Method:**
+
+- `AIVoiceCopilot.exe --bench-callmode` runs the real app: real capture, speech recognition, drafting and UI.
+- The LiveBench player plays the 34 spoken English inquiries through the playback device.
+- F8 is sent to the engine 1 s after each turn's speech ends.
+- The turns form one continuous conversation, with a 9 s pause between turns.
+- Settings: Balanced (Nemotron, Qwen2.5 1.5B Q4_0).
+
+| | Text | Voice Call, normal priority | Voice Call, below-normal priority (2 runs) |
+|---|---|---|---|
+| Customer stops → final transcript (P50) | – | 3.1 s | 1.4 / 1.5 s |
+| Customer's last words in the transcript at F8 | 34/34 | 12/34 | 30/34, 28/34 |
+| F8 → first answer words (P50) | 7.8 s | 5.7 s | 9.5 / 10.5 s |
+| F8 → complete answer (P50) | 14.0 s | 13.1 s | 15.6 / 17.5 s |
+| Valid answers | 34/34 | 33/34 | 34/34, 34/34 |
+| Answers built on an incomplete transcript | 0 | 17 | 2, 6 |
+| Whole-machine CPU (of 6 cores) | 5.26 | 5.87 | 5.76 / 5.81 |
+
+How to read these numbers:
+
+- **Load.** The machine was close to saturated in every run. Other software used 3–3.6 cores before the app
+  started, so the absolute times are far slower than on a dedicated PC.
+- **Engine priority.**
+  - **Below normal:** speech recognition keeps up. The transcript is complete at F8 2.5 times as often, and far
+    fewer answers rest on half-heard questions.
+  - **Normal:** answers appear sooner, but in half the turns they answered a question the app had not finished
+    hearing.
+  - **Status:** only one normal-priority run completed, so the setting (`EngineBelowNormalPriority`) stays off by
+    default until a repeat confirms it.
+- **Text mode.** Removing speech recognition entirely did not make answers faster under this load: generation is the
+  bottleneck.
+
+### Not measured
+
+- **Audio Only and Video Call.** The playback device this VPS has (the remote-desktop virtual speaker) disappeared
+  during the runs: "element not found", then "access denied". These two modes are implemented and unit-tested, but
+  not benchmarked. The harness is ready: `--bench-callmode AudioOnly|VideoCall`.
+- **Integrated GPU:** there is no GPU here.
+
+### Unresolved
+
+- **Latency targets.** Not met on this VPS: first words < 1 s and complete < 3 s were missed in every mode.
+- **Earlier topics leak into answers.** In a continuous conversation, answers drift toward earlier topics. For
+  example, "Can you start next week?" got an answer about the landing-page price from two turns earlier. The
+  conversation history in the prompt carries too much weight for a 1.5B model.
+- **Idle memory growth.** A 0.4 instance left open about 10 hours, with no session, had grown to 1.7 GB (fresh:
+  223 MB). The cause was not found without a memory profiler.
+- **Still open from the plan:**
+  - progressive spoken-answer publication beyond the existing streaming at F8;
+  - starting the final draft at end of speech.
 
 ## Version 0.4.0
 

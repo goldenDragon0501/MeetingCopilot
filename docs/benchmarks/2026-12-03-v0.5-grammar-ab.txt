@@ -1,0 +1,137 @@
+Grammar A/B (growing turn): model=qwen2.5-1.5b-q4_0 inquiries=30 (2026-12-03 11:32)
+[en01] 0.4 grammar: uncached 26/708 · first token 525 ms · complete 6107 ms · valid=True
+    Sure, a simple landing page might start around $500 for a small business, but that can vary based on your requirements and the complexity of the design. | How do you envision the landing page's primary goals? | What are some specific features or integrations you'd like?
+[en01] 0.5 grammar: uncached 26/708 · first token 634 ms · complete 5058 ms · valid=True
+    Great question! How about a range based on the complexity and features you envision? | Is there anything specific you're looking for in terms of features? | How important is cost to you compared to the features?
+[en02] 0.5 grammar: uncached 25/705 · first token 551 ms · complete 5549 ms · valid=True
+    Sure, I do work with React. How does that fit with your current projects and future needs? | Is there anything specific you're looking to integrate or customize? | How important is ease of maintenance or scalability in your projects?
+[en02] 0.4 grammar: uncached 25/705 · first token 483 ms · complete 4746 ms · valid=True
+    Sure, I do work with React. How are you currently handling your projects? | What are your specific needs with React for your current projects? | How do you feel about integrating React with other technologies or existing systems?
+[en03] 0.4 grammar: uncached 25/705 · first token 666 ms · complete 3767 ms · valid=True
+    Sure, I can start next week. | What are the key features you'd like to focus on initially? | How much time do you anticipate needing for the project?
+[en03] 0.5 grammar: uncached 25/705 · first token 794 ms · complete 5120 ms · valid=True
+    Sure, I can start next week, usually on Monday. | Is there anything specific I should know about your project timeline? | How do you envision the project evolving over the next few weeks?
+[en04] 0.5 grammar: uncached 25/706 · first token 470 ms · complete 3731 ms · valid=True
+    Sure, I do. What kind of mobile app do you envision? | Do you have any specific requirements or design considerations in mind? | Could you tell me more about your target audience and the features you need?
+[en04] 0.4 grammar: uncached 25/706 · first token 507 ms · complete 2963 ms · valid=True
+    Sure, I can build mobile apps as well. | Can you tell me more about what you're looking for in a mobile app? | How does that fit with your existing solutions?
+[en05] 0.4 grammar: uncached 24/705 · first token 397 ms · complete 3478 ms · valid=True
+    I'd be happy to discuss your requirements and provide a quote based on your scope of work. | How does the budget impact your timeline and priorities? | Do you have any specific project details or requirements that might influence the price?
+[en05] 0.5 grammar: uncached 24/705 · first token 411 ms · complete 3733 ms · valid=True
+    I'd be happy to give you a range based on my experience and current market rates. | Would you like a breakdown of what goes into the rate, like development time and project scope? | Or do you have a specific budget in mind that you're comfortable with?
+[en06] 0.5 grammar: uncached 25/707 · first token 416 ms · complete 4059 ms · valid=True
+    Sure, I can hear you clearly. Can you tell me a bit more about your current setup and what you're looking to achieve with your new project? | How do you envision the integration between our services? | Is there anything specific you're aiming for in terms of cost or performance?
+[en06] 0.4 grammar: uncached 25/707 · first token 409 ms · complete 3075 ms · valid=True
+    Sure, I can hear you just fine. How's your day going so far? | Is there anything specific you need help with today? | Do you have any particular projects or challenges you want to tackle?
+[en07] 0.4 grammar: uncached 41/762 · first token 674 ms · complete 5823 ms · valid=True
+    Sure, I can build a web app using React and Node.js for the backend. We'll use PostgreSQL for the database and integrate with third-party APIs like Google Maps for tracking. How would you like to handle the initial setup and deployment? | What features do you think are essential for the app? | Do you have any specific requirements for the UI or technical requirements for the app?
+[en07] 0.5 grammar: uncached 41/762 · first token 652 ms · complete 9341 ms · valid=True
+    Sure, I can build a single web app for you using C# and React for the frontend. It will allow dispatchers to see all orders, assign drivers and track status. The app will be scalable and can be integrated with your existing spreadsheets. We can start with a demo in two weeks. Out of curiosity, how'sWhatsAppmessagessystemhandlingthisgrowth? | Is uptime or cost the bigger priority for you? | When you say WhatsAppmessagessystem, do you mean the messaging system or the WhatsApp platform?
+[en08] 0.5 grammar: uncached 38/746 · first token 688 ms · complete 5186 ms · valid=True
+    Sure, I can look into automating that process for you, especially since you mentioned the Shopify part is already handled. Could you provide more details on how often you need the updates and any specific requirements for the automation? | How many CSV files do you expect to export each day? | What specific tasks do you need the automation to perform?
+[en08] 0.4 grammar: uncached 38/746 · first token 656 ms · complete 4360 ms · valid=True
+    Sure, I can look into automating that for you. It sounds like a complex task, but I can start by understanding the current setup and then suggest a solution. | What's your current setup for stock management? | Do you have any specific requirements for the automation?
+[en09] 0.4 grammar: uncached 32/728 · first token 514 ms · complete 4260 ms · valid=True
+    Sure, I can look into sharding or other solutions for you. What would be your top priority in terms of cost or performance? | Is your database growing significantly in size? | Do you have any specific requirements for how sharding should be implemented?
+[en09] 0.5 grammar: uncached 32/728 · first token 530 ms · complete 5852 ms · valid=True
+    Sure, I can definitely try to shard the table. If that doesn't work, we can look into other solutions like indexing, partitioning, or even a different database solution altogether. | Out of curiosity, how critical is the performance of this database for your business? | Is there a particular reason you're considering sharding over other options?
+[en10] 0.5 grammar: uncached 27/714 · first token 505 ms · complete 4348 ms · valid=True
+    I'd start by checking the pod configuration and logs to see if there are any specific errors. Then, we could look into scaling the pods and possibly adjust the resource allocation. | Is the current scaling mechanism in place? | How is the resource allocation set for the pods?
+[en10] 0.4 grammar: uncached 27/714 · first token 500 ms · complete 5452 ms · valid=True
+    Sure, I'd start by checking the pod configuration and seeing if there are any resource limits that might be causing the issue. Then, I'd look into the logs to see if there are any error messages that could provide more context. | Do you have any specific error messages or logs that come up frequently? | How many pods are we talking about here?
+[pt01] 0.4 grammar: uncached 27/744 · first token 473 ms · complete 4336 ms · valid=True
+    Certamente, custo inicial de 1000 reais, com suporte e manutenção adicional de 500 reais por ano. | Como gostaria de configurar o site inicialmente? | Como gostaria de manter o site após o lançamento?
+[pt01] 0.5 grammar: uncached 27/744 · first token 511 ms · complete 4641 ms · valid=True
+    Entendo. Preciso de mais detalhes para prever o custo. Você precisa de hospedagem e manutenção? | Out of curiosity, onde está hospedado o site atualmente? | Qual das opções de hospedagem você preferiria: AWS ou Azure?
+[pt02] 0.5 grammar: uncached 24/739 · first token 396 ms · complete 3252 ms · valid=True
+    Sim, eu trabalho com React.js. Como posso te ajudar com isso? | Você tem algum projeto específico em mente com React? | Como é o seu nível de conhecimento com React?
+[pt02] 0.4 grammar: uncached 24/739 · first token 780 ms · complete 5543 ms · valid=True
+    Saudações, eu trabalho com React e também com Node.js. Como posso te ajudar hoje? | Você gostaria de algo específico relacionado a React? | Como posso garantir que vocês possam usar React?
+[pt03] 0.4 grammar: uncached 25/741 · first token 502 ms · complete 2921 ms · valid=True
+    Eu posso começar semana que vem? | O que você gostaria de ver na primeira etapa? | O que é importante para você?
+[pt03] 0.5 grammar: uncached 25/741 · first token 469 ms · complete 5062 ms · valid=True
+    Com certeza, vamos para a próxima semana. | Como vocês estão lidando com a escala atual? | Quando vocês falam que é importante, vocês entendem isso como uma prioridade urgente ou uma prioridade mais tardia?
+[pt04] 0.5 grammar: uncached 24/739 · first token 463 ms · complete 4056 ms · valid=True
+    Sim, posso desenvolver aplicativos, principalmente com C# e React. Como posso ajudar você hoje? | Você tem algum requisito específico em relação ao desenvolvimento de aplicativos? | Como posso ajudar você?
+[pt04] 0.4 grammar: uncached 24/739 · first token 429 ms · complete 4272 ms · valid=True
+    Entendido. Eu posso cuidar do hospedagem também, geralmente usando AWS ou Azure dependendo do que você está executando hoje. | Como você está lidando com isso hoje? | O que você esperaria de um aplicativo para você?
+[pt05] 0.4 grammar: uncached 26/741 · first token 478 ms · complete 4905 ms · valid=True
+    Entendido. Quanto você quer por hora? | Como você se sentiria com uma experiência de 24 horas por dia? | Como você gostaria de que fosse uma experiência 24 horas por dia?
+[pt05] 0.5 grammar: uncached 26/741 · first token 623 ms · complete 4459 ms · valid=True
+    Eu posso cobrar por horas e horas de trabalho? | Quanto tempo você poderia dedicar para este projeto? | Você está interessado em adiar alguns aspectos para o futuro?
+[pt06] 0.5 grammar: uncached 28/754 · first token 524 ms · complete 3811 ms · valid=True
+    Tudo tranquilo, obrigado por entrar em contato. Como posso ajudar hoje? | Você gostaria de saber mais sobre nossos serviços de infraestrutura? | Como é o custo ou a disponibilidade para você?
+[pt06] 0.4 grammar: uncached 28/754 · first token 535 ms · complete 4146 ms · valid=True
+    Tudo bem! Obrigado por ligar. Como posso te ajudar hoje? | Você tem alguma especificação sobre a solicitação? | Você gostaria de uma demonstração imediata ou planejamento para o futuro?
+[pt07] 0.4 grammar: uncached 46/806 · first token 744 ms · complete 7344 ms · valid=True
+    Entendi. Vamos criar um sistema web para que os despachantes vejam todos os pedidos, escolham o motorista e acompanhem o status. Como vocês gostariam de integrar essa funcionalidade com o sistema existente? | Quais são as funcionalidades específicas que vocês gostariam de incluir no sistema web? | Como vocês gostariam de manter a integração com o sistema existente?
+[pt07] 0.5 grammar: uncached 46/806 · first token 898 ms · complete 4756 ms · valid=True
+    Entendido. Vamos começar com um breve scoping para entender exatamente o que você precisa. | Como você gostaria de que o sistema web se comportar para você? | Quais são os principais requisitos do sistema web?
+[pt08] 0.5 grammar: uncached 37/783 · first token 691 ms · complete 3372 ms · valid=True
+    Entendi. Como posso automatizar esse processo? | Como você está atualizando o estoque? | Como você está garantindo que as planilhas sejam corretas?
+[pt08] 0.4 grammar: uncached 37/783 · first token 671 ms · complete 5483 ms · valid=True
+    Entendi. Vamos ver se posso ajudar com isso. Como você exporta os dados das planilhas? | Você precisa da integração automatizada para exportar os dados diretamente do ERP? | Ou você quer que eu faça a integração direta entre Nuvemshop e o ERP?
+[pt09] 0.4 grammar: uncached 33/770 · first token 637 ms · complete 4168 ms · valid=True
+    Entendido. Vou investigar como resolver esse problema de lenta acessibilidade. | Podemos considerar sharding ou outra solução alternativa para melhorar a performance? | Como você imagina que isso poderia ser implementado inicialmente ou depois?
+[pt09] 0.5 grammar: uncached 33/770 · first token 522 ms · complete 3003 ms · valid=True
+    Entendo. Podemos tentar sharding ou algo melhor antes? | Outro método para resolver o problema? | Como vocês usam sharding no seu banco Postgres?
+[pt10] 0.5 grammar: uncached 89/756 · first token 1384 ms · complete 4566 ms · valid=True
+    Certamente! Inicialmente, você poderia descrever seu ambiente de rede atual? | O que você espera que aconteça em primeiro lugar com relação a isso? | O que você espera que aconteça no primeiro momento, ou depois?
+[pt10] 0.4 grammar: uncached 89/756 · first token 1333 ms · complete 4287 ms · valid=True
+    Certamente! Para começar, vamos identificar as causas desses problemas. | O tráfego é constante ou aumenta apenas em momentos específicos? | Quais são as causas iniciais dos podings?
+[es01] 0.4 grammar: uncached 27/746 · first token 445 ms · complete 6332 ms · valid=True
+    Claro, puedo ayudarte a calcular el costo de una página web sencilla. ¿Podrías decirme en qué se basa el presupuesto que te gustaría? | ¿Cómo se maneja la seguridad en la nueva página web? | ¿Cómo se maneja la seguridad en la nueva página web?
+[es01] 0.5 grammar: uncached 27/746 · first token 582 ms · complete 5570 ms · valid=True
+    ¡Perfecto, en una semana con un costo aproximado de $500. | ¿Cómo se presenta la página web en términos de diseño y funcionalidad? | ¿Cuáles son las características principales que desea incluir en la página web?
+[es02] 0.5 grammar: uncached 1/740 · first token 80 ms · complete 3252 ms · valid=True
+    Sí, trabajo con React. ¿En qué proyectos has trabajado con React? | ¿Cómo te afectaría trabajar con React en un proyecto futuro? | ¿Cómo te afectaría trabajar con React en un proyecto futuro?
+[es02] 0.4 grammar: uncached 1/740 · first token 76 ms · complete 4242 ms · valid=True
+    ¡Claro! Trabajo con React.js en proyectos de desarrollo web y aplicaciones móviles. ¿Cómo puedo ayudarte hoy? | ¿En qué aspecto de tu proyecto es React importante? | ¿Cuánto tiempo te gustaría dedicar a la integración de React en tu proyecto?
+[es03] 0.4 grammar: uncached 25/744 · first token 418 ms · complete 3352 ms · valid=True
+    ¡Por supuesto! Estaré disponible la semana que viene para trabajar con usted. ¿Cómo puedo ayudar hoy? | ¿Cómo es que quieres que comience la semana? | ¿Dónde está actualmente?
+[es03] 0.5 grammar: uncached 25/744 · first token 440 ms · complete 4027 ms · valid=True
+    ¡Por supuesto! ¿Cómo puedo ayudarte a comienza la semana que viene? | ¿Cuál es tu prioridad en términos de costos y disponibilidad? | ¿Qué aspecto de la integración que mencionaste es importante para ti?
+[es04] 0.5 grammar: uncached 26/745 · first token 455 ms · complete 3626 ms · valid=True
+    ¡Claro! También hago aplicaciones móviles. ¿Cómo puedo ayudarte con eso? | ¿Tendrías preferencias acerca de dónde se instala la aplicación? | ¿Dónde está la aplicación actualmente?
+[es04] 0.4 grammar: uncached 26/745 · first token 451 ms · complete 5650 ms · valid=True
+    Sí, puedo desarrollar aplicaciones móviles también. Normalmente trabajamos con iOS y Android dependiendo de lo que estés usando hoy. ¿Dónde está tu aplicación actualmente? | ¿Cuál es la prioridad más importante: la disponibilidad del servicio o el costo? | ¿Qué me gustaría que tuviera como requisito inicial o después?
+[es05] 0.4 grammar: uncached 25/743 · first token 425 ms · complete 3941 ms · valid=True
+    Estimada cliente, puedo ofrecer una tarifa de $45 por hora. ¿Qué tipo de proyecto te gustaría empezar hoy? | ¿Cuál es tu tarifa por hora? | ¿Cuál es tu tarifa por hora?
+[es05] 0.5 grammar: uncached 25/743 · first token 515 ms · complete 6317 ms · valid=True
+    ¡Me encantaría poder ofrecer una tarifa mensual más abarcada, que incluya también las hosting y la gestión de proyectos más complejos. ¿Qué tal si me dices dónde está actualmente tu hosting? | ¿Cuál es tu prioridad: el servicio de hosting o el costo? | ¿Qué tal si la disponibilidad o el costo es un aspecto más importante para ti?
+[es06] 0.5 grammar: uncached 72/742 · first token 992 ms · complete 4057 ms · valid=True
+    ¡Claro, escuché bien! ¿Cómo puedo ayudarte hoy? | ¿Qué tipo de proyecto quieres desarrollar primero? | ¿Cuáles son las especificaciones técnicas principales del proyecto?
+[es06] 0.4 grammar: uncached 72/742 · first token 1042 ms · complete 4288 ms · valid=True
+    ¡Claro, escuché bien! ¿En qué puedo ayudarte hoy? | ¿Cómo está manejando el hosting actualmente? | ¿Cuál es el factor más importante para ti, la disponibilidad o el costo?
+[es07] 0.4 grammar: uncached 47/810 · first token 910 ms · complete 6709 ms · valid=True
+    Entiendo que quieres una aplicación web que muestre todos los pedidos, asigne conductores y muestre el estado. ¿Cómo lo podrías hacer? | ¿Cómo es la prioridad de la disponibilidad de la aplicación en el momento actual? | ¿Cómo se está manejando la disponibilidad de la aplicación en el momento actual?
+[es07] 0.5 grammar: uncached 47/810 · first token 755 ms · complete 8995 ms · valid=True
+    Hola, me parece una buena idea. ¿Cómo podríamos desarrollar una aplicación web que permita ver todos los pedidos, asignar conductores y seguir el estado de las entregas? ¿Queremos algo más específico en cuanto a la interfaz u otros requisitos adicionales? | ¿Podrías proporcionar más detalles sobre cómo se maneja la asignación de los pedidos y cómo es el estado de las entregas actualmente? | ¿Cómo se maneja la asignación de los pedidos y cómo es el estado de las entregas actualmente?
+[es08] 0.5 grammar: uncached 39/781 · first token 630 ms · complete 6310 ms · valid=True
+    ¡Me parece una buena idea! ¿Podrías especificar cómo quieres que se haga la automatización? ¿Te gustaría que se haga en una plataforma de integración de aplicaciones o en un servicio de inteligencia artificial? | ¿Cómo crees que se vería este sistema para ti? | ¿Qué tipo de soporte técnico te gustaría tener al inicio?
+[es08] 0.4 grammar: uncached 39/781 · first token 647 ms · complete 4592 ms · valid=True
+    Sí, puedo ayudar a automatizar esa sincronización. ¿Cuál es la prioridad: disponibilidad o costo? | ¿Cómo se maneja esa tarea en tu día a día? | ¿Cómo podríamos hacer que funcionara para ti desde el inicio?
+[es09] 0.4 grammar: uncached 37/773 · first token 699 ms · complete 4392 ms · valid=True
+    ¡Entiendo! ¿Podrías especificar cuánto tiempo estás dispuesto a perder en un sharding o algo mejor que probemos antes? | ¿Cómo prefieres manejar este problema para ti? | ¿En qué momento podrías comenzar la prueba?
+[es09] 0.5 grammar: uncached 37/773 · first token 668 ms · complete 7589 ms · valid=True
+    Entiendo, gracias por compartir esa información. ¿Podrías explicar más sobre cómo está funcionando tu base de datos actual? También, ¿has considerado opciones de sharding o algo mejor que probar antes? Espero que puedas proporcionar detalles específicos para que pueda ofrecer una solución más efectiva. | ¿Cómo te encuentras con la carga actual de tu base de datos? | ¿Has experimentado problemas con sharding o algo similar antes?
+[es10] 0.5 grammar: uncached 87/754 · first token 1106 ms · complete 4882 ms · valid=True
+    ¡Entiendo! Vamos a revisar cómo configurar el pod para que se reinicie cuando aumente la carga en Kubernetes. ¿Cómo se llama la aplicación en este caso? | ¿Qué tipo de servicio o tipo de aplicación es? | ¿Cómo se llama la aplicación en este caso?
+[es10] 0.4 grammar: uncached 87/754 · first token 1210 ms · complete 8229 ms · valid=True
+    Lo siento por la confusión. ¿Podrías explicar más sobre cómo afecta la carga en los pods en Kubernetes? ¿Cómo se maneja esa situación? | ¿Cómo manejas la carga en los pods cuando subes la carga en Kubernetes? | ¿Cómo manejas la carga en los pods cuando subes la carga en Kubernetes?
+
+Summary
+  0.4 grammar:
+    prompt tokens re-read on restart P50 27 tokens · P95 87 · P99 n/a (<100 samples) · n=30
+    first token                      P50 514 ms · P95 1210 · P99 n/a (<100 samples) · n=30
+    complete                         P50 4336 ms · P95 7344 · P99 n/a (<100 samples) · n=30
+    generation speed                 P50 14 tok/s · P95 16 · P99 n/a (<100 samples) · n=30
+    output tokens                    P50 54 tokens · P95 79 · P99 n/a (<100 samples) · n=30 · hit the token cap (runaway): 0/30
+    valid 30/30 · echo 0/30 · customer's language 27/30 · concepts 36/45 (80%)
+  0.5 grammar:
+    prompt tokens re-read on restart P50 27 tokens · P95 87 · P99 n/a (<100 samples) · n=30
+    first token                      P50 530 ms · P95 1106 · P99 n/a (<100 samples) · n=30
+    complete                         P50 4566 ms · P95 8995 · P99 n/a (<100 samples) · n=30
+    generation speed                 P50 14 tok/s · P95 16 · P99 n/a (<100 samples) · n=30
+    output tokens                    P50 52 tokens · P95 109 · P99 n/a (<100 samples) · n=30 · hit the token cap (runaway): 0/30
+    valid 30/30 · echo 1/30 · customer's language 25/30 · concepts 37/45 (82%)

@@ -2,7 +2,26 @@
 
 ## Unreleased (0.5.0)
 
+### Added
+
+- **Call modes**, selected in the header, next to the layout:
+  - **Video call:** the 0.4 behaviour.
+  - **Voice call:** meeting app audio, video panels released.
+  - **Audio only:** everything played on the computer, such as a phone link or softphone; no window to link.
+  - **Text:** paste or type the customer's chat messages under the transcript; nothing is captured and no speech
+    model is loaded.
+
+  F8 publication, the two follow-up questions, duplicate and staleness checks work the same in every mode.
+
+### Changed
+
+- **Prompt order:** the instructions now come before the customer's words, with a one-line reminder after them. A
+  draft restarted while the customer keeps talking re-reads about 25 prompt tokens instead of about 45.
+
 ### Fixed
+
+- **Runaway answers:** the answer grammar now limits the punctuation inside a word. In 0.4 a "word" such as
+  `Maps,IFTTT,IFTTT,…` (no spaces) escaped the word limit, so an answer could run to the token cap.
 
 - **The GPU (Vulkan) engine is now used when GPU layers are set.** Before, the CPU engine bundled with the app was
   always chosen, even when the Vulkan engine had been downloaded.

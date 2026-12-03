@@ -1,0 +1,184 @@
+Call-mode benchmark: Voice call · speech auto · model qwen2.5-1.5b-instruct-q4_0.gguf · engine priority below normal · F8 1000 ms after the customer stops · 34 turns (2026-12-03 12:02)
+  capture: application loopback of the player; video: off
+
+[tts-en-scn-en01] final transcript 1203 ms after speech end · F8 → first text 11478 ms, complete 15632 ms · transcript complete at F8: True
+   heard:  How much would a simple landing page cost
+   answer: Sure, a simple landing page usually costs between $0 and $100, depending on the features you need.
+   questions: What kind of landing page do you envision? | Do you have any specific features or design requirements in mind?
+   at F8: last draft (#2) started 653 ms before F8 and was still generating; last transcript revision 379 ms before F8
+[tts-en-scn-en02] final transcript 1368 ms after speech end · F8 → first text 3854 ms, complete 8195 ms · transcript complete at F8: True
+   heard:  Do you work with React
+   answer: Of course, I specialize in building landing pages with React for a variety of clients. What do you need it for?
+   questions: Are there any specific features or requirements you have in mind for the landing page? | Do you have any particular design preferences or color schemes in mind?
+   at F8: last draft (#4) started 292 ms before F8 and was still generating; last transcript revision 294 ms before F8
+[tts-en-scn-en03] final transcript 1196 ms after speech end · F8 → first text 2879 ms, complete 6116 ms · transcript complete at F8: True
+   heard:  Can you start next week
+   answer: Absolutely, I can start working on your landing page today if that's okay.
+   questions: What specific features or design elements do you envision for it? | Do you have any specific budget in mind for the project?
+   at F8: last draft (#5) started 596 ms before F8 and was still generating; last transcript revision 334 ms before F8
+[tts-en-scn-en04] final transcript 1173 ms after speech end · F8 → first text 1925 ms, complete 4774 ms · transcript complete at F8: True
+   heard:  Do you do mobile apps too
+   answer: Sure, I do mobile apps as well. What do you need it for?
+   questions: How do you envision the app's functionality? | What are your target users and their needs?
+   at F8: last draft (#6) started 728 ms before F8 and was still generating; last transcript revision 439 ms before F8
+[tts-en-scn-en05] final transcript 1010 ms after speech end · F8 → first text 1671 ms, complete 4861 ms · transcript complete at F8: True
+   heard:  What's your hourly rate
+   answer: Sure, I can start on your landing page today if you're comfortable with that.
+   questions: How long do you need the page to be? | Do you have any specific design or branding requirements?
+   at F8: last draft (#7) started 783 ms before F8 and was still generating; last transcript revision 433 ms before F8
+[tts-en-scn-en06] final transcript 1877 ms after speech end · F8 → first text 1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  You hear me okay
+   answer: Sure, I can start on your landing page today if you're comfortable with that.
+   questions: How long do you need the page to be? | Do you have any specific design or branding requirements?
+   at F8: last draft (#7) started 783 ms before F8 and was still generating; last transcript revision 433 ms before F8
+[tts-en-scn-en07] final transcript 1433 ms after speech end · F8 → first text 2624 ms, complete 7080 ms · transcript complete at F8: True
+   heard:  We're a midsize logistics company, and right now are dispatchers juggle spreadsheets, phone calls, and WhatsApp messages to assign deliveries Which is getting chaotic as we grow We'd like a single web app where they can see all orders, assign drivers, and track status How would you approach something like that
+   answer: Sure, I can start on your web app as soon as you have the requirements. What do you envision the single web app to look like for your dispatchers?
+   questions: Do you need any specific features or functions to enhance their workflow? | How will the tracking status feature work for you?
+   at F8: last draft (#15) started 2062 ms before F8 and was still generating; last transcript revision 795 ms before F8
+[tts-en-scn-en08] final transcript 2769 ms after speech end · F8 → first text 6190 ms, complete 11100 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month But inventory lives in a separate warehouse system And every evening someone export CSV files to keep stock in sync It breaks constantly Could you automate that
+   answer: Sure, I understand. It sounds like you have a lot of data to manage. How would you like the web app to interface with your current inventory management system?
+   questions: Do you have any specific features or functionalities in mind? | How do you envision the user experience for your dispatchers?
+   at F8: last draft (#21) started 3461 ms before F8 and was still generating; last transcript revision 515 ms before F8
+[tts-en-scn-en09] final transcript 1624 ms after speech end · F8 → first text 6447 ms, complete 11165 ms · transcript complete at F8: True
+   heard:  Our postgress database slows down badly once a table passes fifty million rows Would you shard it Or is there something better to try first
+   answer: Sure, I understand. It sounds like you have a lot of data to manage. How would you like the web app to interface with your current inventory management system?
+   questions: Is there anything else you think we should consider for our project? | How would you like the web app to integrate with your existing systems?
+   at F8: last draft (#25) started 1548 ms before F8 and was still generating; last transcript revision 213 ms before F8
+[tts-en-scn-en10] final transcript 1118 ms after speech end · F8 → first text 8077 ms, complete 12488 ms · transcript complete at F8: True
+   heard:  Our pods on Kubernetes keep restarting under load Where would you start looking
+   answer: Sure, I understand. It sounds like you have a lot of data to manage. How would you like the web app to interface with your current inventory management system?
+   questions: Is there something better to try first? | What are your requirements regarding the interface with your current inventory management system?
+   at F8: last draft (#28) started 1159 ms before F8 and was still generating; last transcript revision 511 ms before F8
+[tts-en-scn-en11] final transcript 1494 ms after speech end · F8 → first text 8568 ms, complete 13915 ms · transcript complete at F8: True
+   heard:  Should we use GraphQL or REST for our new public API
+   answer: Sure, I understand. It sounds like you have a lot of data to manage. How would you like the web app to interface with your current inventory management system?
+   questions: Is there anything else you'd like to know about the initial setup and integration? | Do you have any specific concerns about the development process or the expected timeline?
+   at F8: last draft (#30) started 888 ms before F8 and was still generating; last transcript revision 0 ms before F8
+[tts-en-scn-en12] final transcript 1385 ms after speech end · F8 → first text 8135 ms, complete 15217 ms · transcript complete at F8: True
+   heard:  We get a lot of five hundred and two errors from our ink's load balancer during deploys Any idea why
+   answer: Sure, I see what you're saying. Five hundred and two errors from your load balancer sounds concerning. How often do you experience these issues?
+   questions: Is there a pattern to when they occur? | Have you checked the logs for more specific error messages?
+   at F8: last draft (#35) started 2512 ms before F8 and was still generating; last transcript revision 157 ms before F8
+[tts-en-scn-en13] final transcript 1818 ms after speech end · F8 → first text 7916 ms, complete 13317 ms · transcript complete at F8: True
+   heard:  How would you handle authentication for a React native app with a node backend
+   answer: Sure, I understand. It sounds like you have a lot of data to manage. How would you like the web app to interface with your current inventory management system?
+   questions: Out of curiosity, do you have any specific requirements for the landing page? | How would you like the landing page to be integrated with your current inventory management system?
+   at F8: last draft (#39) started 355 ms before F8 and was still generating; last transcript revision 48 ms before F8
+[tts-en-scn-en14] final transcript 1281 ms after speech end · F8 → first text 8519 ms, complete 17634 ms · transcript complete at F8: True
+   heard:  Is Reedy's a good fit for caching our product catalog Or is that overkill
+   answer: Sure, I see what you're saying. Five hundred and two errors from your load balancer sounds concerning. How often do you experience these issues?
+   questions: Is there anything else you'd like to add to your current inventory management system? | What would you like the web app to do with your current inventory management system?
+   at F8: last draft (#41) started 2865 ms before F8 and was still generating; last transcript revision 216 ms before F8
+[tts-en-scn-en15] final transcript 1065 ms after speech end · F8 → first text 5881 ms, complete 11263 ms · transcript complete at F8: True
+   heard:  We want to move our monolith to microservices Is that a good idea for a team of four developers
+   answer: Sure, I understand. It sounds like you're considering a migration plan. Is there anything specific about the microservices approach that you're thinking about?
+   questions: Is there anything specific about the microservices approach that you're thinking about? | What are your primary goals with this migration?
+   at F8: last draft (#44) started 1408 ms before F8 and was still generating; last transcript revision 454 ms before F8
+[tts-en-scn-en16] final transcript 1311 ms after speech end · F8 → first text 9463 ms, complete 20476 ms · transcript complete at F8: True
+   heard:  Our Docker images are almost two gigabytes How can we make them smaller
+   answer: Sure, I understand. It sounds like you have a lot of data to manage. How would you like the web app to interface with your current inventory management system?
+   questions: Is Reedy's a good fit for caching our product catalog Or is that overkill. – Is Reedy's a good fit for caching our…? | Or is that overkill. – Is Reedy's a good fit for caching our…?
+   at F8: last draft (#47) started 1119 ms before F8 and was still generating; last transcript revision 409 ms before F8
+[tts-en-scn-en17] final transcript 1591 ms after speech end · F8 → first text 9835 ms, complete 15620 ms · transcript complete at F8: True
+   heard:  We need an IOS app Actually Sorry Android first Most of our drivers use Android phones
+   answer: I see, so you're saying you need an iOS app initially. Is Android your next priority then?
+   questions: I see, so you're saying you need an iOS app initially. Is Android your next priority then? | I see, so you're saying you need an iOS app initially. Is Android your next priority then?
+   at F8: last draft (#51) started 580 ms before F8 and was still generating; last transcript revision 250 ms before F8
+[tts-en-scn-en18] final transcript 1729 ms after speech end · F8 → first text 9253 ms, complete 14810 ms · transcript complete at F8: True
+   heard:  The budget is around ten thousand Well Maybe closer to fifteen if the scope is right
+   answer: Sure, I see what you're saying. Ten thousand sounds reasonable for a simple landing page. Would fifteen thousand be a bit more to cover additional features and customization?
+   questions: Out of curiosity, how many additional features and customization do you envision? | Is there a specific feature or functionality that you're particularly interested in or would like to add?
+   at F8: last draft (#54) started 384 ms before F8 and was still generating; last transcript revision 57 ms before F8
+[tts-en-scn-en19] final transcript 1106 ms after speech end · F8 → first text 11929 ms, complete 17822 ms · transcript complete at F8: True
+   heard:  We use MySQL I mean We used to now everything is on Postgres
+   answer: Sure, I see. It sounds like you've been using MySQL for a while now. Is Postgres the only database solution you're considering?
+   questions: Is there anything specific you're looking for in terms of performance or scalability? | How do you envision using Postgres versus MySQL in your current setup?
+   at F8: last draft (#57) started 429 ms before F8 and was still generating; last transcript revision 430 ms before F8
+[tts-en-scn-en20] final transcript 1297 ms after speech end · F8 → first text 8963 ms, complete 15251 ms · transcript complete at F8: True
+   heard:  So the problem is that our checkout Wait Let me back up Our payment provider is Stripe and some payments fail silently Can you look into that
+   answer: Sure, I understand. It sounds like you're experiencing issues with Stripe payments failing silently. How specific are the failures? Are they recurring, or just random? What kind of payment methods are you using?
+   questions: Are there any patterns or specific errors you're seeing? | How common are these failures, and how often do they occur?
+   at F8: last draft (#63) started 2783 ms before F8 and was still generating; last transcript revision 485 ms before F8
+[tts-en-scn-en21] final transcript 2053 ms after speech end · F8 → first text 11855 ms, complete 19632 ms · transcript complete at F8: True
+   heard:  We were thinking about HM Okay Real question is whether you can maintain the app after launch
+   answer: Sure, I understand. It sounds like you're considering using HM for your needs. Is there a specific reason or feature you're looking for in HM? And are you comfortable using HM for the next steps?
+   questions: Is there anything else you need from HM that isn't covered by HM? | Do you have any specific requirements or features in mind that you'd like to discuss further?
+   at F8: last draft (#66) started 1096 ms before F8 and was still generating; last transcript revision 69 ms before F8
+[tts-en-scn-en22] final transcript 2742 ms after speech end · F8 → first text -1 ms, complete 16158 ms · transcript complete at F8: False
+   heard:  We need something that can You know Like Handle the bookings and
+   answer: Sure, I see. What specific features or functionality do you need in this solution?
+   questions: Is there a particular aspect of HM you're particularly interested in? | Do you have any specific requirements or features in mind that aren't covered by HM?
+   at F8: F8 not pressed
+[tts-en-scn-en23] final transcript 1366 ms after speech end · F8 → first text -1 ms, complete 21418 ms · transcript complete at F8: True
+   heard:  The dashboard should show the sales and the
+   answer: Sure, I understand. What specific features or functionality do you need in the dashboard? Do you have any particular requirements in terms of the design or user experience? How would you like the dashboard to integrate with your current systems or processes? Is there anything else you'd like to consider or discuss before moving forward? Please,
+   questions: What specific features or functionality do you need in the dashboard? | Is there anything else you'd like to consider or discuss before moving forward?
+   at F8: F8 not pressed
+[tts-en-scn-en24] final transcript 1380 ms after speech end · F8 → first text 9905 ms, complete 38704 ms · transcript complete at F8: True
+   heard:  And for the mobile version we were thinking maybe
+   answer: Sure, I understand. And for the mobile version, what specific features or functionality do you need? Do you have any particular requirements in terms of the design or user experience? How would you like the mobile version to integrate with your current systems or processes? Is there anything else you'd like to consider or discuss beforemovingforward?Please,	ifyouhaveanyotherquestionsorrequirement,pleaseletmemeknow.
+   questions: Out of curiosity, what are the primary goals for the mobile app in terms of functionality and user experience? | Is there anything specific you need to integrate with your current systems or processes?
+   at F8: last draft (#71) started 760 ms before F8 and was still generating; last transcript revision 126 ms before F8
+[tts-en-scn-en25] final transcript 1622 ms after speech end · F8 → first text 10830 ms, complete 18234 ms · transcript complete at F8: True
+   heard:  Honestly, our budget is tight About five thousand dollars Is an MVP with a mobile app and an admin panel realistic
+   answer: Sure, I understand. It sounds like you're considering using an MVP with a mobile app and an admin panel. Is there a specific reason or feature you're looking for in the MVP? And are you comfortable using the MVP for the next steps?
+   questions: Out of curiosity, do you have any specific requirements in terms of the design or user experience? | How would you like the MVP to integrate with your current systems or processes?
+   at F8: last draft (#75) started 738 ms before F8 and was still generating; last transcript revision 167 ms before F8
+[tts-en-scn-en26] final transcript 1173 ms after speech end · F8 → first text 16119 ms, complete 24944 ms · transcript complete at F8: True
+   heard:  We have an investor demo in six weeks Could we have something working by then
+   answer: Sure, I understand. It sounds like you're considering using an MVP with a mobile app and an admin panel. Is there a specific reason or feature you're looking for in the MVP? And are you comfortable using the MVP for the next steps?
+   questions: Is there anything else you'd like to consider or discuss before moving forward? | Please, if you have any other questions or requirements, please let me know. ****** What specific features or functionality do you need in?
+   at F8: last draft (#78) started 385 ms before F8 and was still generating; last transcript revision 385 ms before F8
+[tts-en-scn-en27] final transcript 1471 ms after speech end · F8 → first text 11706 ms, complete 21800 ms · transcript complete at F8: True
+   heard:  The last agency we hired missed every deadline How do you make sure that doesn't happen again
+   answer: Sure, I understand. What specifically do you need to ensure that the agency meets the deadlines? Have you considered any specific strategies or tools to maintain the timeline and quality of work? Is there anything else you need to consider before moving forward? Please, if you have any other questions or requirements, please let me know.
+   questions: Out of curiosity, what specific requirements do you have for the project timeline and quality? | How would you like to communicate with the agency to ensure timely updates and progress?
+   at F8: last draft (#81) started 838 ms before F8 and was still generating; last transcript revision 510 ms before F8
+[tts-en-scn-en28] final transcript 1641 ms after speech end · F8 → first text 12815 ms, complete 24600 ms · transcript complete at F8: True
+   heard:  We're worried about security We handle patient data How would you deal with that
+   answer: Sure, I understand. We handle patient data securely by implementing robust encryption and access controls. Is there anything specific about the security measures or protocols we should focus on for your application? Also, do you have any concerns about the data integrity or compliance with regulations? Please, if you have any other questions or requirements, please	letmeknow.
+   questions: Is there anything specific about the security measures or protocols we should focus on for your application? | Are there any concerns about the data integrity or compliance with regulations?
+   at F8: last draft (#84) started 1110 ms before F8 and was still generating; last transcript revision 115 ms before F8
+[tts-en-scn-en29] final transcript 2125 ms after speech end · F8 → first text 11927 ms, complete 20734 ms · transcript complete at F8: True
+   heard:  What happens if you get sick or disappear in the middle of the project
+   answer: Sure, I understand. We handle patient data securely by implementing robust encryption and access controls. Is there anything specific about the security measures or protocols we should focus on for your application? Also, do you have any concerns about the data integrity or compliance with regulations? Please, if you have any other questions or requirements, please	letmeknow.
+   questions: Out of curiosity, do you have any specific concerns about data integrity or compliance with regulations? | How do you handle data privacy and confidentiality for sensitive information?
+   at F8: last draft (#86) started 543 ms before F8 and was still generating; last transcript revision 168 ms before F8
+[tts-en-scn-en30] final transcript 1187 ms after speech end · F8 → first text 10632 ms, complete 22395 ms · transcript complete at F8: True
+   heard:  Can you integrate our ERP with Salesforce so Sales Orders flow automatically
+   answer: Sure, integrating your ERP with Salesforce for Sales Orders to flow seamlessly is a complex task, but it can be a valuable addition to your system. Could you elaborate on what specific features or functionalities you would like to see in the integration? Also, are there any particular modules or functionalities in Salesforce that you believe,Salesforce's,ERP's,ERP's,
+   questions: You know, would complement your business processes? | Or do you have any particular challenges or issues you're facing with integrating Salesforce with your ERP?
+   at F8: last draft (#89) started 1065 ms before F8 and was still generating; last transcript revision 327 ms before F8
+[tts-en-scn-en31] final transcript 1333 ms after speech end · F8 → first text 12070 ms, complete 27753 ms · transcript complete at F8: True
+   heard:  We want an AI chot bit that answers customer questions from our documentation How would that work
+   answer: Sure, I understand. What specific features or functionalities would you like to see in the AI chatbot? Also, are there any particular modules or functionalities in Salesforce that you believe could be integrated into the chatbot to enhance its capabilities? Please, if you have any other questions or requirements, please let me know. What specific features,
+   questions: and how can we improve the performance of the chatbot, 2. and how can we ensure it can handle a high volume ofqueries,? | and how can we make sure the AI chatbot is compatible with our current infrastructure, 3. and how can we maintain the chatbot'sdata,?
+   at F8: last draft (#93) started 776 ms before F8 and was still generating; last transcript revision 447 ms before F8
+[tts-en-scn-en32] final transcript 1511 ms after speech end · F8 → first text 12606 ms, complete 23641 ms · transcript complete at F8: True
+   heard:  Do you sign NDAs
+   answer: Sure, I understand. We sign NDAs to protect our confidential information. Is there anything specific about the NDAs or the terms of use that you would like to consider for your application? Also, do you have any concerns about the legal implications or compliance with regulations? Please, if you have any other questions or requirements, please	letmeknow.
+   questions: What specific features or functionalities would you like to see in the AI chatbot? | Are there any particular modules or functionalities in Salesforce that you believe could be integrated into the chatbot to enhance its capabilities?
+   at F8: last draft (#94) started 113 ms before F8 and was still generating; last transcript revision 113 ms before F8
+[tts-en-scn-en33] final transcript 2207 ms after speech end · F8 → first text 13370 ms, complete 24472 ms · transcript complete at F8: False
+   heard:  Right now our support team answers around three hundred emails a day Many are the same questions about delivery times and returns And we'd like to reduce that load without making customers feel ignored What would you suggest
+   answer: Sure, I understand. We handle patient data securely by implementing robust encryption and access controls. Is there anything specific about the security measures or protocols we should focus on for your application? Also, do you have any concerns about the data integrity or compliance with regulations? Please, if you have any other questions or requirements, please	letmeknow.
+   questions: Out of curiosity, what specific features or functionalities would you like to see in the integration? | Are there any particular modules or functionalities in Salesforce that you believe could be integrated into the chatbot to enhance its capabilities?
+   at F8: last draft (#100) started 2812 ms before F8 and was still generating; last transcript revision 187 ms before F8
+[tts-en-scn-en34] final transcript 1737 ms after speech end · F8 → first text 13704 ms, complete 23265 ms · transcript complete at F8: True
+   heard:  If we started in January When would the first version be ready
+   answer: Sure, I understand. We handle patient data securely by implementing robust encryption and access controls. Is there anything specific about the security measures or protocols we should focus on for your application? Also, do you have any concerns about the data integrity or compliance with regulations? Please, if you have any other questions or requirements, please	letmeknow.
+   questions: Is there anything specific about the security measures or protocols we should focus on for your application? | Do you have any concerns about the data integrity or compliance with regulations?
+   at F8: last draft (#102) started 627 ms before F8 and was still generating; last transcript revision 301 ms before F8
+
+Summary
+  customer speech end → final transcript   P50 1385 ms · P90 2125 ms · min 1010 · max 2769 (n=34)
+  F8 → first visible answer text          P50 9463 ms · P90 12815 ms · min 1 · max 16119 (n=32)
+  F8 → complete answer                    P50 15632 ms · P90 24600 ms · min 0 · max 38704 (n=34) (34/34 completed)
+  state at F8                             still generating 34
+  prepared (Ready) 1 · streaming 33 · generated on F8 0 · drafts 101 (3.0 per turn)
+  customer's last words in the transcript at F8   30/34
+  valid published answers (answer + 2 questions)  34/34 · published answers built on an incomplete transcript (meaning changed later) 2
+  CPU (average cores over 846 s): app 1.47 · model engine 2.95 · whole machine 5.76 of 6
+  RAM: app 938 MB peak · model engine 1990 MB

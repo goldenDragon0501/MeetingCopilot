@@ -40,3 +40,11 @@ LiveBench fetch-stt --data artifacts\sttdata --tts C:\temp\turns --skip-mls
 ```
 
 `scripts/run-stt-benchmarks.sh` runs every speech provider, one after another, on the same clip set.
+
+## 0.5 (branch dev/v0.5.0)
+
+| File | What it measures |
+|---|---|
+| `2026-12-03-v0.5-prompt-order-ab.txt` | The 0.4 and 0.5 prompt orders on all 102 inquiries, interleaved, with a growing-turn draft first. Every answer is printed. `LiveBench order-ab`. |
+| `2026-12-03-v0.5-grammar-ab.txt` | The 0.4 and 0.5 compact grammars on 30 inquiries, interleaved. `LiveBench grammar-ab`. |
+| `2026-12-03-v0.5-callmode-*.txt` | The real app (`AIVoiceCopilot.exe --bench-callmode <mode> --player <LiveBench.exe> --data artifacts\sttdata --out <file> [--engine-priority belownormal]`) on the 34 spoken inquiries, with each turn's state at F8. `prio-*` are Voice Call runs at normal and below-normal engine priority; `mode-text` is Text mode. |

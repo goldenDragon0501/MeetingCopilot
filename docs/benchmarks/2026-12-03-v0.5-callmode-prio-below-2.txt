@@ -1,0 +1,184 @@
+Call-mode benchmark: Voice call · speech auto · model qwen2.5-1.5b-instruct-q4_0.gguf · engine priority below normal · F8 1000 ms after the customer stops · 34 turns (2026-12-03 12:16)
+  capture: application loopback of the player; video: off
+
+[tts-en-scn-en01] final transcript 1892 ms after speech end · F8 → first text 11581 ms, complete 17042 ms · transcript complete at F8: True
+   heard:  How much would a simple landing page cost
+   answer: The cost for a simple landing page would depend on the complexity of the design and any additional features you might need. Would you like to specify the design and any specific features you require?
+   questions: Is the primary goal for the landing page to focus on conversion or to provide clear information? | Do you have any specific design preferences or requirements?
+   at F8: last draft (#2) started 300 ms before F8 and was still generating; last transcript revision 304 ms before F8
+[tts-en-scn-en02] final transcript 1055 ms after speech end · F8 → first text 3574 ms, complete 8185 ms · transcript complete at F8: True
+   heard:  Do you work with React
+   answer: Sure, I do work with React. How about the rest of the page? Do you need any additional features or customizations?
+   questions: Are there any specific features or customizations you need for the rest of the page? | Do you have any specific features or customizations in mind for the rest of the page?
+   at F8: last draft (#4) started 422 ms before F8 and was still generating; last transcript revision 425 ms before F8
+[tts-en-scn-en03] final transcript 1072 ms after speech end · F8 → first text 3179 ms, complete 8475 ms · transcript complete at F8: True
+   heard:  Can you start next week
+   answer: Sure, I can start next, but I need to clarify if you have any specific requirements or design preferences. Would you like to share them now?
+   questions: Is there anything you think is essential for a simple landing page? | Do you have any design preferences or color schemes in mind?
+   at F8: last draft (#5) started 777 ms before F8 and was still generating; last transcript revision 474 ms before F8
+[tts-en-scn-en04] final transcript 1569 ms after speech end · F8 → first text 2516 ms, complete 6900 ms · transcript complete at F8: False
+   heard:  Do you do mobile apps too
+   answer: I do work with mobile apps, but I need to clarify if you have any specific requirements or design preferences for the mobile app.
+   questions: Is there anything particular you're looking for in the mobile app's design or functionality? | Do you have any specific design preferences or requirements for the mobile app?
+   at F8: last draft (#6) started 229 ms before F8 and was still generating; last transcript revision 230 ms before F8
+[tts-en-scn-en05] final transcript 1101 ms after speech end · F8 → first text 1949 ms, complete 5951 ms · transcript complete at F8: True
+   heard:  What's your hourly rate
+   answer: Sure, I can start next week, but I need to clarify if you have any specific requirements or design preferences. Would you like to share them now?
+   questions: Do you do mobile apps too? | Is there anything else you need to consider for the project?
+   at F8: last draft (#7) started 818 ms before F8 and was still generating; last transcript revision 493 ms before F8
+[tts-en-scn-en06] final transcript 1608 ms after speech end · F8 → first text 5109 ms, complete 8978 ms · transcript complete at F8: True
+   heard:  You hear me okay
+   answer: Sure, I'll start next week. What's your budget, please?
+   questions: Is the design more important than the functionality? | Do you have any specific requirements or design preferences?
+   at F8: no draft had started before F8
+[tts-en-scn-en07] final transcript 2915 ms after speech end · F8 → first text 5983 ms, complete 10173 ms · transcript complete at F8: False
+   heard:  We're a midsize logistics company, and right now are dispatchers juggle spreadsheets, phone calls, and WhatsApp messages to assign deliveries Which is getting chaotic as we grow We'd like a single web app where they can see all orders, assign drivers, and track status How would you approach something like that
+   answer: Sure, I can start next week. What's your budget, please?
+   questions: Is the web app fully customizable or do you have specific features you need? | How does the app need to be integrated with our existing systems?
+   at F8: last draft (#14) started 5660 ms before F8 and was still generating; last transcript revision 44 ms before F8
+[tts-en-scn-en08] final transcript 1665 ms after speech end · F8 → first text -1 ms, complete 8537 ms · transcript complete at F8: True
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month But inventory lives in a separate warehouse system And every evening someone exports CSV files to keep stock in sync It breaks constantly Could you automate that
+   answer: Sure, I can start next week. What's your budget, please?
+   questions: How many orders do you typically have each day? | What's the average order size?
+   at F8: F8 not pressed
+[tts-en-scn-en09] final transcript 1325 ms after speech end · F8 → first text 6025 ms, complete 16352 ms · transcript complete at F8: True
+   heard:  Our Postgres database slows down badly once a table passes fifty million rows Would you shard it Or is there something better to try first
+   answer: Sure, I can help with that. Let's break it down: first, you need to determine the best approach for sharding or partitioning your Postgres database. Sharding involves dividing your database into smaller parts based on a specific criterion (like a hash key or a composite key). Partitioning involves dividing your database into smaller parts based on,
+   questions: Sharding Or is there something else you're considering? | Partitioning, considering the data distribution and the growth of your table. What do you think?
+   at F8: last draft (#25) started 1667 ms before F8 and was still generating; last transcript revision 381 ms before F8
+[tts-en-scn-en10] final transcript 1149 ms after speech end · F8 → first text 8076 ms, complete 16284 ms · transcript complete at F8: True
+   heard:  Our pods on Kubernetes keep restarting under load Where would you start looking
+   answer: Sure, I can help with that. First, let's determine the best approach for sharding or partitioning your Postgres database. Sharding involves dividing your database into smaller parts based on a specific criterion (like a hash key or a composite key). Partitioning involves dividing your database into smaller parts based on, for example, a date range or,
+   questions: What is the current load on your Postgres database? | Is the load consistent or does it vary significantly?
+   at F8: last draft (#28) started 1107 ms before F8 and was still generating; last transcript revision 392 ms before F8
+[tts-en-scn-en11] final transcript 1388 ms after speech end · F8 → first text 9490 ms, complete 22198 ms · transcript complete at F8: True
+   heard:  Should we use GraphQL or REST for our new public API
+   answer: Sure, I can help with that. First, let's determine the best approach for sharding or partitioning your Postgres database. Sharding involves dividing your database into smaller parts based on a specific criterion (like a hash key or a composite key). Partitioning involves dividing your database into smaller parts based on, for example, a date range or,	if	you're	selling	products,	a	product's	price.
+   questions: What's your experience with GraphQL or REST? | Do you have a specific use case or requirement for your public API?
+   at F8: last draft (#31) started 73 ms before F8 and was still generating; last transcript revision 75 ms before F8
+[tts-en-scn-en12] final transcript 2066 ms after speech end · F8 → first text 10583 ms, complete 20468 ms · transcript complete at F8: False
+   heard:  We get a lot of five hundred and two errors from our ink's load balancer during deploys Any idea why
+   answer: Sure, I can help with that. First, let's determine the best approach for sharding or partitioning your Postgres database. Sharding involves dividing your database into smaller parts based on a specific criterion (like a hash key or a composite key). Partitioning involves dividing your database into smaller parts based on, for example, a date range or,	if	you're	selling	products,	a	product's	price.
+   questions: Is there anything else you're trying to achieve with your database that I should consider? | What's the primary goal of your Postgres database?
+   at F8: last draft (#35) started 1795 ms before F8 and was still generating; last transcript revision 86 ms before F8
+[tts-en-scn-en13] final transcript 1106 ms after speech end · F8 → first text 9941 ms, complete 18739 ms · transcript complete at F8: True
+   heard:  How would you handle authentication for a react native app with a node backend
+   answer: Sure, I can help with that. Let's break it down: first, you need to determine the best approach for handling authentication for a React Native app integrated with your backend. There are several options, including OAuth, JWT, or a custom implementation. What's your preferred method, and how would you integrate it with your existing system?
+   questions: What are the security requirements for your authentication process? | How does your current setup handle authentication for your React Native app?
+   at F8: last draft (#38) started 789 ms before F8 and was still generating; last transcript revision 150 ms before F8
+[tts-en-scn-en14] final transcript 1519 ms after speech end · F8 → first text 10859 ms, complete 14028 ms · transcript complete at F8: True
+   heard:  Is Reedy's a good fit for caching our product catalog Or is that overkill
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product?
+   questions: What are your requirements regarding the cache duration? | Is Reedy's compatible with our existing infrastructure?
+   at F8: last draft (#40) started 2613 ms before F8 and was still generating; last transcript revision 298 ms before F8
+[tts-en-scn-en15] final transcript 1019 ms after speech end · F8 → first text 7556 ms, complete 15105 ms · transcript complete at F8: True
+   heard:  We want to move our monolith to microservices Is that a good idea for a team of four developers
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   questions: Is there anything else you'd like to add or clarify about the monolith to microservices migration? | Is there anything else you'd like to add or clarify about the monolith to microservices migration?
+   at F8: last draft (#43) started 1487 ms before F8 and was still generating; last transcript revision 512 ms before F8
+[tts-en-scn-en16] final transcript 1141 ms after speech end · F8 → first text 10126 ms, complete 18610 ms · transcript complete at F8: True
+   heard:  Our Docker images are almost two gigabytes How can we make them smaller
+   answer: Sure, I can help with that. Let's break it down: first, you need to determine the best approach for handling authentication for a React Native app integrated with your backend. There are several options, including OAuth, JWT, or a custom implementation. What's your preferred method, and how would you integrate it with your existing system?
+   questions: Out of curiosity, how many orders do you expect to process per day? | Is there anything specific you'd like to integrate with the backend, such as email notifications or analytics?
+   at F8: last draft (#46) started 1319 ms before F8 and was still generating; last transcript revision 612 ms before F8
+[tts-en-scn-en17] final transcript 2307 ms after speech end · F8 → first text 10634 ms, complete 17467 ms · transcript complete at F8: True
+   heard:  We need an IOS app Actually Sorry Android first Most of our drivers use Android phones
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   questions: Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need? | Would you recommend using Reedy's for our Android app first, or should we consider other options?
+   at F8: last draft (#49) started 860 ms before F8 and was still generating; last transcript revision 102 ms before F8
+[tts-en-scn-en18] final transcript 1520 ms after speech end · F8 → first text -1 ms, complete 18699 ms · transcript complete at F8: True
+   heard:  The budget is around ten thousand Well Maybe closer to fifteen if the scope is right
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   questions: Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need? | What's your preferred method for handling authentication for a React Native app integrated with your backend, and how would you integrate it with?
+   at F8: F8 not pressed
+[tts-en-scn-en19] final transcript 1756 ms after speech end · F8 → first text 12461 ms, complete 18073 ms · transcript complete at F8: True
+   heard:  We use MySQL I mean We used to now everything is on Postgres
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   questions: Out of curiosity, do you have a preference for a specific caching solution or are you open to alternatives? | Do you have any specific requirements or constraints for the caching solution?
+   at F8: last draft (#55) started 1315 ms before F8 and was still generating; last transcript revision 141 ms before F8
+[tts-en-scn-en20] final transcript 1295 ms after speech end · F8 → first text -1 ms, complete 15901 ms · transcript complete at F8: True
+   heard:  So the problem is that our checkout Let me back up Our payment provider is Stripe and some payments fail silently Can you look into that
+   answer: Out of curiosity, have you considered integrating a payment gateway like PayPal or Square? They offer better error handling and are more reliable.
+   questions: Is there anything else you're missing? | What would a simple solution for payment processing look like for you?
+   at F8: F8 not pressed
+[tts-en-scn-en21] final transcript 2235 ms after speech end · F8 → first text 11459 ms, complete 21211 ms · transcript complete at F8: False
+   heard:  We were thinking about HM Okay Real question is whether you can maintain the app after launch
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   questions: Out of curiosity, have you considered integrating a payment gateway like PayPal or Square? | They offer better error handling and are more reliable. I'm just asking because I want to make sure we're addressing all your needs.客服:客服,请问您是否需要提供额外的服务？客服:..?
+   at F8: last draft (#64) started 859 ms before F8 and was still generating; last transcript revision 170 ms before F8
+[tts-en-scn-en22] final transcript 1857 ms after speech end · F8 → first text -1 ms, complete 17387 ms · transcript complete at F8: True
+   heard:  We need something that can You know Like Handle the bookings and
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   questions: Out of curiosity, have you considered integrating a payment gateway like PayPal or Square? | They offer better error handling and are more reliable. Could you look into that?
+   at F8: F8 not pressed
+[tts-en-scn-en23] final transcript 1671 ms after speech end · F8 → first text 10567 ms, complete 15814 ms · transcript complete at F8: True
+   heard:  The dashboard should show the sales and the
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   questions: Is there anything else you'd like to add or clarify about the requirements? | How would you like to handle the dashboard's functionality?
+   at F8: no draft had started before F8
+[tts-en-scn-en24] final transcript 1046 ms after speech end · F8 → first text 9684 ms, complete 15006 ms · transcript complete at F8: True
+   heard:  And for the mobile version we were thinking maybe
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   questions: Out of curiosity, how long do you need the mobile version to run for? | Would a larger budget help with the cost of development and maintenance?
+   at F8: last draft (#69) started 1064 ms before F8 and was still generating; last transcript revision 441 ms before F8
+[tts-en-scn-en25] final transcript 2073 ms after speech end · F8 → first text 10452 ms, complete 18571 ms · transcript complete at F8: True
+   heard:  Honestly, our budget is tight About five thousand dollars Is an MVP with a mobile app and an admin panel realistic
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   questions: Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need? | Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need?
+   at F8: last draft (#73) started 985 ms before F8 and was still generating; last transcript revision 58 ms before F8
+[tts-en-scn-en26] final transcript 1111 ms after speech end · F8 → first text 13064 ms, complete 21681 ms · transcript complete at F8: True
+   heard:  We have an investor demo in six weeks Could we have something working by then
+   answer: Sure, we could definitely work on getting something up and running by then. I think Reedy's could be a good fit for caching our product catalog or it might be overkill for what we need. Could you let me know if there are any specific requirements or constraints that we need to consider?
+   questions: Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need? | Do you need any specific features or integrations with Reedy's that we should consider?
+   at F8: last draft (#76) started 431 ms before F8 and was still generating; last transcript revision 431 ms before F8
+[tts-en-scn-en27] final transcript 1133 ms after speech end · F8 → first text 11079 ms, complete 19406 ms · transcript complete at F8: True
+   heard:  The last agency we hired missed every deadline How do you make sure that doesn't happen again
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need? Could you let me know if there are any specific requirements or constraints that we need to consider?
+   questions: Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need? | Could you let me know if there are any specific requirements or constraints that we need to consider?
+   at F8: last draft (#79) started 988 ms before F8 and was still generating; last transcript revision 621 ms before F8
+[tts-en-scn-en28] final transcript 2311 ms after speech end · F8 → first text 11750 ms, complete 18031 ms · transcript complete at F8: False
+   heard:  We're worried about security We handle patient data How would you deal with that
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog Or is that overkill for what we need? Could you let me know if there are any specific requirements or constraints that we need to consider?
+   questions: Out of curiosity, what kind of security measures do you currently implement for handling patient data? | What kind of security measures do you currently implement for handling patient data?
+   at F8: last draft (#82) started 784 ms before F8 and was still generating; last transcript revision 383 ms before F8
+[tts-en-scn-en29] final transcript 1259 ms after speech end · F8 → first text -1 ms, complete 17505 ms · transcript complete at F8: True
+   heard:  What happens if you get sick or disappear in the middle of the project
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog or is that overkill for what we need? Could you let me know if there are any specific requirements or constraints that we need to consider?
+   questions: Out of curiosity, do you have any specific requirements or constraints that we need to consider? | What would be the best approach for ensuring reliability and minimizing downtime?
+   at F8: F8 not pressed
+[tts-en-scn-en30] final transcript 1202 ms after speech end · F8 → first text 12270 ms, complete 21673 ms · transcript complete at F8: True
+   heard:  Can you integrate our ERP with Salesforce so Sales Orders flow automatically
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog or is that overkill for what we need? Could you let me know if there are any specific requirements or constraints that we need to consider?
+   questions: What are the key integration points and how critical is it for the integration to be seamless? | How do you envision the integration process and timeline, and what resources do you require from us?
+   at F8: last draft (#88) started 1059 ms before F8 and was still generating; last transcript revision 449 ms before F8
+[tts-en-scn-en31] final transcript 2352 ms after speech end · F8 → first text 11806 ms, complete 19173 ms · transcript complete at F8: False
+   heard:  We want an AI chot bit that answers customer questions from our documentation How would that work
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog or is that overkill for what we need? Could you let me know if there are any specific requirements or constraints that we need to consider?
+   questions: Is the AI chot bit something you need to be able to use at all times or just during certain times? | Do you have any specific use cases or scenarios in mind for when the AI chot bit will be used?
+   at F8: last draft (#91) started 2856 ms before F8 and was still generating; last transcript revision 321 ms before F8
+[tts-en-scn-en32] final transcript 1161 ms after speech end · F8 → first text -1 ms, complete 19544 ms · transcript complete at F8: True
+   heard:  Do you sign NDAs
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog or is that overkill for what we need? Could you let me know if there are any specific requirements or constraints that we need to consider?
+   questions: Do you have any specific requirements or constraints that we need to consider? | How about any specific requirements or constraints that we need to consider?
+   at F8: F8 not pressed
+[tts-en-scn-en33] final transcript 2168 ms after speech end · F8 → first text 10436 ms, complete 17909 ms · transcript complete at F8: True
+   heard:  Right now our support team answers around three hundred emails a day Many are the same questions about delivery times and returns And we'd like to reduce that load without making customers feel ignored What would you suggest
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog or is that overkill for what we need? Could you let me know if there are any specific requirements or constraints that we need to consider?
+   questions: Out of curiosity, how important is it to have a seamless integration with other systems like ERP or CRM? | Is there any specific feature or functionality that you would like to ensure is included in the initial version?
+   at F8: last draft (#99) started 3166 ms before F8 and was still generating; last transcript revision 271 ms before F8
+[tts-en-scn-en34] final transcript 1486 ms after speech end · F8 → first text 13553 ms, complete 25735 ms · transcript complete at F8: True
+   heard:  If we started in January When would the first version be ready
+   answer: Sure, I can help with that. Is Reedy's a good fit for caching our product catalog or is that overkill for what we need? Could you let me know if there are any specific requirements or constraints that we need to consider?
+   questions: What would you suggest for reducing the load on our support team without making customers feel ignored? | Is there a particular feature or functionality that you would like to see in the first version?
+   at F8: last draft (#101) started 998 ms before F8 and was still generating; last transcript revision 47 ms before F8
+
+Summary
+  customer speech end → final transcript   P50 1486 ms · P90 2307 ms · min 1019 · max 2915 (n=34)
+  F8 → first visible answer text          P50 10452 ms · P90 12270 ms · min 1949 · max 13553 (n=28)
+  F8 → complete answer                    P50 17467 ms · P90 21673 ms · min 5951 · max 25735 (n=34) (34/34 completed)
+  state at F8                             still generating 32, no draft 2
+  prepared (Ready) 0 · streaming 32 · generated on F8 2 · drafts 101 (3.0 per turn)
+  customer's last words in the transcript at F8   28/34
+  valid published answers (answer + 2 questions)  34/34 · published answers built on an incomplete transcript (meaning changed later) 6
+  CPU (average cores over 821 s): app 1.51 · model engine 2.96 · whole machine 5.81 of 6
+  RAM: app 935 MB peak · model engine 2019 MB
