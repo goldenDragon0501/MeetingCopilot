@@ -104,6 +104,12 @@ public sealed class LocalLlmEngine : IAsyncDisposable
             StatusChanged?.Invoke($"Starting local AI engine ({modelFile})…");
             process.Start();
             JobObject.Assign(_job, process);
+            if (_settings.EngineBelowNormalPriority)
+            {
+                // Speech recognition (normal priority, in the app) gets the CPU first while the customer talks, so the
+                // transcript keeps up; the model still uses every cycle left over.
+                try { process.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { }
+            }
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
 

@@ -27,13 +27,23 @@ internal static class PlayerMode
             var id = line[5..].Trim();
             if (!clips.TryGetValue(id, out var clip)) { Console.WriteLine("ERROR unknown clip " + id); continue; }
 
-            var pcm = SttData.ReadWav(clip.Wav);
+            // The index stores paths relative to the folder it was made from: resolve them from the data folder.
+            var wav = Path.IsPathRooted(clip.Wav) && File.Exists(clip.Wav) ? clip.Wav : Path.Combine(dataDir, Path.GetFileName(clip.Wav));
+            var pcm = SttData.ReadWav(wav);
             var (onsetMs, offsetMs) = E2eBench.Bounds(pcm);
             var bytes = new byte[pcm.Length * 2];
             Buffer.BlockCopy(pcm, 0, bytes, 0, bytes.Length);
             using var stream = new RawSourceWaveStream(new MemoryStream(bytes), new WaveFormat(16000, 16, 1));
-            using var output = new WaveOutEvent { DesiredLatency = 80 };
-            output.Init(stream);
+            // The remote-desktop virtual speaker occasionally refuses to open (E_ACCESSDENIED) for a moment: retry.
+            NAudio.Wave.WasapiOut? output = null;
+            for (var attempt = 0; output is null && attempt < 20; attempt++)
+            {
+                var o = new NAudio.Wave.WasapiOut(NAudio.CoreAudioApi.AudioClientShareMode.Shared, 80);
+                try { o.Init(stream); output = o; }
+                catch (NAudio.CoreAudioApi.CoreAudioException) { o.Dispose(); stream.Position = 0; await Task.Delay(500); }
+            }
+            if (output is null) { Console.WriteLine($"ERROR playback device unavailable for {id}"); continue; }
+            using var _ = output;
             var sw = Stopwatch.StartNew();
             output.Play();
             Console.WriteLine($"START {id}");

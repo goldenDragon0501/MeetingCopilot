@@ -57,6 +57,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             s.Audio.CustomerDeviceId = null; // Audio Only: the default playback device
             s.Audio.CaptureMicrophone = false;
             s.Privacy.PersistSessions = false;
+            if (Arg(args, "--engine-priority") is { } prio) s.Ai.EngineBelowNormalPriority = prio.Equals("belownormal", StringComparison.OrdinalIgnoreCase);
             window.RefreshCallMode();
 
             // References: the scenario texts of the spoken turns (index.json written by LiveBench fetch-stt).
@@ -105,7 +106,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             var self = Process.GetCurrentProcess();
             var llama = FindEngineProcess(self);
 
-            Line($"Call-mode benchmark: {CallModes.Label(mode)} · speech {s.Transcription.StreamingModel} · model {s.Ai.LocalFastModelFile} · F8 {reactionMs} ms after the customer stops · {clips.Count} turns ({DateTime.Now:yyyy-MM-dd HH:mm})");
+            Line($"Call-mode benchmark: {CallModes.Label(mode)} · speech {s.Transcription.StreamingModel} · model {s.Ai.LocalFastModelFile} · engine priority {(s.Ai.EngineBelowNormalPriority ? "below normal" : "normal")} · F8 {reactionMs} ms after the customer stops · {clips.Count} turns ({DateTime.Now:yyyy-MM-dd HH:mm})");
             Line($"  capture: {(mode == CallMode.Text ? "none (text posted when the turn's speech ends)" : mode == CallMode.AudioOnly ? "playback device loopback" : "application loopback of the player")}; video: {(CallModes.ShowsVideo(mode) ? "player window linked (30 fps)" : "off")}");
             Line();
 

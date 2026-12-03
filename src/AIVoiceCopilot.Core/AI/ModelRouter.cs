@@ -23,6 +23,12 @@ public sealed class AiSettings
     public int EngineContextSize { get; set; } = 4096;
 
     /// <summary>
+    /// Run the local engine at below-normal Windows priority, so speech recognition is never starved while the
+    /// customer talks (0.5 experiment; the default is decided by the call-mode benchmark).
+    /// </summary>
+    public bool EngineBelowNormalPriority { get; set; }
+
+    /// <summary>
     /// Optional small draft model for speculative decoding (same tokenizer family, e.g. Qwen2.5 0.5B for Qwen2.5
     /// 1.5B). Output is identical to the main model; it is only faster when the draft is accepted often enough.
     /// Empty = off.
