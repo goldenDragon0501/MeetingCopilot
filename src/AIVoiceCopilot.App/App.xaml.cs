@@ -29,9 +29,10 @@ public partial class App : Application
 
         var snapshotIndex = Array.FindIndex(e.Args, a => a.Equals("--snapshot", StringComparison.OrdinalIgnoreCase));
         var snapshotDir = snapshotIndex >= 0 && snapshotIndex + 1 < e.Args.Length ? e.Args[snapshotIndex + 1] : null;
+        var benchCallMode = e.Args.Any(a => a.Equals("--bench-callmode", StringComparison.OrdinalIgnoreCase));
 
-        // Snapshot mode never touches the user's saved settings.
-        var settings = snapshotDir is null ? SettingsStore.Load() : new Core.Settings.AppSettings();
+        // Snapshot and benchmark modes never touch the user's saved settings.
+        var settings = snapshotDir is null && !benchCallMode ? SettingsStore.Load() : new Core.Settings.AppSettings();
         _controller = new SessionController(settings);
         var vm = new MainViewModel(_controller);
         var window = new MainWindow { DataContext = vm };
@@ -50,6 +51,22 @@ public partial class App : Application
             window.Height = e.Args.Contains("--small") ? 760 : 900;
             window.Show();
             _ = new SnapshotRunner(window, vm, _controller, snapshotDir).RunAsync();
+            return;
+        }
+
+        if (benchCallMode)
+        {
+            // Developer benchmark of the call modes: on screen (video thumbnails need a visible window), not activated,
+            // no global hotkeys; the saved settings are not used.
+            window.RegisterGlobalHotkeys = false;
+            window.ShowActivated = false;
+            window.WindowStartupLocation = WindowStartupLocation.Manual;
+            window.Left = 700;
+            window.Top = 40;
+            window.Width = 1280;
+            window.Height = 760;
+            window.Show();
+            _ = new Services.CallModeBenchRunner(window, vm, _controller, e.Args).RunAsync();
             return;
         }
 

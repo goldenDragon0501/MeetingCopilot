@@ -17,10 +17,20 @@ switch (mode)
     case "llm":
         LlmBench.V03 = Arg(args, "--format") == "v03";
         LlmBench.Compact = Arg(args, "--format") is not ("tags" or "v03");
+        LlmBench.InstructionsBeforeTurn = Arg(args, "--order") != "v04";
+        LlmBench.Growth = args.Contains("--growth");
         report = await LlmBench.RunAsync(Arg(args, "--url") ?? "http://127.0.0.1:18731/v1/", Arg(args, "--model") ?? "local",
             int.Parse(Arg(args, "--repeats") ?? "2"), Arg(args, "--pid") is { } pid ? int.Parse(pid) : null,
             Arg(args, "--ids") is { } ids ? LlmScenarios.All.Where(x => ids.Split(',').Contains(x.Id)).ToArray()
                 : Arg(args, "--set") == "full" ? LlmScenarios.All : null);
+        break;
+    case "play":
+        return await PlayerMode.RunAsync(Arg(args, "--data")!, Arg(args, "--prefix") ?? "tts-en-scn-", args.Contains("--video"));
+    case "order-ab":
+    case "grammar-ab":
+        report = await LlmBench.RunOrderAbAsync(Arg(args, "--url") ?? "http://127.0.0.1:18731/v1/", Arg(args, "--model") ?? "local",
+            Arg(args, "--ids") is { } abIds ? LlmScenarios.All.Where(x => abIds.Split(',').Contains(x.Id)).ToArray() : LlmScenarios.All,
+            grammar: mode == "grammar-ab");
         break;
     case "export-scenarios":
         File.WriteAllLines(Arg(args, "--out")!, LlmScenarios.All.Where(x => Arg(args, "--lang") is not { } l || x.Lang == l)

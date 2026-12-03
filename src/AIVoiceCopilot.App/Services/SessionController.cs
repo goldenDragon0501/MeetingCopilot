@@ -132,7 +132,9 @@ public sealed class SessionController : IAsyncDisposable
     /// <summary>Starts live capture and transcription. Returns an error message, or null on success.</summary>
     public async Task<string?> StartLiveAsync()
     {
-        var speechError = SpeechProviderPlan.Validate(Settings.Transcription);
+        var callMode = Settings.CallMode;
+        var listens = CallModes.UsesSpeech(callMode);
+        var speechError = listens ? SpeechProviderPlan.Validate(Settings.Transcription) : null;
         if (speechError is not null) return speechError;
 
         var providerError = ValidateAiProvider();
@@ -149,6 +151,16 @@ public sealed class SessionController : IAsyncDisposable
         _gate.NoiseSuppression = Settings.Audio.NoiseSuppression;
         _gate.NoiseGateDb = Settings.Audio.NoiseGateDb;
         _gate.EchoGuard = Settings.Audio.EchoGuard;
+        _sessionClock.Restart();
+
+        if (!listens)
+        {
+            // Text mode: nothing is captured and no speech model is loaded; the customer's messages are typed or pasted.
+            HealthChanged?.Invoke("Speech", "Text mode: paste or type the customer's messages", HealthLevel.Inactive);
+            HealthChanged?.Invoke("Audio", "Text mode: not listening", HealthLevel.Inactive);
+            await StartPersistenceAsync();
+            return null;
+        }
 
         try
         {
@@ -170,6 +182,21 @@ public sealed class SessionController : IAsyncDisposable
         }
         await StartPersistenceAsync();
         return null;
+    }
+
+    private readonly System.Diagnostics.Stopwatch _sessionClock = new();
+
+    /// <summary>
+    /// Text mode: a customer message typed or pasted by the user enters the conversation exactly like a final
+    /// transcript (same drafting, F8 publication, duplicate and staleness checks). Returns false when nothing was sent.
+    /// </summary>
+    public bool PostCustomerText(string? text)
+    {
+        if (Mode != SessionMode.Live || Engine is null) return false;
+        var update = CallModes.TextMessage(text, _sessionClock.Elapsed);
+        if (update is null) return false;
+        _ = Engine.PostAsync(update).AsTask();
+        return true;
     }
 
     /// <summary>Loads the local model in the background so the first answer does not wait for it.</summary>
@@ -200,7 +227,7 @@ public sealed class SessionController : IAsyncDisposable
     public async Task SetMicrophoneAsync(bool enabled)
     {
         Settings.Audio.CaptureMicrophone = enabled;
-        if (Mode != SessionMode.Live) return;
+        if (Mode != SessionMode.Live || !CallModes.UsesSpeech(Settings.CallMode)) return;
         var existing = _sources.FirstOrDefault(s => s.Speaker == Speaker.User);
         if (enabled && existing is null)
         {
@@ -304,7 +331,7 @@ public sealed class SessionController : IAsyncDisposable
     private AudioSourceInfo? ResolveCustomerSource()
     {
         var a = Settings.Audio;
-        return a.CustomerCaptureMode switch
+        return CallModes.CustomerCapture(Settings.CallMode, a) switch
         {
             CaptureMode.ApplicationLoopback when !string.IsNullOrWhiteSpace(a.CustomerProcessName) =>
                 AudioDeviceCatalog.ResolveApplication(a.CustomerProcessName!),
@@ -337,7 +364,7 @@ public sealed class SessionController : IAsyncDisposable
         switch (ai.Provider)
         {
             case AiProviderKind.LocalEngine:
-                if (ModelStore.FindEngine() is null)
+                if (ModelStore.FindEngine(ai.EngineGpuLayers > 0) is null)
                     return "The local AI engine (open-source llama.cpp) is not installed yet. Open Settings → AI and click Download next to the engine.";
                 if (!ModelStore.Exists(ai.LocalFastModelFile))
                     return $"The language model {ai.LocalFastModelFile} is not downloaded yet. Open Settings → AI and download it.";

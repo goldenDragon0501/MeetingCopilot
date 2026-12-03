@@ -78,6 +78,10 @@ public sealed class AppSettings
     /// <summary>Operating preset. New installations start with the recommended one; migrated settings are Custom.</summary>
     public OperatingMode Mode { get; set; } = OperatingModes.Recommended;
 
+    /// <summary>What the session follows: video call, voice call, any audio, or typed text (0.5). Missing in older
+    /// settings files, which then keep the 0.4 behaviour (video call).</summary>
+    public CallMode CallMode { get; set; } = CallMode.VideoCall;
+
     /// <summary>Settings format version (2 = open models only).</summary>
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 

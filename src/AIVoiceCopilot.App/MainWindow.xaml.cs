@@ -9,6 +9,7 @@ using AIVoiceCopilot.App.Services;
 using AIVoiceCopilot.App.ViewModels;
 using AIVoiceCopilot.App.Views;
 using AIVoiceCopilot.Core.Prediction;
+using AIVoiceCopilot.Core.Settings;
 using AIVoiceCopilot.Infrastructure.Storage;
 using AIVoiceCopilot.Infrastructure.Windows;
 
@@ -68,6 +69,8 @@ public partial class MainWindow : Window
     {
         NativeMethods.ApplyDarkFrame(this);
         Vm.LayoutChanged += ApplyLayout;
+        Vm.CallModeChanged += _ => ApplyCallMode();
+        ApplyCallMode();
         Vm.TranscriptAppended += ScrollTranscriptIfAtBottom;
         Vm.PropertyChanged += OnVmPropertyChanged;
         Vm.ConfirmConsent = () => ConsentDialog.Ask(this, Vm.Settings.Audio.CaptureMicrophone);
@@ -209,6 +212,44 @@ public partial class MainWindow : Window
         MyFrame.Height = Math.Clamp(w * 9 / 16, 64, max);
     }
 
+    // ------------------------------------------------------------------ call mode (0.5)
+
+    /// <summary>
+    /// Video is attached only in Video Call mode. In the other modes the thumbnails are released (no composition
+    /// work) and the panel says why; the linked window is remembered for switching back.
+    /// </summary>
+    private void ApplyCallMode()
+    {
+        var mode = Vm.Settings.CallMode;
+        var handle = CallModes.ShowsVideo(mode) ? _linkedWindow : IntPtr.Zero;
+        if (ClientSurface.SourceHandle != handle) ClientSurface.SourceHandle = handle;
+        if (MySurface.SourceHandle != handle) MySurface.SourceHandle = handle;
+        (ClientPlaceholderTitle.Text, ClientPlaceholderText.Text) = mode switch
+        {
+            CallMode.VoiceCall => ("Voice call", "Video is off in this mode. The meeting app's audio is still followed; link its window to pick it."),
+            CallMode.AudioOnly => ("Audio only", "Everything played on this computer is followed (phone link, softphone, speakers). No window to link."),
+            CallMode.Text => ("Text", "Paste or type the customer's messages under the transcript. Nothing is listened to."),
+            _ => ("No meeting window linked", "Link Zoom, Teams, Meet, Discord, Telegram, WhatsApp or Workana to show the customer's live video here."),
+        };
+    }
+
+    /// <summary>Re-applies the call mode after settings changed in code (benchmark runner).</summary>
+    internal void RefreshCallMode() => ApplyCallMode();
+
+    /// <summary>Benchmark runner: links a window as the customer's video without the window picker.</summary>
+    internal void LinkWindowForBenchmark(IntPtr hwnd)
+    {
+        _linkedWindow = hwnd;
+        ApplyCallMode();
+    }
+
+    private void OnCustomerMessageKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.Enter || System.Windows.Input.Keyboard.Modifiers.HasFlag(System.Windows.Input.ModifierKeys.Shift)) return;
+        e.Handled = true;
+        if (Vm.SendCustomerMessageCommand.CanExecute(null)) Vm.SendCustomerMessageCommand.Execute(null);
+    }
+
     // ------------------------------------------------------------------ video integration
 
     private void OnLinkWindow(object sender, RoutedEventArgs e)
@@ -216,8 +257,11 @@ public partial class MainWindow : Window
         var picked = WindowPickerDialog.Pick(this);
         if (picked is null) return;
         _linkedWindow = picked.Handle;
-        ClientSurface.SourceHandle = _linkedWindow;
-        MySurface.SourceHandle = _linkedWindow;
+        if (Vm.ShowsVideo)
+        {
+            ClientSurface.SourceHandle = _linkedWindow;
+            MySurface.SourceHandle = _linkedWindow;
+        }
         // Typical gallery layouts: customer large, self-view small. Users refine the crop per panel.
         if (ClientCrop.SelectedIndex == 0 && MyCrop.SelectedIndex == 0) MyCrop.SelectedItem = "Bottom-right";
         Vm.ShowNotice($"Linked {picked.Platform}. Use the crop selectors to isolate the customer and your self-view.");
@@ -248,7 +292,7 @@ public partial class MainWindow : Window
             var picked = WindowPickerDialog.Pick(this);
             if (picked is null) return;
             target = _linkedWindow = picked.Handle;
-            ClientSurface.SourceHandle = MySurface.SourceHandle = target;
+            ApplyCallMode();
         }
 
         var area = SystemParameters.WorkArea;

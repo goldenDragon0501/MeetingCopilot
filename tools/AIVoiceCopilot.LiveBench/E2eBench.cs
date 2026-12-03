@@ -210,7 +210,7 @@ internal static class E2eBench
         return condition();
     }
 
-    private static (double OnsetMs, double OffsetMs) Bounds(short[] pcm)
+    internal static (double OnsetMs, double OffsetMs) Bounds(short[] pcm)
     {
         double onset = -1, offset = 0;
         for (int i = 0, c = 0; i + 320 <= pcm.Length; i += 320, c++)

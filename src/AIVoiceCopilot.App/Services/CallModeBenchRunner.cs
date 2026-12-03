@@ -1,0 +1,237 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Channels;
+using System.Windows;
+using AIVoiceCopilot.App.ViewModels;
+using AIVoiceCopilot.Core.Metrics;
+using AIVoiceCopilot.Core.Prediction;
+using AIVoiceCopilot.Core.Responses;
+using AIVoiceCopilot.Core.Settings;
+using AIVoiceCopilot.Core.Transcript;
+
+namespace AIVoiceCopilot.App.Services;
+
+/// <summary>
+/// Developer benchmark of the four call modes in the real app:
+/// <c>AIVoiceCopilot.exe --bench-callmode &lt;VideoCall|VoiceCall|AudioOnly|Text&gt; --player &lt;LiveBench.exe&gt; --data &lt;dir&gt; --out &lt;file&gt; [--ids en01,en02] [--reaction 1000]</c>.
+/// <para>
+/// The LiveBench player plays the spoken customer turns through the playback device; the app follows them exactly as
+/// in a call (real capture, speech recognition, drafting and UI; in Video Call mode it also shows the player's animated
+/// window as the customer's video). F8 is sent to the engine a fixed reaction time after each turn's speech ends
+/// (no keyboard input is synthesised). In Text mode the turn's text is posted when its speech would have ended.
+/// Settings are throwaway defaults (Balanced): the user's saved settings are never read or written.
+/// </para>
+/// </summary>
+internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, SessionController session, string[] args)
+{
+    private const string PlayerProcessName = "AIVoiceCopilot.LiveBench";
+    private readonly StringBuilder _report = new();
+
+    private static string? Arg(string[] a, string name)
+    {
+        var i = Array.FindIndex(a, x => x.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
+    }
+
+    private void Line(string s = "") => _report.AppendLine(s);
+
+    public async Task RunAsync()
+    {
+        var outFile = Arg(args, "--out") ?? "callmode-bench.txt";
+        Process? player = null;
+        try
+        {
+            var mode = Enum.Parse<CallMode>(Arg(args, "--bench-callmode")!, ignoreCase: true);
+            var dataDir = Arg(args, "--data")!;
+            var reactionMs = int.Parse(Arg(args, "--reaction") ?? "1000", CultureInfo.InvariantCulture);
+            var ids = Arg(args, "--ids")?.Split(',').Select(i => "tts-en-scn-" + i.Trim()).ToHashSet();
+
+            var s = session.Settings;
+            OperatingModes.Apply(s, OperatingMode.Balanced);
+            s.CallMode = mode;
+            s.Audio.CustomerCaptureMode = Core.Audio.CaptureMode.ApplicationLoopback;
+            s.Audio.CustomerProcessName = PlayerProcessName;
+            s.Audio.CustomerDeviceId = null; // Audio Only: the default playback device
+            s.Audio.CaptureMicrophone = false;
+            s.Privacy.PersistSessions = false;
+            window.RefreshCallMode();
+
+            // References: the scenario texts of the spoken turns (index.json written by LiveBench fetch-stt).
+            var references = JsonSerializer.Deserialize<List<ClipInfo>>(File.ReadAllText(Path.Combine(dataDir, "index.json")))!
+                .ToDictionary(c => c.Id, c => c.Reference);
+
+            player = Process.Start(new ProcessStartInfo(Arg(args, "--player")!,
+                $"play --data \"{dataDir}\" --prefix tts-en-scn-{(mode == CallMode.VideoCall ? " --video" : "")}")
+            {
+                RedirectStandardInput = true, RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true,
+            })!;
+            var lines = Channel.CreateUnbounded<string>();
+            _ = Task.Run(async () =>
+            {
+                while (await player.StandardOutput.ReadLineAsync() is { } l) lines.Writer.TryWrite(l);
+                lines.Writer.TryComplete();
+            });
+            async Task<string> Expect(string prefix, int timeoutMs = 120_000)
+            {
+                using var cts = new CancellationTokenSource(timeoutMs);
+                while (true)
+                {
+                    var l = await lines.Reader.ReadAsync(cts.Token);
+                    if (l.StartsWith(prefix, StringComparison.Ordinal)) return l;
+                    if (l.StartsWith("ERROR", StringComparison.Ordinal)) throw new InvalidOperationException("Player: " + l);
+                }
+            }
+
+            if (mode == CallMode.VideoCall)
+            {
+                var hwnd = new IntPtr(long.Parse((await Expect("HWND ")).Split(' ')[1], CultureInfo.InvariantCulture));
+                window.LinkWindowForBenchmark(hwnd);
+            }
+            var clips = (await Expect("READY ")).Split(' ', 2)[1].Split(',').Where(c => ids is null || ids.Contains(c)).OrderBy(c => c).ToList();
+
+            // Start the live session (the consent prompt is for real participants; the bench customer is synthetic speech).
+            vm.ConfirmConsent = null;
+            var aiReady = new TaskCompletionSource();
+            session.HealthChanged += (c, d, l) => { if (c == "AI" && d.EndsWith("ready", StringComparison.Ordinal)) aiReady.TrySetResult(); };
+            await Application.Current.Dispatcher.InvokeAsync(vm.StartLiveAsync).Task.Unwrap();
+            if (session.Mode != SessionMode.Live) throw new InvalidOperationException("The live session did not start (see the app notice).");
+            await Task.WhenAny(aiReady.Task, Task.Delay(180_000));
+            var engine = session.Engine!;
+            var self = Process.GetCurrentProcess();
+            var llama = FindEngineProcess(self);
+            var dwm = Process.GetProcessesByName("dwm").FirstOrDefault();
+
+            Line($"Call-mode benchmark: {CallModes.Label(mode)} · speech {s.Transcription.StreamingModel} · model {s.Ai.LocalFastModelFile} · F8 {reactionMs} ms after the customer stops · {clips.Count} turns ({DateTime.Now:yyyy-MM-dd HH:mm})");
+            Line($"  capture: {(mode == CallMode.Text ? "none (text posted when the turn's speech ends)" : mode == CallMode.AudioOnly ? "playback device loopback" : "application loopback of the player")}; video: {(CallModes.ShowsVideo(mode) ? "player window linked (30 fps)" : "off")}");
+            Line();
+
+            var cpu0 = (self.TotalProcessorTime, llama?.TotalProcessorTime ?? TimeSpan.Zero, dwm?.TotalProcessorTime ?? TimeSpan.Zero);
+            var wall = Stopwatch.StartNew();
+            var finalLat = new List<double>(); var f8Text = new List<double>(); var f8Complete = new List<double>();
+            int prepared = 0, streaming = 0, generatedOnF8 = 0, complete = 0, valid = 0, outdated = 0, transcriptComplete = 0, drafts = 0;
+            var states = new Dictionary<string, int>();
+            long lastFinalTs = 0;
+            session.Store.Changed += c => { if (c.Kind == TranscriptChangeKind.Finalized && c.Segment?.Speaker == Speaker.Customer) Interlocked.Exchange(ref lastFinalTs, Stopwatch.GetTimestamp()); };
+
+            foreach (var id in clips)
+            {
+                var m = session.Metrics;
+                var c0 = (Hit: m.Counter(MetricNames.RevealHit), Stream: m.Counter(MetricNames.RevealStreaming), Miss: m.Counter(MetricNames.RevealMiss), Gen: m.Counter(MetricNames.Generations));
+                player.StandardInput.WriteLine("PLAY " + id);
+                await Expect("SPEECHEND " + id);
+                var speechEnd = Stopwatch.GetTimestamp();
+                var reference = references.GetValueOrDefault(id, "");
+                if (mode == CallMode.Text) session.PostCustomerText(reference);
+
+                await Task.Delay(reactionMs);
+                var heardAtF8 = engine.CurrentTurnText();
+                var turnId = engine.TurnId;
+                var f8 = Stopwatch.GetTimestamp();
+                session.Send(EngineCommand.Reveal);
+                var done = await WaitAsync(() => session.Buffer.Revealed is { } r && r.TurnId == turnId && (r.IsComplete || r.State == BufferState.Failed), 90_000);
+                var f8ToDone = Stopwatch.GetElapsedTime(f8).TotalMilliseconds;
+                await Expect("DONE " + id);
+
+                var shown = session.Buffer.Revealed;
+                var heard = engine.CurrentTurnText();
+                var entries = engine.Timeline.For(turnId);
+                var f8Entry = entries.LastOrDefault(e => e.Event == TimelineEvent.F8);
+                var first = entries.FirstOrDefault(e => e.Event == TimelineEvent.FirstRenderedAnswer && e.Timestamp >= f8Entry.Timestamp);
+                var why = TurnTimeline.ExplainF8(entries);
+                var lastFinal = Interlocked.Read(ref lastFinalTs);
+                var finalMs = lastFinal > speechEnd ? (lastFinal - speechEnd) * 1000.0 / Stopwatch.Frequency : 0;
+                if (mode != CallMode.Text) finalLat.Add(finalMs);
+                if (first.Timestamp != 0) f8Text.Add((first.Timestamp - f8Entry.Timestamp) * 1000.0 / Stopwatch.Frequency);
+                if (done) { f8Complete.Add(f8ToDone); complete++; }
+                prepared += (int)(m.Counter(MetricNames.RevealHit) - c0.Hit);
+                streaming += (int)(m.Counter(MetricNames.RevealStreaming) - c0.Stream);
+                generatedOnF8 += (int)(m.Counter(MetricNames.RevealMiss) - c0.Miss);
+                drafts += (int)(m.Counter(MetricNames.Generations) - c0.Gen);
+                var state = why.StartsWith("complete", StringComparison.Ordinal) ? "ready" : why.StartsWith("no draft", StringComparison.Ordinal) ? "no draft" : "still generating";
+                states[state] = states.GetValueOrDefault(state) + 1;
+                if (EndsHeard(reference, heardAtF8)) transcriptComplete++;
+                if (shown is { IsComplete: true } && shown.Answer.Length > 0 && shown.FollowUps.Count == 2) valid++;
+                if (shown is not null && BasisComparer.ChangesMeaning(shown.BasisText, heard)) outdated++;
+
+                Line($"[{id}] final transcript {finalMs:F0} ms after speech end · F8 → first text {(first.Timestamp != 0 ? (first.Timestamp - f8Entry.Timestamp) * 1000.0 / Stopwatch.Frequency : -1):F0} ms, complete {(done ? f8ToDone : -1):F0} ms · transcript complete at F8: {EndsHeard(reference, heardAtF8)}");
+                Line($"   heard:  {heard}");
+                Line($"   answer: {shown?.Answer}");
+                Line($"   questions: {string.Join(" | ", shown?.FollowUps ?? Array.Empty<string>())}");
+                Line($"   at F8: {why}");
+
+                // The engine starts a new customer turn after 8 s of silence: wait before the next one.
+                var gap = 9000 - Stopwatch.GetElapsedTime(speechEnd).TotalMilliseconds;
+                if (gap > 0) await Task.Delay(TimeSpan.FromMilliseconds(gap));
+            }
+
+            self.Refresh(); llama?.Refresh(); dwm?.Refresh();
+            var sec = wall.Elapsed.TotalSeconds;
+            var n = clips.Count;
+            Line();
+            Line("Summary");
+            if (mode != CallMode.Text) Line($"  customer speech end → final transcript   {Format(finalLat)}");
+            Line($"  F8 → first visible answer text          {Format(f8Text)}");
+            Line($"  F8 → complete answer                    {Format(f8Complete)} ({complete}/{n} completed)");
+            Line($"  state at F8                             {string.Join(", ", states.Select(kv => $"{kv.Key} {kv.Value}"))}");
+            Line($"  prepared (Ready) {prepared} · streaming {streaming} · generated on F8 {generatedOnF8} · drafts {drafts} ({(double)drafts / Math.Max(1, n):F1} per turn)");
+            Line($"  customer's last words in the transcript at F8   {transcriptComplete}/{n}");
+            Line($"  valid published answers (answer + 2 questions)  {valid}/{n} · outdated answers published {outdated}");
+            Line($"  CPU (average cores over {sec:F0} s): app {(self.TotalProcessorTime - cpu0.Item1).TotalSeconds / sec:F2} · model engine {(llama is null ? double.NaN : (llama.TotalProcessorTime - cpu0.Item2).TotalSeconds / sec):F2} · dwm {(dwm is null ? double.NaN : (dwm.TotalProcessorTime - cpu0.Item3).TotalSeconds / sec):F2}");
+            Line($"  RAM: app {self.PeakWorkingSet64 / 1048576.0:F0} MB peak · model engine {(llama?.WorkingSet64 ?? 0) / 1048576.0:F0} MB");
+        }
+        catch (Exception ex)
+        {
+            Line("FAILED: " + ex);
+        }
+        finally
+        {
+            try { player?.StandardInput.WriteLine("QUIT"); if (player is not null && !player.WaitForExit(3000)) player.Kill(); } catch { }
+            File.WriteAllText(outFile, _report.ToString());
+            await session.StopAsync();
+            Application.Current.Shutdown();
+        }
+    }
+
+    private sealed record ClipInfo(string Id, string Reference);
+
+    /// <summary>Whether the transcript at F8 already contains the end of what the customer said (last 3 words).</summary>
+    internal static bool EndsHeard(string reference, string heard)
+    {
+        static string[] Words(string t) => System.Text.RegularExpressions.Regex.Matches(t.ToLowerInvariant(), @"\p{L}[\p{L}']*").Select(x => x.Value).ToArray();
+        var r = Words(reference);
+        if (r.Length == 0) return true;
+        var h = string.Join(' ', Words(heard));
+        var tail = r.TakeLast(3).ToArray();
+        return tail.Count(w => h.Contains(w, StringComparison.Ordinal)) >= Math.Min(2, tail.Length);
+    }
+
+    private static Process? FindEngineProcess(Process self)
+    {
+        // The engine this app started: the newest llama-server started after the app.
+        return Process.GetProcessesByName("llama-server")
+            .Where(p => { try { return p.StartTime >= self.StartTime; } catch { return false; } })
+            .OrderByDescending(p => p.StartTime).FirstOrDefault();
+    }
+
+    private static async Task<bool> WaitAsync(Func<bool> condition, int timeoutMs)
+    {
+        var sw = Stopwatch.StartNew();
+        while (sw.ElapsedMilliseconds < timeoutMs)
+        {
+            if (condition()) return true;
+            await Task.Delay(25);
+        }
+        return condition();
+    }
+
+    private static string Format(List<double> v)
+    {
+        if (v.Count == 0) return "n/a";
+        var s = v.OrderBy(x => x).ToList();
+        double P(double q) => s[(int)Math.Min(s.Count - 1, Math.Round(q * (s.Count - 1)))];
+        return $"P50 {P(0.5):F0} ms · P90 {P(0.9):F0} ms · min {s[0]:F0} · max {s[^1]:F0} (n={s.Count})";
+    }
+}

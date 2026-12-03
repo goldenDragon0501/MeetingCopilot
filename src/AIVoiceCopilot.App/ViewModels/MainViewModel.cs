@@ -9,6 +9,7 @@ using AIVoiceCopilot.App.Services;
 using AIVoiceCopilot.Core.Metrics;
 using AIVoiceCopilot.Core.Prediction;
 using AIVoiceCopilot.Core.Responses;
+using AIVoiceCopilot.Core.Settings;
 using AIVoiceCopilot.Core.Transcript;
 using AIVoiceCopilot.Infrastructure.Storage;
 
@@ -85,7 +86,7 @@ public sealed class MainViewModel : ObservableObject
     // ------------------------------------------------------------------ header
 
     private bool _isSessionActive;
-    public bool IsSessionActive { get => _isSessionActive; private set { if (Set(ref _isSessionActive, value)) { OnPropertyChanged(nameof(SessionLabel)); CommandManager.InvalidateRequerySuggested(); } } }
+    public bool IsSessionActive { get => _isSessionActive; private set { if (Set(ref _isSessionActive, value)) { OnPropertyChanged(nameof(SessionLabel)); OnPropertyChanged(nameof(CanChangeCallMode)); CommandManager.InvalidateRequerySuggested(); } } }
 
     private SessionMode _mode;
     public SessionMode Mode { get => _mode; private set { if (Set(ref _mode, value)) { OnPropertyChanged(nameof(SessionLabel)); OnPropertyChanged(nameof(IsLiveCapture)); } } }
@@ -115,6 +116,45 @@ public sealed class MainViewModel : ObservableObject
     private string _layout = "Balanced";
     public string Layout { get => _layout; set { if (Set(ref _layout, value)) { Settings.Ui.Layout = value; LayoutChanged?.Invoke(value); } } }
     public event Action<string>? LayoutChanged;
+
+    // ------------------------------------------------------------------ call mode (0.5)
+
+    public IReadOnlyList<string> CallModeOptions { get; } = Enum.GetValues<CallMode>().Select(CallModes.Label).ToList();
+
+    /// <summary>Video call, voice call, audio only or text. Changes apply to the next session (locked while one runs).</summary>
+    public string CallModeLabel
+    {
+        get => CallModes.Label(Settings.CallMode);
+        set
+        {
+            var mode = Enum.GetValues<CallMode>().FirstOrDefault(m => CallModes.Label(m) == value);
+            if (mode == Settings.CallMode) return;
+            Settings.CallMode = mode;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsTextMode));
+            OnPropertyChanged(nameof(ShowsVideo));
+            OnPropertyChanged(nameof(CallModeHint));
+            CallModeChanged?.Invoke(mode);
+            SaveSettings();
+        }
+    }
+
+    public string CallModeHint => CallModes.Description(Settings.CallMode);
+    public bool IsTextMode => Settings.CallMode == CallMode.Text;
+    public bool ShowsVideo => CallModes.ShowsVideo(Settings.CallMode);
+    public bool CanChangeCallMode => !IsSessionActive;
+    public event Action<CallMode>? CallModeChanged;
+
+    private string _customerMessage = string.Empty;
+    /// <summary>Text mode: the customer's message being pasted or typed. Enter sends it.</summary>
+    public string CustomerMessage { get => _customerMessage; set => Set(ref _customerMessage, value ?? string.Empty); }
+
+    public RelayCommand SendCustomerMessageCommand => _sendCustomerMessage ??= new RelayCommand(() =>
+    {
+        if (!IsSessionActive || Mode != SessionMode.Live) { ShowNotice("Start the AI session first (Text mode)."); return; }
+        if (_session.PostCustomerText(CustomerMessage)) CustomerMessage = string.Empty;
+    }, () => IsTextMode);
+    private RelayCommand? _sendCustomerMessage;
 
     // ------------------------------------------------------------------ AI response (center)
 

@@ -269,6 +269,9 @@
                         </StackPanel>
                     </Border>
 
+                    <ComboBox Width="118" Margin="10,0,0,0" ItemsSource="{Binding CallModeOptions}" SelectedItem="{Binding CallModeLabel}"
+                              IsEnabled="{Binding CanChangeCallMode}" ToolTip="{Binding CallModeHint}"
+                              WindowChrome.IsHitTestVisibleInChrome="True"/>
                     <ComboBox Width="140" Margin="10,0,0,0" ItemsSource="{Binding Layouts}" SelectedItem="{Binding Layout}" ToolTip="Layout preset"
                               WindowChrome.IsHitTestVisibleInChrome="True"/>
                     <Button Style="{StaticResource IconButton}" Content="&#xE713;" FontSize="15" Margin="10,0,0,0" ToolTip="Settings"
@@ -338,8 +341,8 @@
                                         <Ellipse Margin="9" Fill="#1A00E5C5"/>
                                         <TextBlock Text="&#xE8AA;" Style="{StaticResource Icon}" FontSize="24" Foreground="{StaticResource AccentBrush}"/>
                                     </Grid>
-                                    <TextBlock Text="No meeting window linked" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4"/>
-                                    <TextBlock Text="Link Zoom, Teams, Meet, Discord, Telegram, WhatsApp or Workana to show the customer's live video here."
+                                    <TextBlock x:Name="ClientPlaceholderTitle" Text="No meeting window linked" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4"/>
+                                    <TextBlock x:Name="ClientPlaceholderText" Text="Link Zoom, Teams, Meet, Discord, Telegram, WhatsApp or Workana to show the customer's live video here."
                                                TextWrapping="Wrap" TextAlignment="Center" FontSize="12" Foreground="{StaticResource Text2Brush}"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
                                         <Button Style="{StaticResource GhostButton}" Content="Link window" Click="OnLinkWindow"/>
@@ -823,7 +826,36 @@
                         </StackPanel>
                     </Button>
 
-                    <Border Grid.Row="3" Margin="14,6,14,12" CornerRadius="8" Background="#0B1A2E" BorderBrush="#1F3350" BorderThickness="1" Padding="10,6">
+                    <StackPanel Grid.Row="3">
+                    <!-- Text mode: the customer's chat messages are pasted or typed here (Enter sends, Shift+Enter: new line) -->
+                    <Border Margin="14,6,14,0" CornerRadius="8" Background="#0B1A2E" BorderBrush="#2A4A6E" BorderThickness="1" Padding="6"
+                            Visibility="{Binding IsTextMode, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="CustomerMessageBox" Text="{Binding CustomerMessage, UpdateSourceTrigger=PropertyChanged}" FontSize="12.5"
+                                     AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="96" VerticalScrollBarVisibility="Auto"
+                                     PreviewKeyDown="OnCustomerMessageKeyDown" ToolTip="The customer's message. Enter sends it; Shift+Enter adds a line."/>
+                            <TextBlock Text="Paste or type the customer's message…" FontSize="12.5" Foreground="#6F84A3" Margin="10,0,0,0"
+                                       VerticalAlignment="Center" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=CustomerMessageBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE724;" Margin="6,0,0,0" VerticalAlignment="Bottom"
+                                    Command="{Binding SendCustomerMessageCommand}" ToolTip="Add the customer's message (Enter)"/>
+                        </Grid>
+                    </Border>
+                    <Border Margin="14,6,14,12" CornerRadius="8" Background="#0B1A2E" BorderBrush="#1F3350" BorderThickness="1" Padding="10,6">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -843,6 +875,7 @@
                             </StackPanel>
                         </Grid>
                     </Border>
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>

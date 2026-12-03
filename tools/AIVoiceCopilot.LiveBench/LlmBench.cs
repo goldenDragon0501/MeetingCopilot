@@ -56,6 +56,13 @@ internal static class LlmBench
     /// <summary>Reproduce v0.3.0: its system prompt, tagged output and 260-token cap.</summary>
     public static bool V03 = false;
 
+    /// <summary>False reproduces the 0.4 prompt order (instructions after the customer's words).</summary>
+    public static bool InstructionsBeforeTurn = true;
+
+    /// <summary>Live-drafting pattern: before each inquiry, a 1-token draft of its first 70% fills the prompt cache,
+    /// as an earlier draft of the same turn would; the full inquiry then measures the restart.</summary>
+    public static bool Growth = false;
+
     public static async Task<string> RunAsync(string baseUrl, string model, int repeats, int? serverPid, Scenario[]? set = null)
     {
         var report = new StringBuilder();
@@ -67,7 +74,7 @@ internal static class LlmBench
 
         var ttft = new List<double>(); var answerVisible = new List<double>(); var complete = new List<double>(); var tps = new List<double>();
         int valid = 0, total = 0, conceptHits = 0, conceptTotal = 0, langOk = 0, invented = 0, relevantQs = 0, echoes = 0;
-        var outTokens = new List<double>(); var answerWords = new List<double>();
+        var outTokens = new List<double>(); var answerWords = new List<double>(); var uncached = new List<double>();
         var byCat = new Dictionary<string, (int Valid, int N, int Hits, int Total)>();
         double peakRamMb = 0; TimeSpan cpuStart = proc?.TotalProcessorTime ?? TimeSpan.Zero; var wall = Stopwatch.StartNew();
 
@@ -79,8 +86,14 @@ internal static class LlmBench
         for (int r = 0; r < repeats; r++)
         foreach (var s in set ?? Scenarios)
         {
+            if (Growth)
+            {
+                var words = s.Turn.Split(' ');
+                await RunOneAsync(provider, model, string.Join(' ', words.Take(Math.Max(3, words.Length * 7 / 10))), maxTokens: 1);
+            }
             var res = await RunOneAsync(provider, model, s.Turn);
             total++;
+            if (res.InputTokens > 0) uncached.Add(res.InputTokens - res.CachedTokens);
             ttft.Add(res.FirstTokenMs); answerVisible.Add(res.AnswerVisibleMs); complete.Add(res.CompleteMs);
             if (res.OutputTokens > 0 && res.CompleteMs > res.FirstTokenMs) tps.Add(res.OutputTokens / ((res.CompleteMs - res.FirstTokenMs) / 1000.0));
             if (res.Parsed.IsValid) valid++;
@@ -114,6 +127,8 @@ internal static class LlmBench
         var cpuSec = proc is null ? 0 : (proc.TotalProcessorTime - cpuStart).TotalSeconds;
         Line("Summary (warm cache)");
         Line($"  samples: {total}");
+        Line($"  prompt order: {(InstructionsBeforeTurn ? "0.5 (instructions before the turn)" : "0.4 (instructions after the turn)")}{(Growth ? ", growing turn (70% draft first)" : "")}");
+        Line($"  prompt tokens not in cache    {Stats.Format(uncached, "tokens")}");
         Line($"  time to first token    {Stats.Format(ttft)}");
         Line($"  answer text visible    {Stats.Format(answerVisible)}");
         Line($"  complete response      {Stats.Format(complete)}");
@@ -145,13 +160,76 @@ internal static class LlmBench
         return report.ToString();
     }
 
+    /// <summary>
+    /// A/B of the prompt order on the live-drafting pattern, interleaved per inquiry (the order of the two variants
+    /// alternates) so both see the same host load. Each variant: a 1-token draft of the first 70% of the words, then
+    /// the full inquiry. Reports the restart's uncached prompt tokens, first token, completion and answer quality.
+    /// </summary>
+    public static async Task<string> RunOrderAbAsync(string baseUrl, string model, Scenario[] set, bool grammar = false)
+    {
+        var report = new StringBuilder();
+        void Line(string s = "") { Console.WriteLine(s); report.AppendLine(s); }
+        Line($"{(grammar ? "Grammar" : "Prompt order")} A/B (growing turn): model={model} inquiries={set.Length} ({DateTime.Now:yyyy-MM-dd HH:mm})");
+        // Order A/B: one provider, the prompt order differs. Grammar A/B: 0.5 order for both, the grammar differs.
+        using var current = new OpenAiCompatibleProvider(null, baseUrl, options: new OpenAiCompatibleOptions { Name = "bench", LlamaCppExtensions = true, Temperature = 0.6 });
+        using var legacy = new OpenAiCompatibleProvider(null, baseUrl, options: new OpenAiCompatibleOptions { Name = "bench", LlamaCppExtensions = true, Temperature = 0.6, LegacyGrammar = true });
+        var names = grammar ? new[] { "0.4 grammar", "0.5 grammar" } : new[] { "0.4 order", "0.5 order" };
+        var unc = new[] { new List<double>(), new List<double>() };
+        var ttft = new[] { new List<double>(), new List<double>() };
+        var done = new[] { new List<double>(), new List<double>() };
+        var speed = new[] { new List<double>(), new List<double>() };
+        var outTok = new[] { new List<double>(), new List<double>() };
+        var valid = new int[2]; var echo = new int[2]; var lang = new int[2]; var hits = new int[2]; var runaway = new int[2]; var concepts = 0;
+        await RunOneAsync(current, model, set[0].Turn); // warm-up
+        for (var i = 0; i < set.Length; i++)
+        {
+            var s = set[i];
+            var words = s.Turn.Split(' ');
+            var partial = string.Join(' ', words.Take(Math.Max(3, words.Length * 7 / 10)));
+            concepts += s.MustMentionAnyOf.Length;
+            foreach (var v in i % 2 == 0 ? new[] { 0, 1 } : new[] { 1, 0 })
+            {
+                InstructionsBeforeTurn = grammar || v == 1;
+                var provider = grammar && v == 0 ? legacy : current;
+                await RunOneAsync(provider, model, partial, maxTokens: 1);
+                var r = await RunOneAsync(provider, model, s.Turn);
+                unc[v].Add(r.InputTokens - r.CachedTokens); ttft[v].Add(r.FirstTokenMs); done[v].Add(r.CompleteMs);
+                outTok[v].Add(r.OutputTokens);
+                if (r.OutputTokens > 1 && r.CompleteMs > r.FirstTokenMs) speed[v].Add((r.OutputTokens - 1) / ((r.CompleteMs - r.FirstTokenMs) / 1000.0));
+                var analysis = TurnAnalyzer.Analyze(s.Turn, 900, providerSpeechFinal: true);
+                if (r.OutputTokens >= PromptBuilder.MaxTokensFor(ResponseKind.Standard, analysis.Complexity)) runaway[v]++;
+                if (r.Parsed.IsValid) valid[v]++;
+                if (EchoGuard.IsEcho(r.Parsed.Answer, s.Turn)) echo[v]++;
+                if (DetectLanguage(r.Parsed.Answer) == s.Lang) lang[v]++;
+                var all = (r.Parsed.Answer + " " + r.Parsed.FollowUp1 + " " + r.Parsed.FollowUp2).ToLowerInvariant();
+                hits[v] += s.MustMentionAnyOf.Count(c => c.Any(w => all.Contains(w)));
+                Line($"[{s.Id}] {names[v]}: uncached {r.InputTokens - r.CachedTokens}/{r.InputTokens} · first token {r.FirstTokenMs:F0} ms · complete {r.CompleteMs:F0} ms · valid={r.Parsed.IsValid}");
+                Line($"    {r.Parsed.Answer} | {r.Parsed.FollowUp1} | {r.Parsed.FollowUp2}");
+            }
+        }
+        InstructionsBeforeTurn = true;
+        Line();
+        Line("Summary");
+        for (var v = 0; v < 2; v++)
+        {
+            Line($"  {names[v]}:");
+            Line($"    prompt tokens re-read on restart {Stats.Format(unc[v], "tokens")}");
+            Line($"    first token                      {Stats.Format(ttft[v])}");
+            Line($"    complete                         {Stats.Format(done[v])}");
+            Line($"    generation speed                 {Stats.Format(speed[v], "tok/s")}");
+            Line($"    output tokens                    {Stats.Format(outTok[v], "tokens")} · hit the token cap (runaway): {runaway[v]}/{set.Length}");
+            Line($"    valid {valid[v]}/{set.Length} · echo {echo[v]}/{set.Length} · customer's language {lang[v]}/{set.Length} · concepts {hits[v]}/{concepts} ({100.0 * hits[v] / Math.Max(1, concepts):F0}%)");
+        }
+        return report.ToString();
+    }
+
     internal sealed record Result(double FirstTokenMs, double AnswerVisibleMs, double CompleteMs, int OutputTokens, int InputTokens, int CachedTokens, ParsedResponse Parsed);
 
     internal static async Task<Result> RunOneAsync(IAiProvider provider, string model, string turn, int? maxTokens = null)
     {
         var analysis = TurnAnalyzer.Analyze(turn, 900, providerSpeechFinal: true);
         var prompt = PromptBuilder.BuildUserPrompt(new PromptInput(turn, analysis, ResponseKind.Standard, "First call with a potential client", Profile,
-            "auto", "", Array.Empty<KnowledgeHit>(), null));
+            "auto", "", Array.Empty<KnowledgeHit>(), null) { InstructionsBeforeTurn = InstructionsBeforeTurn });
         var request = V03
             ? new AiRequest(V03Prompt.SystemPrompt, prompt, model, ModelTier.Fast, maxTokens ?? V03Prompt.MaxTokens)
             : new AiRequest(PromptBuilder.SystemPromptFor(Compact), prompt, model, ModelTier.Fast, maxTokens ?? PromptBuilder.MaxTokensFor(ResponseKind.Standard, analysis.Complexity));

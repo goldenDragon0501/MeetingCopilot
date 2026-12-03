@@ -68,7 +68,8 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
             // Constrain decoding to the three-tag format. Without it, Qwen2.5 1.5B produced a valid answer plus two
             // questions in only 8 of 24 benchmark turns (it copied placeholders or wrote free text).
             if (_options.ConstrainOutput)
-                body["grammar"] = request.SystemPrompt == PromptBuilder.CompactSystemPrompt ? CompactGrammar : ResponseGrammar;
+                body["grammar"] = request.SystemPrompt != PromptBuilder.CompactSystemPrompt ? ResponseGrammar
+                    : _options.LegacyGrammar ? LegacyCompactGrammar : CompactGrammar;
         }
         return JsonSerializer.Serialize(body);
     }
@@ -93,6 +94,20 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
     /// word length as well made sampling several times slower (measured 1.3-2 tok/s), so only word counts are bounded.
     /// </remarks>
     public const string CompactGrammar =
+        "root ::= answer \" - \" question \" - \" question\n" +
+        "answer ::= word (\" \" word){0,55}\n" +
+        "question ::= qword (\" \" qword){0,22} \"?\"\n" +
+        // 0.5: punctuation inside a word is bounded (at most 3 joiners, each followed by a letter, plus up to 3
+        // trailing marks). In 0.4 a "word" could be "Maps,IFTTT,IFTTT,…" without spaces, which escaped the word
+        // limit: Qwen2.5 1.5B looped like that until the token cap (33 s) in a benchmark.
+        "word ::= wchar+ (joiner wchar+){0,3} [,.;:]{0,3}\n" +
+        "qword ::= \"¿\"? qchar+ (joiner qchar+){0,3} [,.;:]{0,3}\n" +
+        "joiner ::= [-,.;:/]\n" +
+        "wchar ::= [^\\n<>\\-,.;:/ ]\n" +
+        "qchar ::= [^\\n<>\\-,.;:/?¿ ]\n";
+
+    /// <summary>The 0.4 compact grammar (unbounded punctuation inside words), kept for before/after benchmarks.</summary>
+    public const string LegacyCompactGrammar =
         "root ::= answer \" - \" question \" - \" question\n" +
         "answer ::= word (\" \" word){0,55}\n" +
         "question ::= qword (\" \" qword){0,22} \"?\"\n" +
@@ -198,4 +213,7 @@ public sealed record OpenAiCompatibleOptions
 
     /// <summary>With <see cref="LlamaCppExtensions"/>: constrain output to the answer/q1/q2 format with a grammar.</summary>
     public bool ConstrainOutput { get; init; } = true;
+
+    /// <summary>Benchmarks only: use the 0.4 compact grammar (<see cref="OpenAiCompatibleProvider.LegacyCompactGrammar"/>).</summary>
+    public bool LegacyGrammar { get; init; }
 }

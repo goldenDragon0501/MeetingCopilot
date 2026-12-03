@@ -15,7 +15,15 @@ public sealed record PromptInput(
     string ConversationContext,
     IReadOnlyList<KnowledgeHit> Knowledge,
     string? PreviousAnswer,
-    Settings.ResponseLength Length = Settings.ResponseLength.Adaptive);
+    Settings.ResponseLength Length = Settings.ResponseLength.Adaptive)
+{
+    /// <summary>
+    /// 0.5: instructions come before the customer's words, so a restarted draft (same turn, more words) reuses the
+    /// engine's prompt cache up to the new words and only re-reads those plus a one-line reminder. False restores the
+    /// 0.4 order (benchmarks).
+    /// </summary>
+    public bool InstructionsBeforeTurn { get; init; } = true;
+}
 
 /// <summary>
 /// Builds prompts. The system prompt is constant so providers can cache it; everything that changes per
@@ -104,8 +112,29 @@ public static class PromptBuilder
         if (!string.IsNullOrWhiteSpace(input.ConversationContext))
             sb.Append("<conversation_so_far>\n").Append(input.ConversationContext.Trim()).Append("\n</conversation_so_far>\n\n");
 
-        sb.Append("<customer_just_said>\n").Append(input.CurrentTurn.Trim()).Append("\n</customer_just_said>\n\n");
+        if (input.InstructionsBeforeTurn)
+        {
+            AppendInstructions(sb, input, includeVolatile: false);
+            sb.Append("\n\n<customer_just_said>\n").Append(input.CurrentTurn.Trim()).Append("\n</customer_just_said>\n\n");
+            // Short, so a restart re-reads little; the end of the prompt is where small models look (echo guard).
+            if (input.Analysis.Intent != InquiryIntent.Greeting && input.Analysis.EndOfTurnScore < 0.45)
+                sb.Append("They may still be finishing their thought. ");
+            sb.Append("Reply as the professional, without repeating their words.");
+            return sb.ToString();
+        }
 
+        sb.Append("<customer_just_said>\n").Append(input.CurrentTurn.Trim()).Append("\n</customer_just_said>\n\n");
+        AppendInstructions(sb, input, includeVolatile: true);
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// The instruction block. Everything in it depends only on settings and on what kind of turn this is, so it stays
+    /// identical while the customer adds words; <paramref name="includeVolatile"/> adds the line that depends on the
+    /// end-of-turn score and the closing reminder (0.4 order).
+    /// </summary>
+    private static void AppendInstructions(StringBuilder sb, PromptInput input, bool includeVolatile)
+    {
         sb.Append("<instructions>\n");
         sb.Append(input.Kind switch
         {
@@ -122,7 +151,7 @@ public static class PromptBuilder
             sb.Append("Previous suggestion (do not repeat it): ").Append(input.PreviousAnswer.Trim()).Append('\n');
         if (input.Analysis.Intent == InquiryIntent.Greeting)
             sb.Append("The customer is greeting you: reply briefly and warmly, and ease into the conversation.\n");
-        else if (input.Analysis.EndOfTurnScore < 0.45)
+        else if (includeVolatile && input.Analysis.EndOfTurnScore < 0.45)
             sb.Append("The customer may still be finishing their thought: respond to what they have said so far.\n");
         if (!string.IsNullOrWhiteSpace(input.ResponseLanguage) &&
             !input.ResponseLanguage.Equals("auto", StringComparison.OrdinalIgnoreCase))
@@ -132,10 +161,8 @@ public static class PromptBuilder
               .Append(". Write the answer and both questions in ").Append(LanguageGuess.NameOf(code))
               .Append(", with openings a native speaker of that language would use (do not copy the English example openings).\n");
         // Small models attend most to the end of the prompt; echoing the customer was the main failure (benchmarks).
-        sb.Append("Reply as the professional. Do not repeat or quote the customer's words.\n");
+        if (includeVolatile) sb.Append("Reply as the professional. Do not repeat or quote the customer's words.\n");
         sb.Append("</instructions>");
-
-        return sb.ToString();
     }
 
     /// <summary>
