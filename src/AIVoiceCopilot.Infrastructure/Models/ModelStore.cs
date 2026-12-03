@@ -37,8 +37,11 @@ public static class ModelStore
             .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>The llama.cpp server program, preferring a bundled copy next to the app, then a downloaded one (GPU build first).</summary>
-    public static string? FindEngine()
+    /// <summary>
+    /// The llama.cpp server program. With <paramref name="preferGpu"/> (GPU layers &gt; 0) a downloaded Vulkan build wins;
+    /// otherwise the CPU build bundled next to the app, then any downloaded build.
+    /// </summary>
+    public static string? FindEngine(bool preferGpu = false)
     {
         var candidates = new List<string>
         {
@@ -48,8 +51,25 @@ public static class ModelStore
         };
         if (Directory.Exists(EngineFolder))
             candidates.AddRange(Directory.EnumerateFiles(EngineFolder, "llama-server.exe", SearchOption.AllDirectories));
-        return candidates.FirstOrDefault(File.Exists);
+        return ChooseEngine(candidates, File.Exists, preferGpu);
     }
+
+    /// <summary>Picks the engine from <paramref name="candidates"/> (in preference order). Before 0.5.0 the bundled CPU
+    /// build always won, so a downloaded GPU build was never used.</summary>
+    public static string? ChooseEngine(IEnumerable<string> candidates, Func<string, bool> exists, bool preferGpu)
+    {
+        var present = candidates.Where(exists).ToList();
+        if (preferGpu)
+        {
+            var gpu = present.FirstOrDefault(IsGpuEngine);
+            if (gpu is not null) return gpu;
+        }
+        return present.FirstOrDefault();
+    }
+
+    public static bool IsGpuEngine(string path) =>
+        path.Contains(ModelCatalog.EngineVulkan.FileName, StringComparison.OrdinalIgnoreCase)
+        || path.Contains("vulkan", StringComparison.OrdinalIgnoreCase);
 
     public static string SherpaFolder => Path.Combine(ModelsFolder, "sherpa");
 

@@ -72,7 +72,7 @@ public sealed class LocalLlmEngine : IAsyncDisposable
             if (_servers.TryGetValue(modelFile, out var running) && !running.Process.HasExited) return running.BaseUrl;
             _servers.Remove(modelFile);
 
-            var exe = ModelStore.FindEngine() ?? throw new AiProviderException(
+            var exe = ModelStore.FindEngine(_settings.EngineGpuLayers > 0) ?? throw new AiProviderException(
                 "The local AI engine (llama.cpp) is not installed. Open Settings → AI and click Download engine.");
             var modelPath = ModelStore.PathFor(modelFile);
             if (!File.Exists(modelPath))

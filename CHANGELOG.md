@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (0.5.0)
+
+### Fixed
+
+- **The GPU (Vulkan) engine is now used when GPU layers are set.** Before, the CPU engine bundled with the app was
+  always chosen, even when the Vulkan engine had been downloaded.
+
+See docs/v0.5.0-PLAN.md for the work planned for this version.
+
 ## 0.4.0 (2026-12-02)
 
 Zero-cost speed release. Everything runs on your computer for free, and every number was measured on the 6-vCPU,
