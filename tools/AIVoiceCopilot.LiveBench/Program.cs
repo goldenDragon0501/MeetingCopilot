@@ -25,7 +25,7 @@ switch (mode)
                 : Arg(args, "--set") == "full" ? LlmScenarios.All : null);
         break;
     case "play":
-        return await PlayerMode.RunAsync(Arg(args, "--data")!, Arg(args, "--prefix") ?? "tts-en-scn-", args.Contains("--video"));
+        return await PlayerMode.RunAsync(Arg(args, "--data")!, Arg(args, "--prefix") ?? "tts-en-scn-", args.Contains("--video"), args.Contains("--silent"));
     case "order-ab":
     case "grammar-ab":
         report = await LlmBench.RunOrderAbAsync(Arg(args, "--url") ?? "http://127.0.0.1:18731/v1/", Arg(args, "--model") ?? "local",

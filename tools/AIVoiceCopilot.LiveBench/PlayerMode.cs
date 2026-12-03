@@ -14,7 +14,7 @@ namespace AIVoiceCopilot.LiveBench;
 /// </summary>
 internal static class PlayerMode
 {
-    public static async Task<int> RunAsync(string dataDir, string prefix, bool video)
+    public static async Task<int> RunAsync(string dataDir, string prefix, bool video, bool silent = false)
     {
         var clips = SttData.LoadIndex(dataDir).Where(c => c.Id.StartsWith(prefix)).ToDictionary(c => c.Id);
         if (video) Console.WriteLine("HWND " + StartVideoWindow().ToInt64());
@@ -33,14 +33,32 @@ internal static class PlayerMode
             var (onsetMs, offsetMs) = E2eBench.Bounds(pcm);
             var bytes = new byte[pcm.Length * 2];
             Buffer.BlockCopy(pcm, 0, bytes, 0, bytes.Length);
+            if (silent)
+            {
+                // Text mode: nothing is listened to, so the same schedule runs without a playback device.
+                var clock = Stopwatch.StartNew();
+                Console.WriteLine($"START {id}");
+                await Until(clock, onsetMs);
+                Console.WriteLine($"ONSET {id}");
+                await Until(clock, offsetMs);
+                Console.WriteLine($"SPEECHEND {id}");
+                await Until(clock, pcm.Length / 16.0);
+                Console.WriteLine($"DONE {id}");
+                continue;
+            }
             using var stream = new RawSourceWaveStream(new MemoryStream(bytes), new WaveFormat(16000, 16, 1));
-            // The remote-desktop virtual speaker occasionally refuses to open (E_ACCESSDENIED) for a moment: retry.
+            // The remote-desktop virtual speaker occasionally refuses to open (E_ACCESSDENIED), or disappears while
+            // the remote session reconnects (no default endpoint): retry for up to 10 s.
             NAudio.Wave.WasapiOut? output = null;
             for (var attempt = 0; output is null && attempt < 20; attempt++)
             {
-                var o = new NAudio.Wave.WasapiOut(NAudio.CoreAudioApi.AudioClientShareMode.Shared, 80);
-                try { o.Init(stream); output = o; }
-                catch (NAudio.CoreAudioApi.CoreAudioException) { o.Dispose(); stream.Position = 0; await Task.Delay(500); }
+                try
+                {
+                    var o = new NAudio.Wave.WasapiOut(NAudio.CoreAudioApi.AudioClientShareMode.Shared, 80);
+                    try { o.Init(stream); output = o; }
+                    catch { o.Dispose(); throw; }
+                }
+                catch (NAudio.CoreAudioApi.CoreAudioException) { stream.Position = 0; await Task.Delay(500); }
             }
             if (output is null) { Console.WriteLine($"ERROR playback device unavailable for {id}"); continue; }
             using var _ = output;

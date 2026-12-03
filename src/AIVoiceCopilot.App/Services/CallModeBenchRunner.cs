@@ -65,7 +65,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
                 .ToDictionary(c => c.Id, c => c.Reference);
 
             player = Process.Start(new ProcessStartInfo(Arg(args, "--player")!,
-                $"play --data \"{dataDir}\" --prefix tts-en-scn-{(mode == CallMode.VideoCall ? " --video" : "")}")
+                $"play --data \"{dataDir}\" --prefix tts-en-scn-{(mode == CallMode.VideoCall ? " --video" : "")}{(mode == CallMode.Text ? " --silent" : "")}")
             {
                 RedirectStandardInput = true, RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true,
             })!;
