@@ -83,6 +83,7 @@ public sealed class ResponseBuffer
     private readonly object _gate = new();
     private ResponseDraft? _current;
     private ResponseDraft? _revealed;
+    private DraftSnapshot? _previous;
     private long _nextId = 1;
     private BufferState _state = BufferState.Listening;
 
@@ -105,12 +106,22 @@ public sealed class ResponseBuffer
 
     public DraftSnapshot? Revealed { get { lock (_gate) return _revealed?.Snapshot(); } }
 
+    /// <summary>
+    /// The previously revealed answer, kept readable (marked "Previous response") after a new inquiry made it outdated.
+    /// It is never revealed again and never counts as the answer to the current inquiry.
+    /// </summary>
+    public DraftSnapshot? Previous { get { lock (_gate) return _previous; } }
+
+    /// <summary>The previous response changed (<c>null</c>: none is shown).</summary>
+    public event Action<DraftSnapshot?>? PreviousChanged;
+
     /// <summary>Starts a new draft, cancelling any unrevealed draft in progress.</summary>
     public ResponseDraft Begin(ResponseKind kind, long turnId, string basisText, long basisRevision, string model,
         ModelTier tier, bool revealWhenAvailable)
     {
         ResponseDraft draft;
         DraftSnapshot? visible = null;
+        var droppedPrevious = false;
         lock (_gate)
         {
             // A published answer that is still streaming keeps streaming when a new hidden draft starts: F8 already
@@ -126,10 +137,12 @@ public sealed class ResponseBuffer
             {
                 _revealed = draft;
                 visible = draft.Snapshot();
+                droppedPrevious = TakePreviousLocked();
             }
         }
         SetState(BufferState.Generating);
         LiveChanged?.Invoke(draft.Snapshot());
+        if (droppedPrevious) PreviousChanged?.Invoke(null);
         if (visible is not null) RevealedChanged?.Invoke(visible);
         return draft;
     }
@@ -224,6 +237,7 @@ public sealed class ResponseBuffer
     {
         RevealOutcome outcome;
         shown = null;
+        var droppedPrevious = false;
         lock (_gate)
         {
             var d = _current;
@@ -255,9 +269,11 @@ public sealed class ResponseBuffer
 
             _revealed = d;
             shown = d.Snapshot();
+            droppedPrevious = TakePreviousLocked();
         }
 
         if (outcome == RevealOutcome.Ready) SetState(BufferState.Published);
+        if (droppedPrevious) PreviousChanged?.Invoke(null);
         RevealedChanged?.Invoke(shown);
         return outcome;
     }
@@ -266,12 +282,15 @@ public sealed class ResponseBuffer
     public void Hide()
     {
         bool changed;
+        bool hidPrevious;
         lock (_gate)
         {
             changed = _revealed is not null;
             _revealed = null;
+            hidPrevious = TakePreviousLocked();
         }
         if (changed) RevealedChanged?.Invoke(null);
+        if (hidPrevious) PreviousChanged?.Invoke(null);
     }
 
     /// <summary>
@@ -324,11 +343,13 @@ public sealed class ResponseBuffer
     }
 
     /// <summary>
-    /// A new customer inquiry made the published answer outdated: it is hidden (and stopped if it is still
-    /// streaming), so only a new F8 shows the answer to the new inquiry. Returns true if something was hidden.
+    /// A new customer inquiry made the published answer outdated: it leaves the final response (and stops if it is
+    /// still streaming, so the new answer gets the CPU) but stays readable as <see cref="Previous"/>. Only a new F8
+    /// shows the answer to the new inquiry. Returns true if a revealed answer was retired.
     /// </summary>
     public bool RetireRevealed()
     {
+        DraftSnapshot? previous;
         lock (_gate)
         {
             var d = _revealed;
@@ -338,9 +359,11 @@ public sealed class ResponseBuffer
                 d.State = BufferState.Invalidated;
                 try { d.Cts.Cancel(); } catch (ObjectDisposedException) { }
             }
+            previous = _previous = d.Snapshot() is { Answer.Length: > 0 } s ? s : _previous;
             _revealed = null;
         }
         RevealedChanged?.Invoke(null);
+        PreviousChanged?.Invoke(previous);
         return true;
     }
 
@@ -357,10 +380,19 @@ public sealed class ResponseBuffer
             }
             _current = null;
             _revealed = null;
+            _previous = null;
         }
         SetState(BufferState.Listening);
         LiveChanged?.Invoke(null);
         RevealedChanged?.Invoke(null);
+        PreviousChanged?.Invoke(null);
+    }
+
+    private bool TakePreviousLocked()
+    {
+        if (_previous is null) return false;
+        _previous = null;
+        return true;
     }
 
     /// <summary>A draft accepts content while generating and either current or visible.</summary>

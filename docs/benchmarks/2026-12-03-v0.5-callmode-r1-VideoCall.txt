@@ -1,0 +1,191 @@
+Call-mode benchmark: Video call · speech auto · model qwen2.5-1.5b-instruct-q4_0.gguf · engine priority normal · F8 1000 ms after the customer stops · 34 turns (2026-12-03 23:26)
+  capture: application loopback of the player; video: player window linked (30 fps)
+
+[tts-en-scn-en01] final transcript 2647 ms after speech end · F8 → first text 10179 ms, complete 14829 ms · transcript complete at F8: True
+   heard:  How much would a simple landing page cost
+   answer: Sure, a simple landing page might cost around $100, depending on your requirements and hosting provider.
+   questions: Is the cost or the uptime more important for you? | What features do you plan to include on the landing page?
+   at F8: last draft (#2) started 15 ms before F8 and was still generating; last transcript revision 19 ms before F8
+[tts-en-scn-en02] final transcript 2246 ms after speech end · F8 → first text 3297 ms, complete 6519 ms · transcript complete at F8: True
+   heard:  Do you work with React
+   answer: Sure, I work with multiple clients, but I can provide a general estimate.
+   questions: What would a simple landing page look like for you? | How would you like to handle the budget?
+   at F8: last draft (#3) started 354 ms before F8 and was still generating; last transcript revision 388 ms before F8
+[tts-en-scn-en03] final transcript 1325 ms after speech end · F8 → first text 2315 ms, complete 6251 ms · transcript complete at F8: True
+   heard:  Can you start next week
+   answer: Sure, I can start next with the design and content strategy. What do you envision for the landing page?
+   questions: Is there anything specific in the design or functionality you're looking for? | Do you have any existing design guidelines or preferences in mind?
+   at F8: last draft (#5) started 887 ms before F8 and was still generating; last transcript revision 448 ms before F8
+[tts-en-scn-en04] final transcript 1844 ms after speech end · F8 → first text 2539 ms, complete 8850 ms · transcript complete at F8: True
+   heard:  Do you do mobile apps too
+   answer: Sure, I do mobile apps as well, usually with React Native or Flutter. What do you envision for the mobile app?
+   questions: How do you envision the landing page and mobile app working together? | What are the specific features you'd like to include in the mobile app?
+   at F8: last draft (#6) started 568 ms before F8 and was still generating; last transcript revision 28 ms before F8
+[tts-en-scn-en05] final transcript 1450 ms after speech end · F8 → first text 1857 ms, complete 7295 ms · transcript complete at F8: True
+   heard:  What's your hourly rate
+   answer: Sure, I can provide a quote for a simple landing page starting next week. Please let me know your requirements for the design and content strategy.
+   questions: What would the estimated cost be for a simple landing page? | Do you have any specific design or content requirements that you'd like to see included?
+   at F8: last draft (#7) started 480 ms before F8 and was still generating; last transcript revision 119 ms before F8
+[tts-en-scn-en06] final transcript 0 ms after speech end · F8 → first text 1857 ms, complete 0 ms · transcript complete at F8: False
+   heard:  You hear me
+   answer: 
+   questions: 
+   at F8: last draft (#7) started 480 ms before F8 and was still generating; last transcript revision 119 ms before F8
+[tts-en-scn-en07] final transcript 6198 ms after speech end · F8 → first text 5200 ms, complete 13806 ms · transcript complete at F8: False
+   heard:  We're a midsized logistics company, and right now are dispatchers juggle spreadsheets, phone calls, and WhatsApp messages to assign deliveries Which is getting chaotic as we grow We'd like a single web app where they can see all orders, assign drivers, and track status Approach something like that
+   answer: Sure, I can provide a quote for a single web app where dispatchers can manage spreadsheets, phone calls, WhatsApp messages, and assign deliveries. What do you envision for the web app's design and content strategy?
+   questions: What do you envision for the web app's design and content strategy? | How would you like the app to handle different devices and screen sizes?
+   at F8: last draft (#14) started 3086 ms before F8 and was still generating; last transcript revision 0 ms before F8
+[tts-en-scn-en08] final transcript 6022 ms after speech end · F8 → first text 5689 ms, complete 13524 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month But inventory lives in a separate warehouse system Every evening, some export CSV aisles to keep sock in sinc Breaks constantly Could you automate that
+   answer: Sure, I can provide a quote for a single web app where dispatchers can manage Shopify orders and inventory from a separate warehouse system. What do you envision for the web app's design and content strategy?
+   questions: Do you have any specific requirements for the web app's user interface or the integration with the inventory system? | How do you envision the dispatchers managing the orders and inventory?
+   at F8: last draft (#21) started 74 ms before F8 and was still generating; last transcript revision 75 ms before F8
+[tts-en-scn-en09] final transcript 6060 ms after speech end · F8 → first text 9028 ms, complete 16703 ms · transcript complete at F8: False
+   heard:  Our postgress database slows down badly once a table passes fifty million rows Would you shard it Or is there something better to triversed
+   answer: Sure, I can provide a quote for a single web app where dispatchers can manage Shopify orders and inventory from a separate warehouse system. What do you envision for the web app's design and content strategy?
+   questions: Is there a specific date or deadline for the new system? | Do you have any specific requirements for the content strategy?
+   at F8: last draft (#25) started 541 ms before F8 and was still generating; last transcript revision 98 ms before F8
+[tts-en-scn-en10] final transcript 4048 ms after speech end · F8 → first text -1 ms, complete 17317 ms · transcript complete at F8: False
+   heard:  Our pods on Kubernetes keep restarting under load Where would you start looking
+   answer: Sure, I can provide a quote for a single web app where dispatchers can manage Shopify orders and inventory from a separate warehouse system. What do you envision for the web app's design and content strategy?
+   questions: Is there anything specific you'd like to automate or improve? | How would you like the web app to integrate with your existing systems?
+   at F8: F8 not pressed
+[tts-en-scn-en11] final transcript 3141 ms after speech end · F8 → first text -1 ms, complete 14990 ms · transcript complete at F8: False
+   heard:  Should we use GraphQL or REST for our new public API
+   answer: Sure, I can provide a quote for a single web app where dispatchers can manage Shopify orders and inventory from a separate warehouse system. What do you envision for the web app's design and content strategy?
+   questions: Is there anything else you would like to consider? | What are your requirements regarding pricing?
+   at F8: F8 not pressed
+[tts-en-scn-en12] final transcript 3870 ms after speech end · F8 → first text -1 ms, complete 15816 ms · transcript complete at F8: False
+   heard:  We get a lot of five hundred and two errors from our ink's load balancer during deploys Any idea why
+   answer: Sure, I can provide a quote for a single web app where dispatchers can manage Shopify orders and inventory from a separate warehouse system. What do you envision for the web app's design and content strategy?
+   questions: Out of curiosity, could you tell me what your current error handling strategy is? | How do you manage error messages and logs in production?
+   at F8: F8 not pressed
+[tts-en-scn-en13] final transcript 5151 ms after speech end · F8 → first text 8566 ms, complete 13877 ms · transcript complete at F8: False
+   heard:  How would you handle authentication for a react native app with a node backend
+   answer: Sure, I can handle authentication for a React app using OAuth2 and JWT tokens. Is there anything specific you need for the authentication experience?
+   questions: What do you envision for the user experience and security measures? | What do you envision for the user experience and security measures?
+   at F8: last draft (#38) started 604 ms before F8 and was still generating; last transcript revision 50 ms before F8
+[tts-en-scn-en14] final transcript 3199 ms after speech end · F8 → first text -1 ms, complete 13440 ms · transcript complete at F8: False
+   heard:  Is Reedy's a good fit for caching our product catalog Or is that overkill
+   answer: Sure, Reedy's is a good fit for caching our product. Is there anything specific you need for the caching strategy?
+   questions: What are some of your current caching practices? | Do you have any preference for caching in production or in development?
+   at F8: F8 not pressed
+[tts-en-scn-en15] final transcript 5647 ms after speech end · F8 → first text 7788 ms, complete 13009 ms · transcript complete at F8: False
+   heard:  We want to move our monolith to microservices Is that a good idea for a team of four developers
+   answer: Sure, moving a monolith to microservices can be complex. What specific challenges are you facing with your current setup?
+   questions: Is there anything specific you need for the caching strategy? | How would you handle authentication for a React native app with a node backend?
+   at F8: last draft (#44) started 3268 ms before F8 and was still generating; last transcript revision 587 ms before F8
+[tts-en-scn-en16] final transcript 3325 ms after speech end · F8 → first text -1 ms, complete 15938 ms · transcript complete at F8: False
+   heard:  Our Docker images are almost two gigabytes How can we make them smaller
+   answer: Sure, I see. Our Docker images are almost two gigabytes. How long do you expect the build time to be and what is your minimum acceptable build time?
+   questions: What factors are you considering for the build time? | Do you have any specific constraints on the build time?
+   at F8: F8 not pressed
+[tts-en-scn-en17] final transcript 6656 ms after speech end · F8 → first text -1 ms, complete 13286 ms · transcript complete at F8: False
+   heard:  We need an IOS app Actually Sorry Drivers use Androids
+   answer: Great, I see. We need an IO for our online store. Is that an Input/Output service, or something else?
+   questions: Is that part of your current infrastructure? | Could you describe the use case for the IO service?
+   at F8: F8 not pressed
+[tts-en-scn-en18] final transcript 5614 ms after speech end · F8 → first text 8978 ms, complete 11639 ms · transcript complete at F8: False
+   heard:  The budget is around ten thousand Well Maybe closer to fifteen if the scope is right
+   answer: Sure, I understand. The budget is around.
+   questions: What do you need for the budget? | Do you have any specific requirements for the landing page?
+   at F8: last draft (#51) started 5291 ms before F8 and was still generating; last transcript revision 879 ms before F8
+[tts-en-scn-en19] final transcript 3642 ms after speech end · F8 → first text -1 ms, complete 14448 ms · transcript complete at F8: False
+   heard:  We use MySQL I mean We used to now everything is on Postgres
+   answer: Sure, I see. We're using MySQL now. Is that correct?
+   questions: What kind of application is it? | How important is performance to you?
+   at F8: F8 not pressed
+[tts-en-scn-en20] final transcript 6671 ms after speech end · F8 → first text -1 ms, complete 14286 ms · transcript complete at F8: False
+   heard:  So the problem is that our checkout Set me back up Provider strike on paint valent Into that
+   answer: Sure, I understand. The problem is that our checkout process is taking quite a while right now. Is there anything specific about the checkout process that we should focus on improving?
+   questions: Do you have any ideas for how we can speed up the checkout process? | What would be the ideal speed for the checkout process?
+   at F8: F8 not pressed
+[tts-en-scn-en21] final transcript 3638 ms after speech end · F8 → first text 7550 ms, complete 13605 ms · transcript complete at F8: False
+   heard:  We were thinking about HM Okay Real question is whether you can maintain the app after launch
+   answer: Sure, I understand. The problem is that our checkout process is taking quite a while right now. Is there anything specific about the checkout process that we should focus on improving?
+   questions: What do you think about adding a chatbot to assist customers during the checkout process? | Is there any specific functionality or feature you're looking for in a chatbot?
+   at F8: last draft (#62) started 1113 ms before F8 and was still generating; last transcript revision 164 ms before F8
+[tts-en-scn-en22] final transcript 4762 ms after speech end · F8 → first text -1 ms, complete 13192 ms · transcript complete at F8: False
+   heard:  We need something that can You know Like Handle the bookings and
+   answer: Sure, I see. We need something that
+   questions: resolves the checkout process quickly, right? | or significantly speeds it up?
+   at F8: F8 not pressed
+[tts-en-scn-en23] final transcript 2490 ms after speech end · F8 → first text -1 ms, complete 16133 ms · transcript complete at F8: True
+   heard:  The dashboard should show the sales and the
+   answer: Sure, I understand. The dashboard should show the sales. Is there anything specific about the dashboard that we should focus on improving?
+   questions: Is there anything specific about the dashboard that we should focus on improving? | Is there anything specific about the dashboard that we should focus on improving?
+   at F8: F8 not pressed
+[tts-en-scn-en24] final transcript 1717 ms after speech end · F8 → first text 8159 ms, complete 14525 ms · transcript complete at F8: True
+   heard:  And for the mobile version we were thinking maybe
+   answer: Sure, I understand. The problem is that our checkout process is taking quite a while right now. Is there anything specific about the checkout process that we should focus on improving?
+   questions: What are the main pain points you're experiencing with the checkout process? | Do you have any specific areas where the checkout is slow or cumbersome?
+   at F8: last draft (#68) started 1142 ms before F8 and was still generating; last transcript revision 166 ms before F8
+[tts-en-scn-en25] final transcript 6872 ms after speech end · F8 → first text 10195 ms, complete 17325 ms · transcript complete at F8: False
+   heard:  Honestly, our budget is tight About five thousand dollars Is an MVP with a mobile app and an admin panel realistic
+   answer: Sure, I understand. The problem is that our budget is tight, about five thousand. Is there anything specific about the checkout process that we should focus on improving?
+   questions: Out of curiosity, how much time is currently spent on the checkout process? | Is there any particular feature or functionality that is currently missing or not working properly that we should prioritize?
+   at F8: last draft (#70) started 3893 ms before F8 and was still generating; last transcript revision 293 ms before F8
+[tts-en-scn-en26] final transcript 3530 ms after speech end · F8 → first text -1 ms, complete 17707 ms · transcript complete at F8: False
+   heard:  We have an investor demo in six weeks Could we have something working by then
+   answer: Sure, I see. We have an investor demo in six weeks. Could we have some time to discuss the details before we move forward?
+   questions: Would you like to share any specific details or areas you're concerned about? | Do you have any particular requirements or concerns that we should consider?
+   at F8: F8 not pressed
+[tts-en-scn-en27] final transcript 3958 ms after speech end · F8 → first text -1 ms, complete 18787 ms · transcript complete at F8: False
+   heard:  The last agency we hired missed every deadline How do you make sure that doesn't happen again
+   answer: Sure, I see. They may still be finishing their thought. Let's see if I can help with the timeline. Do you have any specific dates in mind for the completion of the project?
+   questions: How do you think the project will impact the timeline for the investor demo? | Do you have any specific dates in mind for the completion of the project?
+   at F8: F8 not pressed
+[tts-en-scn-en28] final transcript 5446 ms after speech end · F8 → first text -1 ms, complete 19084 ms · transcript complete at F8: False
+   heard:  We're worried about security We handle patient data How would you deal with that
+   answer: Sure, I understand. We're worried about security. They may still be finishing their thought. Let's see if I can help with the timeline. Do you have any specific dates in mind for the completion of the project?
+   questions: Is there anything specific about the checkout process that we should focus on improving? | Are there any other security concerns you'd like to discuss?
+   at F8: F8 not pressed
+[tts-en-scn-en29] final transcript 4472 ms after speech end · F8 → first text -1 ms, complete 19169 ms · transcript complete at F8: False
+   heard:  What happens if you get sick or disappear in the middle of the project
+   answer: Sure, I understand. They may still be finishing their thought. Let's see if I can help with the timeline. Do you have any specific dates in mind for the completion of the project?
+   questions: What are the specific requirements for the mobile app? | How can we prioritize the features based on the budget and timeline?
+   at F8: F8 not pressed
+[tts-en-scn-en30] final transcript 3596 ms after speech end · F8 → first text -1 ms, complete 21435 ms · transcript complete at F8: False
+   heard:  Can you integrate our ERP with Salesforce so Sales Orders flow automatically
+   answer: Sure, I see. Integrating our ERP with Sales is a common requirement. How would you like the integration to work, specifically in terms of data flow and access?
+   questions: How would you like the integration to work, specifically in terms of data flow and access? | How would you like the integration to work, specifically in terms of data flow and access?
+   at F8: F8 not pressed
+[tts-en-scn-en31] final transcript 5086 ms after speech end · F8 → first text -1 ms, complete 17086 ms · transcript complete at F8: False
+   heard:  We want an AI chop bit that answers customer questions from our documentation How would that work
+   answer: Sure, I understand. Integrating our ERP with Sales is a common requirement. How would you like the integration to work, specifically in terms of data flow and access?
+   questions: Out of curiosity, how would you handle the integration of our ERP with Salesforce? | Is there a preferred method for data flow or access?
+   at F8: F8 not pressed
+[tts-en-scn-en32] final transcript 1305 ms after speech end · F8 → first text -1 ms, complete 17294 ms · transcript complete at F8: True
+   heard:  Do you sign NDAs
+   answer: I understand. Signing an NDA is an important step to protect sensitive information. How would you like the NDA to be structured, and do you have any specific clauses or conditions you would like included?
+   questions: Do you sign ND 1. What do you need from the NDA? | Do you need any specific clauses or conditions?
+   at F8: F8 not pressed
+[tts-en-scn-en33] final transcript 6070 ms after speech end · F8 → first text 7601 ms, complete 12004 ms · transcript complete at F8: False
+   heard:  Right now our support team answers around three hundred emails a day Many are the same questions about delivery times and returns And we'd like to reduce that load without customers feel ignored Suggest
+   answer: Out of curiosity, how are the support emails handling the delivery times and returns questions?
+   questions: Is there anything else you're looking to streamline for the support team? | How do you think we can improve the response time for these common issues?
+   at F8: last draft (#97) started 467 ms before F8 and was still generating; last transcript revision 94 ms before F8
+[tts-en-scn-en34] final transcript 3810 ms after speech end · F8 → first text -1 ms, complete 17131 ms · transcript complete at F8: False
+   heard:  If we started in January When would the first version be ready
+   answer: Sure, I understand. Integrating our ERP with Sales is a common requirement. How would you like the integration to work, specifically in terms of data flow and access?
+   questions: Out of curiosity, how are the support emails handling the delivery times and returns questions? | Do you have any specific clauses or conditions you would like included in the NDA?
+   at F8: F8 not pressed
+
+Summary
+  speech onset → first customer transcription P50 1116 ms · P90 1987 ms · min 566 · max 3104 (n=34)
+  customer speech end → final transcript   P50 3810 ms · P90 6198 ms · min 0 · max 6872 (n=34)
+  speech onset → first live AI text        P50 378 ms · P90 4920 ms · min 35 · max 13444 (n=24)
+  speech end → first live AI text          P50 -4436 ms · P90 3577 ms · min -16919 · max 11212 (n=24) (negative: while the customer was still speaking)
+  speech onset → first useful live sentence P50 11364 ms · P90 18929 ms · min 52 · max 26254 (n=13)
+  speech end → first useful live sentence  P50 9037 ms · P90 12234 ms · min -6282 · max 15843 (n=13) · ready before the customer stopped: 3/34
+  F8 → publication (final panel shows it)  P50 0 ms · P90 39 ms · min 0 · max 71 (n=34)
+  F8 → first visible answer text          P50 7601 ms · P90 10179 ms · min 1857 · max 10195 (n=16)
+  F8 → complete spoken answer             P50 13652 ms · P90 17304 ms · min 5343 · max 18478 (n=33)
+  F8 → complete with both follow-ups      P50 14448 ms · P90 18787 ms · min 0 · max 21435 (n=34) (34/34 completed)
+  state at F8                             still generating 34
+  prepared (Ready) 0 · streaming 32 · generated on F8 2 · drafts 100 (2.9 per turn)
+  customer's last words in the transcript at F8   8/34
+  valid published answers (answer + 2 questions)  33/34 · published answers built on an incomplete transcript (meaning changed later) 22
+  CPU (average cores over 766 s): app 1.21 · model engine 2.46 · whole machine 5.91 of 6
+  RAM: app 925 MB peak · model engine 1938 MB

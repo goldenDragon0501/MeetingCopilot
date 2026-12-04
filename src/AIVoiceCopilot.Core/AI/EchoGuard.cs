@@ -35,4 +35,43 @@ public static partial class EchoGuard
         var turn = customerTurn.ToLowerInvariant();
         return !(turn.Contains("host") || turn.Contains("aws") || turn.Contains("azure") || turn.Contains("servidor") || turn.Contains("hosped"));
     }
+
+    [GeneratedRegex(@"(?:US\$|R\$|\$|€|£)\s?(\d[\d.,]*)|(\d[\d.,]*)\s?(?:dollars?|d[oó]lares|reais|euros?|usd|brl|eur)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex MoneyAmount();
+
+    /// <summary>
+    /// True when the answer quotes a money amount (a price or rate) that appears nowhere in the prompt: not in the
+    /// profile, the reference material, the conversation or the customer's words. Seen in the 0.5 quality benchmark:
+    /// "tarifa por hora a partir de $30.00". Prices must come from the professional, never from the model.
+    /// </summary>
+    public static bool HasInventedAmount(string answer, string prompt)
+    {
+        var known = Regex.Replace(prompt, @"(?<=\d)[.,](?=\d)", "");
+        foreach (Match m in MoneyAmount().Matches(answer))
+        {
+            var number = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
+            number = Regex.Replace(number.TrimEnd('.', ','), @"[.,]00$", ""); // 30.00 -> 30
+            number = Regex.Replace(number, @"[.,]", "");
+            if (number.Length == 0) continue;
+            if (!Regex.IsMatch(known, $@"(?<!\d){number}(?!\d)")) return true;
+        }
+        return false;
+    }
+
+    [GeneratedRegex(@"^\s*(?:(?:that'?s an? )?(?:great|good|excellent) question|thanks? (?:you )?for (?:asking|the question|your question)|(?:muchas )?gracias por (?:la|tu|su) pregunta|(?:muito )?obrigad[oa] pela pergunta|(?:excelente|buena|[óo]tima|boa) pregunta|(?:excelente|[óo]tima|boa) pergunta)\s*[!.,;:]*\s*", RegexOptions.IgnoreCase)]
+    private static partial Regex GenericOpener();
+
+    /// <summary>
+    /// Removes a generic opener such as "Great question!" or "Gracias por la pregunta," from the start of an answer
+    /// (seen in 1-2 of 102 answers per benchmark run). It says nothing, and costs the professional a second on the
+    /// call. Cheap enough to run on every streamed update; the rest of the answer is kept as written.
+    /// </summary>
+    public static string StripGenericIntro(string answer)
+    {
+        var m = GenericOpener().Match(answer);
+        if (!m.Success) return answer;
+        if (m.Length == answer.Length) return string.Empty; // only the opener so far
+        var rest = answer[m.Length..];
+        return char.ToUpper(rest[0], System.Globalization.CultureInfo.InvariantCulture) + rest[1..];
+    }
 }

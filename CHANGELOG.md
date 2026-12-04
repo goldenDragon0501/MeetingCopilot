@@ -4,6 +4,21 @@
 
 ### Added
 
+- **Previous response:** when the customer moves on to a new question, the shown final answer stays readable, dimmed
+  and marked "PREVIOUS RESPONSE · press F8 for the answer to the new question". The new answer is prepared
+  meanwhile and appears only on F8. A previous response is never revealed again and never counts as the answer to
+  the current question. Clear removes it, and a new reveal replaces it.
+- **Instant restart after Clear:** each speech channel gets a conversation generation number and the exact audio
+  position of the clear. At that position it drops the half-heard utterance and starts a new one. The customer's
+  next words are processed at once instead of after the old sentence ends. Results from older audio are still
+  discarded.
+- **Benchmark metrics** (`--bench-callmode`):
+  - time to the first customer transcription, the first live AI text and the first complete live sentence;
+  - F8 → publication, F8 → first text, F8 → complete answer, F8 → both follow-ups;
+  - CPU and RAM.
+
+  `LiveBench llm` also reports the first complete sentence, generic introductions ("Great question!") and
+  invented experience.
 - **Clear conversation** button in the transcript header. It works at any moment: while the customer speaks, while
   recognition or generation runs, or with an answer waiting for F8. It clears:
   - the transcript and partial text;
@@ -38,15 +53,26 @@
   - No bubbles, timestamps, speaker labels, search box or waveform.
 - **Auto-scroll:** the newest text always stays in view in the transcript, the live response and the final response.
 - **The audio connection** is shown in the bottom bar.
-- **An outdated final answer is hidden:** when a new inquiry from the customer starts a new draft, the published
-  answer disappears. The answer to the new inquiry appears only on a new F8, never by itself. A short "ok" alone does
-  not hide it.
-
+- **New question, new answer only on F8:** the first draft for a new question moves the shown answer to "Previous
+  response" (see Added). Late words of the same question, such as a transcript catching up after F8, keep the
+  shown answer; the updated answer waits for the next F8. A short "ok" alone changes nothing.
+- **The local model engine runs at below-normal Windows priority by default**, so speech recognition keeps up while
+  the model generates. In a same-session benchmark (Voice Call, 34 turns) answers completed just as fast (P50 11.6 s
+  both), and the customer's last words were in the transcript at F8 in 31/34 turns instead of 15/34.
 - **Prompt order:** the instructions now come before the customer's words, with a one-line reminder after them. A
   draft restarted while the customer keeps talking re-reads about 25 prompt tokens instead of about 45.
 
 ### Fixed
 
+- **Answers in the wrong language:** 8 of 68 Portuguese and Spanish questions were answered in English, because the
+  language detector could not classify short turns ("Você assina contrato de confidencialidade?"). The detector now
+  knows more marker words and accents. The language is also named right after the customer's words, and an English
+  answer to a Portuguese or Spanish question is abandoned after 8 words and regenerated once. Measured: 94/102 →
+  102/102 answers in the customer's language.
+- **Invented prices:** an answer that quotes a price or rate found nowhere in the profile, reference material or
+  conversation (seen: "$50 a $75 por hora") is regenerated once.
+- **Generic openers** such as "Great question!" or "Gracias por la pregunta," are removed from the start of the answer
+  while it streams, at no extra cost.
 - **Runaway answers:** the answer grammar now limits the punctuation inside a word. In 0.4 a "word" such as
   `Maps,IFTTT,IFTTT,…` (no spaces) escaped the word limit, so an answer could run to the token cap.
 

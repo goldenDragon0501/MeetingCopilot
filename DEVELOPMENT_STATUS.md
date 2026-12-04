@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-03 · version 0.4.0 released, 0.5.0 in development
+Last updated: 2026-12-04 · version 0.4.0 released (branch `main`), 0.5.0 development build (branch `dev/v0.5.0`)
 
 This file separates measured results from estimates. Nothing here is claimed beyond what was run. All raw outputs
 are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is described in
@@ -11,9 +11,9 @@ used. Every mode runs locally for free.
 
 ## Version 0.5.0 (in development, branch `dev/v0.5.0`)
 
-Measured on 2026-12-03 on the same VPS. Raw files are named `docs/benchmarks/2026-12-03-v0.5-*`. Cost $0; no paid
+Measured on 2026-12-03 and 2026-12-04 on the same VPS. Raw files are named `docs/benchmarks/2026-12-0[34]-v0.5-*`. Cost $0; no paid
 API was called. **Not production-ready:** real customer calls and response time on a real PC are still unverified
-(see [docs/REAL-CALL-VALIDATION.md](docs/REAL-CALL-VALIDATION.md)). 156 automated tests pass.
+(see [docs/REAL-CALL-VALIDATION.md](docs/REAL-CALL-VALIDATION.md)). 193 automated tests pass.
 
 ### Changes and their measured effect
 
@@ -49,53 +49,180 @@ with a fresh copy of each version side by side for 40 s:
 **GPU engine.** A downloaded Vulkan engine is now used when GPU layers > 0. In 0.4 the bundled CPU engine always won.
 Unit-tested; not measured, because there is no GPU here.
 
-### Call modes in the real app (`…-callmode-*.txt`)
+### Four call modes in the real app (`…-callmode-r1-*.txt`, `…-callmode-r2-*.txt`)
 
 **Method:**
 
-- `AIVoiceCopilot.exe --bench-callmode` runs the real app: real capture, speech recognition, drafting and UI.
-- The LiveBench player plays the 34 spoken English inquiries through the playback device.
-- F8 is sent to the engine 1 s after each turn's speech ends.
-- The turns form one continuous conversation, with a 9 s pause between turns.
-- Settings: Balanced (Nemotron, Qwen2.5 1.5B Q4_0).
+- `AIVoiceCopilot.exe --bench-callmode <mode>` runs the real app: real capture, speech recognition, drafting and UI.
+- The LiveBench player plays the same 34 spoken English inquiries through the playback device ("Jump Desktop Virtual
+  Speaker"). In Video Call it also shows a video window; in Text mode it posts each inquiry as a typed message at the
+  moment the speech would end.
+- Identical questions, identical model (Qwen2.5 1.5B Q4_0), identical settings (Balanced) in every mode.
+- F8 is pressed 1 s after each turn's speech ends. The turns form one continuous conversation, 9 s apart.
+- Two rounds, each running all modes back to back. Round 2 also ran Voice Call at below-normal engine priority in
+  the same session.
 
-| | Text | Voice Call, normal priority | Voice Call, below-normal priority (2 runs) |
-|---|---|---|---|
-| Customer stops → final transcript (P50) | – | 3.1 s | 1.4 / 1.5 s |
-| Customer's last words in the transcript at F8 | 34/34 | 12/34 | 30/34, 28/34 |
-| F8 → first answer words (P50) | 7.8 s | 5.7 s | 9.5 / 10.5 s |
-| F8 → complete answer (P50) | 14.0 s | 13.1 s | 15.6 / 17.5 s |
-| Valid answers | 34/34 | 33/34 | 34/34, 34/34 |
-| Answers built on an incomplete transcript | 0 | 17 | 2, 6 |
-| Whole-machine CPU (of 6 cores) | 5.26 | 5.87 | 5.76 / 5.81 |
+**Round 2** (2026-12-03/04, engine at normal priority unless noted; P50, with P90 in brackets):
+
+| | Text | Voice Call | Voice Call, below-normal engine | Audio Only | Video Call |
+|---|---|---|---|---|---|
+| Speech onset → first customer transcription | – ¹ | 0.94 s (1.43) | 0.86 s (1.41) | 0.85 s (1.13) | 1.24 s (2.01) |
+| Customer stops → final transcript | – | 2.45 s (5.94) | **1.19 s** (1.99) | 2.73 s (5.97) | 4.27 s (6.56) |
+| Customer stops → first live AI text | 10.5 s | 6.0 s | 8.2 s | 8.6 s | 10.0 s |
+| Customer stops → first useful live sentence | 12.4 s | 8.3 s | 10.0 s | 9.0 s | 11.9 s |
+| Live sentence ready before the customer stopped | 0/34 | 0/34 | 0/34 | 0/34 | 0/34 |
+| **F8 → publication** (final panel updates) | 0 ms (10) | 1 ms (37) | 0 ms (12) | 1 ms (23) | 0 ms (15) |
+| F8 → first visible answer text | 9.4 s | 6.9 s | 7.2 s | 7.2 s | 9.9 s |
+| F8 → complete spoken answer | 20.2 s | 11.6 s | 11.6 s | 12.4 s | 16.2 s |
+| F8 → complete with both follow-ups | 22.8 s | 12.7 s | 12.8 s | 13.7 s | 17.7 s |
+| Customer's last words in the transcript at F8 | 34/34 | 15/34 | **31/34** | 15/34 | 8/34 |
+| Valid answers (answer + exactly 2 follow-ups) | 34/34 | 34/34 | 34/34 | 34/34 | 33/34 |
+| Answers built on an incomplete transcript | 0 | 15 | **2** | 14 | 23 |
+| App CPU (cores) | 0.08 | 1.30 | 1.22 | 1.27 | 1.09 |
+| Model engine CPU (cores) | 2.02 | 2.78 | 2.70 | 2.79 | 2.41 |
+| Whole machine CPU (of 6) | 5.33 | 5.77 | 5.72 | 5.77 | 5.96 |
+| App RAM (peak) | 164 MB | 926 MB | 924 MB | 926 MB | 926 MB |
+| Model engine RAM | 1.94 GB | 1.94 GB | 1.95 GB | 1.94 GB | 1.80 GB |
+
+¹ Text mode has no speech recognition; the message appears when it is posted.
+
+**Round 1** (2026-12-03, normal priority; its live-text metrics counted earlier turns' drafts and are omitted):
+
+| | Text | Voice Call | Audio Only | Video Call |
+|---|---|---|---|---|
+| Speech onset → first customer transcription | – | 1.14 s | 1.16 s | 1.12 s |
+| Customer stops → final transcript | – | 3.63 s | 3.25 s | 3.81 s |
+| F8 → publication | 0–2 ms | 0–2 ms | 0–2 ms | 0–2 ms |
+| F8 → complete spoken answer | 9.2 s | 11.1 s | 17.6 s | 13.7 s |
+| F8 → complete with both follow-ups | 10.5 s | 12.0 s | 18.5 s | 14.4 s |
+| Customer's last words in the transcript at F8 | 34/34 | 9/34 | 10/34 | 8/34 |
+| Valid answers | 34/34 | 34/34 | 33/34 | 33/34 |
+| Answers built on an incomplete transcript | 0 | 18 | 21 | 22 |
+| Whole machine CPU (of 6) | 4.61 | 5.84 | 5.88 | 5.91 |
+| App RAM (peak) | 164 MB | 923 MB | 923 MB | 925 MB |
 
 How to read these numbers:
 
-- **Load.** The machine was close to saturated in every run. Other software used 3–3.6 cores before the app
-  started, so the absolute times are far slower than on a dedicated PC.
-- **Engine priority.**
-  - **Below normal:** speech recognition keeps up. The transcript is complete at F8 2.5 times as often, and far
-    fewer answers rest on half-heard questions.
-  - **Normal:** answers appear sooner, but in half the turns they answered a question the app had not finished
-    hearing.
-  - **Status:** only one normal-priority run completed, so the setting (`EngineBelowNormalPriority`) stays off by
-    default until a repeat confirms it.
-- **Text mode.** Removing speech recognition entirely did not make answers faster under this load: generation is the
-  bottleneck.
+- **The machine was saturated.** Other software (remote-desktop tools, browsers, an editor) used about 3–4 of the
+  6 cores before the app started; during every run the whole machine sat at 5.3–6.0 cores. Absolute times are far
+  slower than they would be on a dedicated PC.
+- **Publication is instant.** F8 → publication is 0–1 ms (P50) in every mode, at most 45 ms. All remaining delay
+  after F8 is the model generating on a starved CPU.
+- **Mode ranking is not stable.** Audio Only was the slowest call mode in round 1 (17.6 s) and nearly the fastest in
+  round 2 (12.4 s); Text was the fastest in round 1 (9.2 s) and the slowest in round 2 (20.2 s). Host noise is larger
+  than the differences between modes, so no mode is claimed faster than another. Consistent across both rounds:
+  Video Call has the slowest final transcript and the fewest complete transcripts at F8.
+- **Engine priority, decided.** Same session, same mode: below-normal priority completed answers just as fast
+  (11.6 s vs 11.6 s) and had the customer's last words at F8 in 31/34 turns instead of 15/34, with 2 answers built on
+  a half-heard question instead of 15. The two earlier below-normal runs showed the same transcript gain (30/34,
+  28/34). **`EngineBelowNormalPriority` is now on by default.** The round tables above were run before that change,
+  at normal priority.
+- **No live answer was ready before the customer stopped speaking** in any mode. Under this load the model needs
+  6–12 s after the customer stops to produce its first useful sentence, so F8 one second later always finds the
+  answer still generating.
+
+### Previous response and Clear conversation (unit-tested and verified in the window)
+
+- **New question, new answer only on F8.** When a new inquiry starts, the published answer moves to a muted
+  "PREVIOUS RESPONSE" caption and stays readable. The new answer is prepared automatically but appears only on F8;
+  the previous one is never presented as the answer to the new question. Late words of the same question keep the
+  published answer.
+- **Clear conversation** removes the transcript, live draft, final answer, previous answer, follow-ups and stored
+  session at once, cancels any running generation, and keeps the session running.
+- **Speech right after Clear counts at once.** Each speaker's audio position is recorded at Clear (the audio
+  sequence boundary), and the conversation generation ID is incremented. Speech recognition restarts exactly at the
+  boundary and tags its output with the new generation, so the first words after Clear are accepted mid-sentence
+  instead of waiting for the next complete sentence. Results of older audio (old generation, starting before the
+  boundary) are discarded.
+- **Window check** (`--snapshot`, `docs/screenshots/v0.5/`): the live draft shows before F8 with the final hidden;
+  F8 shows the answer with exactly 2 follow-ups; a new question keeps the old answer as Previous; Clear during
+  generation empties everything and nothing reappears 2.5 s later.
+
+### Response quality on the 102 inquiries (`…-llm-quality-*.txt`)
+
+**Method:**
+
+- `LiveBench llm --set full`: 34 inquiries each in English, Portuguese and Spanish.
+- Categories: short, long, technical, corrections, interruptions, incomplete sentences, budget, timeline, concerns,
+  greetings.
+- Real inference with the app's engine arguments and model (Qwen2.5 1.5B Q4_0, one slot, 4096 context) and the app's
+  exact prompts. Every answer is printed in the raw files for human review.
+- This measures the model's raw output. The app's guards (echo, example copy, wrong language, invented price) run on
+  top of it and are unit-tested, not counted here.
+- `…-rescored.txt`: the same answers re-scored for language, echoes and generic openers with the corrected scorer
+  (`LiveBench rescore-lang`).
+
+| | First run (0.5 prompt) | **Language fix (shipped)** | Different format example (rejected) |
+|---|---|---|---|
+| Valid (answer + exactly two follow-ups) | 102/102 | **102/102** | 102/102 |
+| Answered in the customer's language | 94/102 | **102/102** | 102/102 |
+| Only repeats the customer (echo) | 0 | 3 | 6 |
+| Generic opener ("Great question!") | 1 | 1 | 2 |
+| Invented price or deadline | 1 | 2 | 2 |
+| Claims experience or past clients not in the profile | 0 | 0 | 0 |
+| Expected concepts mentioned | 79% | 81% | 83% |
+| Follow-ups about the turn | 78 | 84 | 77 |
+| Spoken answer length (P50 / P95) | 20 / 42 words | 19 / 45 words | – |
+| First token (P50) | 1.5 s | 1.5 s | 1.6 s |
+| First spoken sentence (P50) | 4.3 s | 4.8 s | 4.6 s |
+| Answer complete (P50 / P95) | 8.4 / 15.0 s | 9.0 / 14.5 s | 8.8 / 15.5 s |
+| Answer and both follow-ups complete (P50) | 10.7 s | 11.8 s | 11.2 s |
+
+The engine generated at only 6–7 tokens/s during these runs; the same model measured 12 tok/s in 0.4. The machine
+was loaded by other software, so the times are slower than the 0.4 tables.
+
+**What was found and fixed:**
+
+- **Wrong language (8 answers).** All 8 English answers to Portuguese or Spanish questions came from turns the
+  language detector could not classify ("Você assina contrato de confidencialidade?"), so the prompt named no
+  language at all. Fixes:
+  - the detector knows more marker words and accents. It now classifies all 102 turns and their 50% and 70%
+    prefixes (`LiveBench langcheck`: 306/306, was 259); held-out sentences are unit-tested;
+  - the language is named again right after the customer's words, where a small model looks (a few tokens);
+  - a streaming guard abandons an English answer to a Portuguese or Spanish turn after 8 words and regenerates it
+    once.
+- **Invented prices.** "Mi tarifa por hora está en el rango de $50 a $75" and "a simple landing page for around
+  $150". The prompt already forbids this. The app now regenerates once any answer that quotes an amount found
+  nowhere in the profile, reference material or conversation.
+- **Generic openers.** "Great question!" and "Gracias por la pregunta," are removed from the start of the answer as
+  it streams. No regeneration, so no delay.
+- **Echoes.** The model repeated the customer in 3 of 102 answers. The existing echo guard regenerates these, so
+  they are never shown as a prepared answer.
+- **Scorer bug.** The benchmark's own language scorer called short Spanish answers Portuguese on ties. It now uses
+  distinctive spelling; the earlier "92/102" was really 94.
+
+**Rejected change.** Replacing the prompt's format example ("Sure, I can take care of hosting…") removed the
+repeated "Sure, I can…" opener: 27 of 34 English answers start with it, 2 after the change. But echoes doubled, and
+the new runs repeated "The last agency we hired missed every deadline…" word for word in all three languages, so
+the original example stays.
+
+**Still weak:**
+
+- **Spanish and Portuguese technical answers** often ask a clarifying question instead of answering. For example,
+  the Kubernetes restarts question got only "¿podrías proporcionar más detalles…?". This is a limit of the 1.5B
+  model, seen in every run.
+- **"Sure, I can…"** opens most English answers. It is natural, but repetitive.
+
+### Build and tests (0.5.0 development build)
+
+- 193 automated tests pass (`dotnet test tests\AIVoiceCopilot.Tests -c Release`).
+- `build\publish.ps1` → `artifacts\AIVoiceCopilot-0.5.0-win-x64.zip` (91.9 MB, self-contained, with llama.cpp), SHA-256
+  `5871721c070eec5360dc079d27ce87a36eafebce668b0d7faa364d53aecb8ff2`.
+- The packaged `AIVoiceCopilot.exe --snapshot` run passed the same window checks as the development build.
 
 ### Not measured
 
-- **Audio Only and Video Call.** The playback device this VPS has (the remote-desktop virtual speaker) disappeared
-  during the runs: "element not found", then "access denied". These two modes are implemented and unit-tested, but
-  not benchmarked. The harness is ready: `--bench-callmode AudioOnly|VideoCall`.
+- **Real customer calls** (Zoom, Teams, Meet, WhatsApp with a real person) and a real PC. See
+  [docs/REAL-CALL-VALIDATION.md](docs/REAL-CALL-VALIDATION.md).
 - **Integrated GPU:** there is no GPU here.
+- **Portuguese and Spanish spoken end to end:** the call-mode benchmark uses the English spoken set. Portuguese and
+  Spanish are covered by the text-level quality benchmark above.
 
 ### Unresolved
 
-- **Latency targets.** Not met on this VPS: first words < 1 s and complete < 3 s were missed in every mode.
-- **Earlier topics leak into answers.** In a continuous conversation, answers drift toward earlier topics. For
-  example, "Can you start next week?" got an answer about the landing-page price from two turns earlier. The
-  conversation history in the prompt carries too much weight for a 1.5B model.
+- **Latency targets.** Not met on this VPS: first words < 1 s and complete < 3 s after F8 were missed in every mode.
+- **Earlier topics leak into answers.** In a continuous conversation, answers sometimes drift toward earlier topics.
+  For a 1.5B model the conversation history in the prompt carries too much weight.
 - **Idle memory growth.** A 0.4 instance left open about 10 hours, with no session, had grown to 1.7 GB (fresh:
   223 MB). The cause was not found without a memory profiler.
 - **Still open from the plan:**

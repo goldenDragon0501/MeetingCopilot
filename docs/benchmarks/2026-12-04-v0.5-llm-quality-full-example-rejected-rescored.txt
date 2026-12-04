@@ -1,0 +1,9 @@
+2026-12-04-v0.5-llm-quality-full-example-rejected.txt: answered in the customer's language 102/102
+  en27 ECHO: The last agency we hired missed every deadline. How do you make sure that doesn't happen again?  // customer: The last agency we hired missed every deadline. How do you make sure that doesn't happen again?
+  en30 GENERIC INTRO: Great question! Can you give me a bit more detail about your current ERP system and Salesforce integration?
+  pt23 ECHO: O painel tem que mostrar as vendas e os custos, certo?  // customer: O painel tem que mostrar as vendas e os
+  pt25 ECHO: Sendo sincero, nosso orçamento é apertado, uns vinte e cinco mil reais. Dá pra fazer um MVP com app e painel administrativo?  // customer: Sendo sincero, nosso orçamento é apertado, uns vinte e cinco mil reais. Dá pra fazer um MVP com app e painel administrativo?
+  pt26 ECHO: Entendi. O prazo para a primeira versão do aplicativo? Queremos lançar antes de março.  // customer: Qual seria o prazo pra primeira versão do aplicativo? A gente queria lançar antes de março.
+  pt27 ECHO: A última agência que contratamos atrasou tudo. Como você garante que isso não vai acontecer?  // customer: A última agência que contratamos atrasou tudo. Como você garante que isso não vai acontecer?
+  es11 GENERIC INTRO: Gracias por tu pregunta, ¿nos conviene usar GraphQL o REST para nuestra nueva API pública? ¿Cómo crees que afectará a la escalabilidad y la eficiencia de la API?
+  es27 ECHO: Lo siento, la última agencia que contrataste no cumplió ningún plazo. ¿Cómo te aseguras de que no vuelva a pasar?  // customer: La última agencia que contratamos no cumplió ningún plazo. ¿Cómo te aseguras de que no vuelva a pasar?

@@ -45,11 +45,18 @@ public sealed class StreamingSpeechSession : ITranscriptionSession
     public TranscriptionStatus Status { get; private set; } = TranscriptionStatus.Disconnected;
     public event Action<TranscriptionStatus, string?>? StatusChanged;
 
+    private readonly GenerationBoundary _boundary = new();
+
+    /// <inheritdoc/>
+    public void BeginGeneration(long generation, TimeSpan streamPosition) => _boundary.Request(generation, streamPosition);
+
     /// <summary>Recognition passes skipped because the recognizer was behind real time (diagnostics).</summary>
     public int SkippedInterims { get; private set; }
 
     public async Task RunAsync(ChannelReader<AudioChunk> audio, Func<TranscriptUpdate, ValueTask> sink, CancellationToken ct)
     {
+        var emit = sink;
+        sink = u => emit(u with { Generation = _boundary.Current });
         SetStatus(TranscriptionStatus.Connected, "Listening (on this computer)");
         var utterance = new List<float>(16000 * 15);
         var preRoll = new Queue<float[]>();
@@ -67,6 +74,17 @@ public sealed class StreamingSpeechSession : ITranscriptionSession
             {
                 var samples = ToFloat(chunk);
                 var durMs = samples.Length * 1000.0 / AudioFormat.SampleRate;
+                if (_boundary.Reached(streamMs))
+                {
+                    // Clear conversation: the utterance in progress belongs to the cleared conversation.
+                    utterance.Clear();
+                    preRoll.Clear();
+                    preRollMs = 0;
+                    inSpeech = false;
+                    silenceMs = 0;
+                    lastInterimText = string.Empty;
+                    lastInterimLenMs = 0;
+                }
                 streamMs += durMs;
                 var isSpeech = LevelDb(samples) >= _settings.SpeechThresholdDb;
 

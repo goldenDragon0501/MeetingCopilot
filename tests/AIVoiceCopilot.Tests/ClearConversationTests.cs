@@ -120,6 +120,23 @@ public class ClearConversationTests
     }
 
     [Fact]
+    public async Task After_clear_words_from_the_restarted_recogniser_count_at_once_and_old_audio_does_not()
+    {
+        var h = Create();
+        await using var _ = h.Engine;
+        await h.Engine.ClearConversationAsync(ClearedAt10s, generation: 1);
+
+        // Old audio decoded late (generation 0, started before the boundary): dropped.
+        await h.Engine.PostAsync(Updates.Interim("and it should also send", 8, 10.2));
+        // The recogniser restarted exactly at the boundary (generation 1): accepted at once, mid-sentence.
+        await h.Engine.PostAsync(Updates.Interim("reminders by SMS", 9.9, 10.8) with { Generation = 1 });
+        await h.Engine.FlushAsync();
+
+        Assert.Equal("reminders by SMS", h.Store.GetInterim(Speaker.Customer)!.Text);
+        Assert.Equal(1, h.Engine.ConversationGeneration);
+    }
+
+    [Fact]
     public void Store_clear_keeps_ids_increasing_and_resets_duplicate_detection()
     {
         var store = new TranscriptStore();
@@ -139,10 +156,13 @@ public class ClearConversationTests
     }
 
     [Fact]
-    public void Retiring_the_revealed_answer_hides_it_and_stops_its_stream()
+    public void Retiring_the_revealed_answer_keeps_it_readable_as_previous_and_stops_its_stream()
     {
         var buffer = new ResponseBuffer();
         var d = buffer.Begin(ResponseKind.Standard, 1, "a", 1, "m", ModelTier.Fast, revealWhenAvailable: true);
+        buffer.Update(d, new ParsedResponse("We can start next week.", null, null, false));
+        DraftSnapshot? previous = null;
+        buffer.PreviousChanged += p => previous = p;
         DraftSnapshot? last = new(0, 0, BufferState.Ready, ResponseKind.Standard, "x", Array.Empty<string>(), false, null, ModelTier.Fast, null, 0, "");
         buffer.RevealedChanged += s => last = s;
 
@@ -153,6 +173,17 @@ public class ClearConversationTests
         buffer.Update(d, new ParsedResponse("late words", null, null, false));
         Assert.Null(buffer.Revealed);
         Assert.False(buffer.RetireRevealed());
+        Assert.Equal("We can start next week.", previous!.Answer);
+        Assert.Equal("We can start next week.", buffer.Previous!.Answer); // late stream words did not change it
+
+        // A new reveal replaces it; Clear removes it.
+        var next = buffer.Begin(ResponseKind.Standard, 2, "b", 2, "m", ModelTier.Fast, revealWhenAvailable: true);
+        Assert.Null(buffer.Previous);
+        buffer.Update(next, new ParsedResponse("Yes.", null, null, false));
+        buffer.RetireRevealed();
+        Assert.NotNull(buffer.Previous);
+        buffer.Clear();
+        Assert.Null(buffer.Previous);
     }
 
     [Fact]
@@ -175,12 +206,14 @@ public class ClearConversationTests
 
         await h.Engine.PostAsync(Updates.Final("And can you also host it for us on AWS?", 12, 14));
         await h.Engine.FlushAsync();
-        Assert.Null(h.Buffer.Revealed); // hidden: it answered the previous inquiry
+        Assert.Null(h.Buffer.Revealed); // no longer the final response: it answered the previous inquiry
+        Assert.Contains("website", h.Buffer.Previous!.BasisText); // still readable, marked as previous
         Assert.True(await Updates.WaitUntil(() => h.Buffer.State == BufferState.Ready));
         Assert.Null(h.Buffer.Revealed); // the new answer is prepared but never shown by itself
 
         h.Engine.Send(EngineCommand.Reveal);
         await h.Engine.FlushAsync();
         Assert.Contains("AWS", h.Buffer.Revealed!.BasisText);
+        Assert.Null(h.Buffer.Previous);
     }
 }

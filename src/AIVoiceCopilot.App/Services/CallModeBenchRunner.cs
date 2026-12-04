@@ -115,6 +115,34 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             var cpu0 = (Cpu(self), Cpu(llama), MachineBusy());
             var wall = Stopwatch.StartNew();
             var finalLat = new List<double>(); var f8Text = new List<double>(); var f8Complete = new List<double>();
+            var firstTranscript = new List<double>(); var firstLive = new List<double>(); var firstSentence = new List<double>();
+            var firstLiveFromEnd = new List<double>(); var firstSentenceFromEnd = new List<double>();
+            var publish = new List<double>(); var answerDone = new List<double>();
+            int sentenceBeforeEnd = 0;
+
+            // Per-turn milestones, set once by the events (any thread) after the turn's speech onset / F8.
+            long onsetTs = 0, f8Ts = 0, txTs = 0, liveTs = 0, sentenceTs = 0, revealTs = 0, revealTextTs = 0, answerDoneTs = 0;
+            long turnAtTx = 0; // the engine turn this question opened (drafts of the previous question do not count)
+            static void Mark(ref long field) => Interlocked.CompareExchange(ref field, Stopwatch.GetTimestamp(), 0);
+            session.Store.Changed += c =>
+            {
+                if (Interlocked.Read(ref onsetTs) != 0 && c.Segment is { Speaker: Speaker.Customer } seg && !string.IsNullOrWhiteSpace(seg.Text)) { Mark(ref txTs); Interlocked.CompareExchange(ref turnAtTx, session.Engine?.TurnId ?? 0, 0); }
+            };
+            session.Buffer.LiveChanged += d =>
+            {
+                if (d is null || Interlocked.Read(ref onsetTs) == 0 || d.State == BufferState.Invalidated || d.Answer.Length == 0) return;
+                if (Interlocked.Read(ref turnAtTx) is var t && (t == 0 || d.TurnId < t)) return;
+                Mark(ref liveTs);
+                if (d.IsComplete || System.Text.RegularExpressions.Regex.IsMatch(d.Answer, @"\p{L}[^.!?]{10,}[.!?]\s")) Mark(ref sentenceTs);
+            };
+            session.Buffer.RevealedChanged += d =>
+            {
+                if (d is null || Interlocked.Read(ref f8Ts) == 0) return;
+                Mark(ref revealTs);
+                if (d.Answer.Length > 0) Mark(ref revealTextTs);
+                if (d.IsComplete || d.FollowUps.Count > 0) Mark(ref answerDoneTs);
+            };
+            static double Ms(long from, long to) => (to - from) * 1000.0 / Stopwatch.Frequency;
             int prepared = 0, streaming = 0, generatedOnF8 = 0, complete = 0, valid = 0, outdated = 0, transcriptComplete = 0, drafts = 0;
             var states = new Dictionary<string, int>();
             long lastFinalTs = 0;
@@ -124,7 +152,13 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             {
                 var m = session.Metrics;
                 var c0 = (Hit: m.Counter(MetricNames.RevealHit), Stream: m.Counter(MetricNames.RevealStreaming), Miss: m.Counter(MetricNames.RevealMiss), Gen: m.Counter(MetricNames.Generations));
+                Interlocked.Exchange(ref f8Ts, 0); Interlocked.Exchange(ref txTs, 0); Interlocked.Exchange(ref liveTs, 0);
+                Interlocked.Exchange(ref sentenceTs, 0); Interlocked.Exchange(ref revealTs, 0); Interlocked.Exchange(ref answerDoneTs, 0);
+                Interlocked.Exchange(ref onsetTs, 0); Interlocked.Exchange(ref revealTextTs, 0); Interlocked.Exchange(ref turnAtTx, 0);
                 player.StandardInput.WriteLine("PLAY " + id);
+                await Expect("ONSET " + id);
+                var onset = Stopwatch.GetTimestamp();
+                Interlocked.Exchange(ref onsetTs, onset);
                 await Expect("SPEECHEND " + id);
                 var speechEnd = Stopwatch.GetTimestamp();
                 var reference = references.GetValueOrDefault(id, "");
@@ -134,6 +168,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
                 var heardAtF8 = engine.CurrentTurnText();
                 var turnId = engine.TurnId;
                 var f8 = Stopwatch.GetTimestamp();
+                Interlocked.Exchange(ref f8Ts, f8);
                 session.Send(EngineCommand.Reveal);
                 var done = await WaitAsync(() => session.Buffer.Revealed is { } r && r.TurnId == turnId && (r.IsComplete || r.State == BufferState.Failed), 90_000);
                 var f8ToDone = Stopwatch.GetElapsedTime(f8).TotalMilliseconds;
@@ -148,8 +183,18 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
                 var lastFinal = Interlocked.Read(ref lastFinalTs);
                 var finalMs = lastFinal > speechEnd ? (lastFinal - speechEnd) * 1000.0 / Stopwatch.Frequency : 0;
                 if (mode != CallMode.Text) finalLat.Add(finalMs);
-                if (first.Timestamp != 0) f8Text.Add((first.Timestamp - f8Entry.Timestamp) * 1000.0 / Stopwatch.Frequency);
                 if (done) { f8Complete.Add(f8ToDone); complete++; }
+                long Read(ref long x) => Interlocked.Read(ref x);
+                if (Read(ref txTs) is var tx and > 0) firstTranscript.Add(Ms(onset, tx));
+                if (Read(ref liveTs) is var lv and > 0) { firstLive.Add(Ms(onset, lv)); firstLiveFromEnd.Add(Ms(speechEnd, lv)); }
+                if (Read(ref sentenceTs) is var st and > 0)
+                {
+                    firstSentence.Add(Ms(onset, st)); firstSentenceFromEnd.Add(Ms(speechEnd, st));
+                    if (st < speechEnd) sentenceBeforeEnd++;
+                }
+                if (Read(ref revealTs) is var rv and > 0) publish.Add(Ms(f8, rv));
+                if (Read(ref revealTextTs) is var rt and > 0) f8Text.Add(Ms(f8, rt));
+                if (Read(ref answerDoneTs) is var ad and > 0) answerDone.Add(Ms(f8, ad));
                 prepared += (int)(m.Counter(MetricNames.RevealHit) - c0.Hit);
                 streaming += (int)(m.Counter(MetricNames.RevealStreaming) - c0.Stream);
                 generatedOnF8 += (int)(m.Counter(MetricNames.RevealMiss) - c0.Miss);
@@ -160,7 +205,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
                 if (shown is { IsComplete: true } && shown.Answer.Length > 0 && shown.FollowUps.Count == 2) valid++;
                 if (shown is not null && BasisComparer.ChangesMeaning(shown.BasisText, heard)) outdated++;
 
-                Line($"[{id}] final transcript {finalMs:F0} ms after speech end · F8 → first text {(first.Timestamp != 0 ? (first.Timestamp - f8Entry.Timestamp) * 1000.0 / Stopwatch.Frequency : -1):F0} ms, complete {(done ? f8ToDone : -1):F0} ms · transcript complete at F8: {EndsHeard(reference, heardAtF8)}");
+                Line($"[{id}] final transcript {finalMs:F0} ms after speech end · F8 → first text {(Interlocked.Read(ref revealTextTs) is var r0 and > 0 ? Ms(f8, r0) : -1):F0} ms, complete {(done ? f8ToDone : -1):F0} ms · transcript complete at F8: {EndsHeard(reference, heardAtF8)}");
                 Line($"   heard:  {heard}");
                 Line($"   answer: {shown?.Answer}");
                 Line($"   questions: {string.Join(" | ", shown?.FollowUps ?? Array.Empty<string>())}");
@@ -182,9 +227,16 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             var n = clips.Count;
             Line();
             Line("Summary");
+            Line($"  speech onset → first customer transcription {Format(firstTranscript)}{(mode == CallMode.Text ? " (Text: the message is posted when the speech would end)" : "")}");
             if (mode != CallMode.Text) Line($"  customer speech end → final transcript   {Format(finalLat)}");
+            Line($"  speech onset → first live AI text        {Format(firstLive)}");
+            Line($"  speech end → first live AI text          {Format(firstLiveFromEnd)} (negative: while the customer was still speaking)");
+            Line($"  speech onset → first useful live sentence {Format(firstSentence)}");
+            Line($"  speech end → first useful live sentence  {Format(firstSentenceFromEnd)} · ready before the customer stopped: {sentenceBeforeEnd}/{n}");
+            Line($"  F8 → publication (final panel shows it)  {Format(publish)}");
             Line($"  F8 → first visible answer text          {Format(f8Text)}");
-            Line($"  F8 → complete answer                    {Format(f8Complete)} ({complete}/{n} completed)");
+            Line($"  F8 → complete spoken answer             {Format(answerDone)}");
+            Line($"  F8 → complete with both follow-ups      {Format(f8Complete)} ({complete}/{n} completed)");
             Line($"  state at F8                             {string.Join(", ", states.Select(kv => $"{kv.Key} {kv.Value}"))}");
             Line($"  prepared (Ready) {prepared} · streaming {streaming} · generated on F8 {generatedOnF8} · drafts {drafts} ({(double)drafts / Math.Max(1, n):F1} per turn)");
             Line($"  customer's last words in the transcript at F8   {transcriptComplete}/{n}");

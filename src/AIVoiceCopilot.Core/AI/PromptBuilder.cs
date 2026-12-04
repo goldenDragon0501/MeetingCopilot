@@ -126,13 +126,28 @@ public static class PromptBuilder
             // Short, so a restart re-reads little; the end of the prompt is where small models look (echo guard).
             if (input.Analysis.Intent != InquiryIntent.Greeting && input.Analysis.EndOfTurnScore < 0.45)
                 sb.Append("They may still be finishing their thought. ");
-            sb.Append("Reply as the professional, without repeating their words.");
+            // The language is named here too: before the turn alone, a 1.5B model still answered 8 of 68 Portuguese and
+            // Spanish turns in English (0.5 quality benchmark).
+            sb.Append(TargetLanguage(input) is { } lang ? $"Reply in {lang} as the professional, without repeating their words." : "Reply as the professional, without repeating their words.");
             return sb.ToString();
         }
 
         sb.Append("<customer_just_said>\n").Append(input.CurrentTurn.Trim()).Append("\n</customer_just_said>\n\n");
         AppendInstructions(sb, input, includeVolatile: true);
         return sb.ToString();
+    }
+
+    /// <summary>The language the answer must be in when it is not English: the configured response language, or the
+    /// detected language of the turn. Null for English or when unknown.</summary>
+    public static string? TargetLanguage(PromptInput input)
+    {
+        if (!string.IsNullOrWhiteSpace(input.ResponseLanguage) &&
+            !input.ResponseLanguage.Equals("auto", StringComparison.OrdinalIgnoreCase))
+        {
+            var name = LanguageGuess.NameOf(input.ResponseLanguage.Trim());
+            return name.Equals("English", StringComparison.OrdinalIgnoreCase) || name.Equals("en", StringComparison.OrdinalIgnoreCase) ? null : name;
+        }
+        return LanguageGuess.Detect(input.CurrentTurn) is { } code && code != "en" ? LanguageGuess.NameOf(code) : null;
     }
 
     /// <summary>

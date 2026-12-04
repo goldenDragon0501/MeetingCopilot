@@ -24,6 +24,9 @@ public sealed record TranscriptUpdate(
 {
     /// <summary>Monotonic time (Stopwatch ticks) at which the update arrived, used for latency metrics.</summary>
     public long ReceivedTicks { get; init; } = System.Diagnostics.Stopwatch.GetTimestamp();
+
+    /// <summary>Conversation generation (incremented by Clear conversation) of the audio this update came from.</summary>
+    public long Generation { get; init; }
 }
 
 /// <summary>A segment stored in the transcript. Final segments are immutable unless the user edits them.</summary>

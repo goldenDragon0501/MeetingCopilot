@@ -1,0 +1,191 @@
+Call-mode benchmark: Audio only · speech auto · model qwen2.5-1.5b-instruct-q4_0.gguf · engine priority normal · F8 1000 ms after the customer stops · 34 turns (2026-12-03 23:11)
+  capture: playback device loopback; video: off
+
+[tts-en-scn-en01] final transcript 6501 ms after speech end · F8 → first text 14357 ms, complete 23389 ms · transcript complete at F8: False
+   heard:  How much would a simple landing page cost
+   answer: Sure, that's a good question. Can you tell me more about your current hosting setup and what you're looking for?
+   questions: Is uptime or cost the bigger priority for you? | Do you have any specific requirements regarding hosting or do you prefer a straightforward approach?
+   at F8: no draft had started before F8
+[tts-en-scn-en02] final transcript 1868 ms after speech end · F8 → first text -1 ms, complete 12210 ms · transcript complete at F8: True
+   heard:  Do you work with React
+   answer: Sure, I work with React and can help you build a landing page using React components if you need it.
+   questions: How do you envision the design and functionality of your landing page? | What features or content do you think you'll include in the landing page?
+   at F8: F8 not pressed
+[tts-en-scn-en03] final transcript 2066 ms after speech end · F8 → first text 3285 ms, complete 6902 ms · transcript complete at F8: False
+   heard:  Can you start next week
+   answer: Sure, starting a landing page can be done with minimal setup. What do you envision for it?
+   questions: How do you envision the landing page functioning? | What specific features would you like to include?
+   at F8: no draft had started before F8
+[tts-en-scn-en04] final transcript 1784 ms after speech end · F8 → first text 2011 ms, complete 5862 ms · transcript complete at F8: True
+   heard:  Do you do mobile apps too
+   answer: Sure, I do work with mobile app development as well. Could you tell me more about your requirements for a mobile app landing page?
+   questions: What kind of functionality do you envision for the mobile app landing page? | Is there a specific design or color scheme you have in mind for the mobile app?
+   at F8: last draft (#7) started 695 ms before F8 and was still generating; last transcript revision 109 ms before F8
+[tts-en-scn-en05] final transcript 1094 ms after speech end · F8 → first text 1518 ms, complete 5342 ms · transcript complete at F8: True
+   heard:  What's your hourly rate
+   answer: Sure, I can provide you with an estimate for the cost based on the number of hours required. What's your hourly rate?
+   questions: Is uptime or cost the bigger priority for you? | What do you envision for the functionality and design of the landing page?
+   at F8: last draft (#8) started 818 ms before F8 and was still generating; last transcript revision 480 ms before F8
+[tts-en-scn-en06] final transcript 983 ms after speech end · F8 → first text 3114 ms, complete 6931 ms · transcript complete at F8: True
+   heard:  You hear me okay
+   answer: Sure, I'll take care of that. Just one moment, I'll confirm our setup.
+   questions: Out of curiosity, what do you envision for it? | Is there anything specific you'd like to include in the landing page?
+   at F8: no draft had started before F8
+[tts-en-scn-en07] final transcript 3134 ms after speech end · F8 → first text 2512 ms, complete 6953 ms · transcript complete at F8: False
+   heard:  We're a mid size logistics company, and right now our dispatchers juggle spreadsheets, phone calls, and WhatsApp messages to assign deliveries Which is getting chaotic as we grow We'd like a single web app where they can see all orders, assign drivers, and track status How would you approach something like that
+   answer: Sure, I understand. Could you provide more details on the specific features you need for this web app?
+   questions: What kind of features would you like to include, such as order tracking, driver management, and driver availability? | Do you have any particular client or product requirements or preferences?
+   at F8: last draft (#16) started 1601 ms before F8 and was still generating; last transcript revision 441 ms before F8
+[tts-en-scn-en08] final transcript 7617 ms after speech end · F8 → first text 8369 ms, complete 15347 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month But inventory lives in a separate warehouse system And every evening someone exports CSV files to keep stock in sync Constantly Could you automate that
+   answer: Sure, I understand. Could you provide more details on the specific features you need for this web app?
+   questions: What's your current workflow for handling inventory and exporting CSV files? | How do you currently manage stock levels and updates in your inventory system?
+   at F8: last draft (#22) started 182 ms before F8 and was still generating; last transcript revision 183 ms before F8
+[tts-en-scn-en09] final transcript 7748 ms after speech end · F8 → first text 12667 ms, complete 20211 ms · transcript complete at F8: False
+   heard:  Our postgress database slows down badly once a table battilion Or is there something better to try first
+   answer: Sure, I understand. Could you provide more details on the specific features you need for this web app?
+   questions: What are the key features you need for the web app? | Do you need real-time updates or just periodic updates?
+   at F8: last draft (#24) started 2671 ms before F8 and was still generating; last transcript revision 53 ms before F8
+[tts-en-scn-en10] final transcript 6242 ms after speech end · F8 → first text -1 ms, complete 15116 ms · transcript complete at F8: False
+   heard:  Our pods on Kubernetes keep restarting underload Where would you start looking
+   answer: Sure, I understand. Could you provide more details on the specific features you need for this web app?
+   questions: Is there anything else you'd like to add about the web app? | Is there anything else you'd like to add about the web app?
+   at F8: F8 not pressed
+[tts-en-scn-en11] final transcript 2660 ms after speech end · F8 → first text -1 ms, complete 14040 ms · transcript complete at F8: True
+   heard:  Should we use GraphQL or REST for our new public API
+   answer: Sure, I understand. Could you provide more details on the specific features you need for this web app?
+   questions: Is the app going to be a public-facing app, or will it be internal for your team? | What are the main user roles and their responsibilities?
+   at F8: F8 not pressed
+[tts-en-scn-en12] final transcript 4731 ms after speech end · F8 → first text -1 ms, complete 12214 ms · transcript complete at F8: False
+   heard:  We get a lot of five hundred and two errors from our Inks load balancer during deploys Any idea why
+   answer: Sure, I understand. Could you provide more details on the specific errors you're seeing, such as the error code and any stack trace?
+   questions: What specific information do you need from the error? | Have you checked the logs for any additional information?
+   at F8: F8 not pressed
+[tts-en-scn-en13] final transcript 2671 ms after speech end · F8 → first text -1 ms, complete 14086 ms · transcript complete at F8: False
+   heard:  How would you handle authentication for a React native app with a node backend
+   answer: Sure, I'd suggest starting with a simple authentication approach using JWT tokens for sessions. Would that work for your initial implementation?
+   questions: Is there anything else you'd like to consider before proceeding? | If yes, please elaborate on your thoughts. If not, let's move on to the next step. What do you think?
+   at F8: F8 not pressed
+[tts-en-scn-en14] final transcript 5174 ms after speech end · F8 → first text -1 ms, complete 16443 ms · transcript complete at F8: False
+   heard:  Is Reedy's a good fit for caching our product catalog Or is that overkill
+   answer: 
+   questions: Do you have any specific requirements or concerns about caching? | How would you like to handle the cache expiration and refreshes?
+   at F8: F8 not pressed
+[tts-en-scn-en15] final transcript 3045 ms after speech end · F8 → first text 4729 ms, complete 10046 ms · transcript complete at F8: False
+   heard:  We want to move our monolith to microservices Is that a good idea for a team of four developers
+   answer: Sure, I understand. Could you provide more details on the specific features you need for this monolith migration?
+   questions: Is there anything specific you need to keep in place during the migration? | Do you have any particular challenges or roadblocks you foresee with this transition?
+   at F8: last draft (#44) started 3776 ms before F8 and was still generating; last transcript revision 312 ms before F8
+[tts-en-scn-en16] final transcript 2201 ms after speech end · F8 → first text -1 ms, complete 26252 ms · transcript complete at F8: True
+   heard:  Our Docker images are almost two gigabytes How can we make them smaller
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the
+   questions: 2 gigabytes of each image to see what might be causing the size increase? | 2 gigabytes of each image to see what might be causing the size increase. The size of the images could be due to,for,example,unused,.,?
+   at F8: F8 not pressed
+[tts-en-scn-en17] final transcript 6109 ms after speech end · F8 → first text 8874 ms, complete 18501 ms · transcript complete at F8: False
+   heard:  We need an iOS app Actually Sorry Android first Most of our drivers use Android phones
+   answer: I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the files?
+   questions: Is there anything else you need to share about your current setup? | How many orders do you expect to process per day, and what is the typical volume of inventory?
+   at F8: last draft (#50) started 1687 ms before F8 and was still generating; last transcript revision 156 ms before F8
+[tts-en-scn-en18] final transcript 5953 ms after speech end · F8 → first text -1 ms, complete 24789 ms · transcript complete at F8: False
+   heard:  The budget is around ten thousand Well Maybe closer to fifteen if the scope is right
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: How would you handle authentication for a React native app with a node backend? | We want to move our monolith to microservices Is that a good idea for a team of four developers; We need an iOS...?
+   at F8: F8 not pressed
+[tts-en-scn-en19] final transcript 5099 ms after speech end · F8 → first text -1 ms, complete 25388 ms · transcript complete at F8: False
+   heard:  We use MySQL I mean We used to now everything is on Postgres
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Out of curiosity, do you have any specific requirements for the images, such as the desired compression ratio or any preferred compression algorithm? | How would you like to handle the images during image building, such as caching or incremental updates?
+   at F8: F8 not pressed
+[tts-en-scn-en20] final transcript 8966 ms after speech end · F8 → first text -1 ms, complete 25655 ms · transcript complete at F8: False
+   heard:  So the problem is that our checkout Let me back up Our payment provider is Stripe and some payments fail silently Can you look into that
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Out of curiosity, how often do you encounter issues or errors related to these images? | How does your team handle the maintenance and updates for these images?
+   at F8: F8 not pressed
+[tts-en-scn-en21] final transcript 4673 ms after speech end · F8 → first text -1 ms, complete 22460 ms · transcript complete at F8: False
+   heard:  We were thinking about HM Okay Real question is whether you can maintain the app after launch
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Out of curiosity, how does your team of four developers currently handle the load of deploying and managing microservices? | How does your current setup handle the challenges of scaling and performance under load?
+   at F8: F8 not pressed
+[tts-en-scn-en22] final transcript 4229 ms after speech end · F8 → first text -1 ms, complete 23413 ms · transcript complete at F8: False
+   heard:  We need something that can You know Like Handle the bookings and
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Is there anything else you'd like to add to your request? | Do you have any specific requirements or constraints for the solution you're looking for?
+   at F8: F8 not pressed
+[tts-en-scn-en23] final transcript 2379 ms after speech end · F8 → first text -1 ms, complete 23926 ms · transcript complete at F8: True
+   heard:  The dashboard should show the sales and the
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: How would you handle authentication for a React native app with a node backend. – Do you have any experience with authentication forReact-native? | How do you manage authentication in your current setup?
+   at F8: F8 not pressed
+[tts-en-scn-en24] final transcript 1701 ms after speech end · F8 → first text 10880 ms, complete 22074 ms · transcript complete at F8: True
+   heard:  And for the mobile version we were thinking maybe
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Out of curiosity, how much space do you currently use for your Docker images? | Is there anything else you would like to share about your Docker setup?
+   at F8: last draft (#71) started 1085 ms before F8 and was still generating; last transcript revision 223 ms before F8
+[tts-en-scn-en25] final transcript 4195 ms after speech end · F8 → first text 10902 ms, complete 25090 ms · transcript complete at F8: False
+   heard:  Honestly, our budget is tight About five thousand dollars Is an MVP with a mobile app and an admin panel realistic
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Honestly, our budget is tight About five thousand dollars Is an MVP with What do you think it should be capable of; Shouldn't,shouldn't,or,or,..? | Honestly, our budget is tight About five thousand dollars Is an MVP with What do you think it should be capable of; Shouldn't,shouldn't,or,or,..?
+   at F8: last draft (#74) started 399 ms before F8 and was still generating; last transcript revision 400 ms before F8
+[tts-en-scn-en26] final transcript 2914 ms after speech end · F8 → first text -1 ms, complete 25161 ms · transcript complete at F8: False
+   heard:  We have an investor demo in six weeks Could we have something working by then
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Out of curiosity, do you have any specific requirements or constraints for the size and performance of the images? | How would you like to handle the performance and scalability of the images going forward?
+   at F8: F8 not pressed
+[tts-en-scn-en27] final transcript 2696 ms after speech end · F8 → first text -1 ms, complete 16983 ms · transcript complete at F8: True
+   heard:  The last agency we hired missed every deadline How do you make sure that doesn't happen again
+   answer: I appreciate that. It's important that we don't miss any deadlines. How do you think we can ensure that we meet our deadlines?
+   questions: Is there anything specific we should be doing differently to avoid delays? | Have you encountered any particular challenges in the past that led to missed deadlines, and how did you handle them?
+   at F8: F8 not pressed
+[tts-en-scn-en28] final transcript 3698 ms after speech end · F8 → first text 11844 ms, complete 21683 ms · transcript complete at F8: False
+   heard:  We're worried about security We handle patient data How would you deal with that
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Is the current size of your Docker images within your budget limits? | How long have these images been running and what is the current size?
+   at F8: last draft (#84) started 3104 ms before F8 and was still generating; last transcript revision 646 ms before F8
+[tts-en-scn-en29] final transcript 3253 ms after speech end · F8 → first text -1 ms, complete 19796 ms · transcript complete at F8: False
+   heard:  What happens if you get sick or disappear in the middle of the project
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Out of curiosity, how do you typically handle security updates for your Docker images? | How do you prioritize security updates versus new feature development?
+   at F8: F8 not pressed
+[tts-en-scn-en30] final transcript 5918 ms after speech end · F8 → first text -1 ms, complete 17877 ms · transcript complete at F8: False
+   heard:  Can you integrate our ERP with Salesforce so sales orders flow automatically
+   answer: Sure, I can integrate your ERP with Sales, but it would require some additional setup time. Would you be comfortable with a brief delay for the integration to be complete?
+   questions: What is the current size of your Docker images? | How many images are you currently managing?
+   at F8: F8 not pressed
+[tts-en-scn-en31] final transcript 6929 ms after speech end · F8 → first text -1 ms, complete 20965 ms · transcript complete at F8: False
+   heard:  We want an AI chot bit that answers customer questions from our documentation How would that work
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: What happens if you get sick or disappear in the middle of the project When you say sick, do you mean that you're...? | How often does this happen in your projects?
+   at F8: F8 not pressed
+[tts-en-scn-en32] final transcript 1301 ms after speech end · F8 → first text -1 ms, complete 19728 ms · transcript complete at F8: True
+   heard:  Do you sign NDAs
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Out of curiosity, how long have you been using Docker? | Is there anything about the size or content that you find concerning?
+   at F8: F8 not pressed
+[tts-en-scn-en33] final transcript 8497 ms after speech end · F8 → first text 10859 ms, complete 22445 ms · transcript complete at F8: False
+   heard:  Right now our support team answers around three hundred emails a day Many are the same questions about delivery times and returns That load with icking curs feel ignored What would you suggest
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: Out of curiosity, how often do you receive emails from your support team regarding the same issues? | Do you prefer to handle these issues directly or outsource them to a third party?
+   at F8: last draft (#99) started 4573 ms before F8 and was still generating; last transcript revision 902 ms before F8
+[tts-en-scn-en34] final transcript 2967 ms after speech end · F8 → first text -1 ms, complete 18015 ms · transcript complete at F8: False
+   heard:  If we started in January When would the first version be ready
+   answer: Sure, I understand. Could you please provide more details on the size of your Docker images? What is the current size? How many images are you currently managing? How long have these images been running? Are there any specific issues or errors associated with these images? If possible, could you also share the contents of the...
+   questions: What's the current size? | How many images?
+   at F8: F8 not pressed
+
+Summary
+  speech onset → first customer transcription P50 1161 ms · P90 2186 ms · min 466 · max 2778 (n=34)
+  customer speech end → final transcript   P50 3253 ms · P90 7617 ms · min 983 · max 8966 (n=34)
+  speech onset → first live AI text        P50 533 ms · P90 6119 ms · min 18 · max 26660 (n=27)
+  speech end → first live AI text          P50 -3821 ms · P90 4115 ms · min -6732 · max 11922 (n=27) (negative: while the customer was still speaking)
+  speech onset → first useful live sentence P50 13737 ms · P90 23771 ms · min 83 · max 27312 (n=14)
+  speech end → first useful live sentence  P50 5487 ms · P90 13456 ms · min -5084 · max 14098 (n=14) · ready before the customer stopped: 2/34
+  F8 → publication (final panel shows it)  P50 0 ms · P90 18 ms · min 0 · max 69 (n=34)
+  F8 → first visible answer text          P50 8369 ms · P90 12667 ms · min 1518 · max 14357 (n=14)
+  F8 → complete spoken answer             P50 17617 ms · P90 22898 ms · min 4309 · max 24409 (n=34)
+  F8 → complete with both follow-ups      P50 18501 ms · P90 25161 ms · min 5342 · max 26252 (n=34) (34/34 completed)
+  state at F8                             no draft 3, still generating 31
+  prepared (Ready) 0 · streaming 30 · generated on F8 4 · drafts 102 (3.0 per turn)
+  customer's last words in the transcript at F8   10/34
+  valid published answers (answer + 2 questions)  33/34 · published answers built on an incomplete transcript (meaning changed later) 21
+  CPU (average cores over 882 s): app 1.07 · model engine 2.52 · whole machine 5.88 of 6
+  RAM: app 923 MB peak · model engine 1941 MB

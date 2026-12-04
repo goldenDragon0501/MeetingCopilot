@@ -53,6 +53,9 @@ public sealed class SnapshotRunner(MainWindow window, MainViewModel vm, SessionC
             // Let the scripted conversation continue to the next question and reveal again.
             var nextReady = await WaitFor(() => session.Buffer.State == BufferState.Ready, TimeSpan.FromSeconds(30));
             Log(sw, $"second turn Ready: {nextReady}");
+            await Task.Delay(300);
+            Log(sw, $"new inquiry before F8: final shown={vm.HasResponse}, previous response kept={vm.HasPrevious} ({vm.PreviousText.Length} chars), caption='{vm.FinalLabel}'");
+            await Save("4a-previous-response");
             vm.Send(EngineCommand.Reveal);
             await Task.Delay(500);
             await Save("4-second-turn");

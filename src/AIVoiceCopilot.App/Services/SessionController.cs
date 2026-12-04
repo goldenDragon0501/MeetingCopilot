@@ -446,6 +446,7 @@ public sealed class SessionController : IAsyncDisposable
 
     /// <summary>Per channel: milliseconds of audio handed to speech recognition in this session (its stream clock).</summary>
     private readonly Dictionary<Speaker, double> _fedAudioMs = new();
+    private long _conversationGeneration;
 
     private void AddFedAudio(Speaker speaker, double ms)
     {
@@ -467,7 +468,16 @@ public sealed class SessionController : IAsyncDisposable
         var stored = _storedSessionId;
         _storedSessionId = 0;
         long clearedThrough;
-        if (Engine is { } engine) clearedThrough = await engine.ClearConversationAsync(boundary);
+        if (Engine is { } engine)
+        {
+            // The engine's clear is queued first; then each recogniser restarts at its boundary and stamps what follows
+            // with the new generation, so the customer's next words are processed at once (not only the next sentence).
+            var generation = Interlocked.Increment(ref _conversationGeneration);
+            var cleared = engine.ClearConversationAsync(boundary, generation);
+            foreach (var s in _stt)
+                if (boundary.TryGetValue(s.Speaker, out var at)) s.BeginGeneration(generation, at);
+            clearedThrough = await cleared;
+        }
         else
         {
             Store.Clear();

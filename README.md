@@ -3,9 +3,8 @@
 A Windows desktop assistant for live customer calls (Zoom, Microsoft Teams, Google Meet, Discord, Telegram,
 WhatsApp, Workana and other calling apps). While the customer talks, it:
 
-- transcribes the conversation;
-- shows what it understands;
-- drafts a reply in real time.
+- transcribes what the customer says;
+- writes a spoken reply in real time, while they are still talking.
 
 Press **F8** to get the finished, up-to-date answer plus **two natural follow-up questions**.
 
@@ -35,39 +34,54 @@ The models behind each mode were chosen from measurements, listed in DEVELOPMENT
 - For English-only calls on a CPU without a GPU, **Maximum Speed** measured the fastest and most accurate end to end.
 - Settings from earlier versions are kept as **Custom** until you pick a mode.
 
-On the 6-vCPU test VPS (no GPU), a complete answer takes about 6–10 s after F8, and its first words appear after about
-2 s. The answer streams in as it is written. Faster CPUs and GPUs shorten this; see [docs/HARDWARE.md](docs/HARDWARE.md).
+**Speed on the test machine.** Measured on a 6-vCPU VPS with no GPU, already about 60% busy with other software
+before the app started. In the real app, in a Voice Call, with F8 pressed one second after the customer stops:
 
-![AIVoice Copilot during a call](docs/screenshots/4-second-turn.png)
+- F8 shows the answer within 50 ms;
+- its first words appear after about 7 s;
+- the complete answer takes about 12 s (medians of 34 turns).
+
+The answer streams in as it is written. A dedicated PC or a GPU shortens this; see [docs/HARDWARE.md](docs/HARDWARE.md) and
+the four-mode comparison in DEVELOPMENT_STATUS.md.
+
+![AIVoice Copilot during a call](docs/screenshots/v0.5/3-revealed.png)
 
 ## Features
 
-- **Live transcript** of the customer, streamed as they speak:
-  - each moment of audio is recognised once (true streaming), so text appears in well under a second;
-  - the customer's words flow into connected paragraphs; your own speech (optional microphone) is used for context
-    and shown only if you turn on **Show me**;
-  - the newest words always stay in view (scroll up to read back, then *Jump to live*);
-  - double-click a sentence to correct it.
-- **Live understanding**: while the customer speaks, the AI panel shows:
-  - what kind of turn it is (question, need, concern…);
-  - the sentence that matters most;
-  - signals such as budget, timeline or technology;
-  - the key topics.
-- **Live draft (top half)**: a suggested reply starts *while the customer is still talking*:
-  - after 4 words when they ask something, otherwise after 7;
-  - it is rewritten only when their meaning changes, so elaborations do not throw away a draft in progress.
-- **Final response (bottom half)**: **F8** publishes the answer for what was said. An outdated draft is never
-  published. F8 does not end the customer's turn: if they keep talking, an updated answer is prepared for the next
-  F8.
-- **Two follow-up questions**, phrased the way a native speaker asks on a call ("Out of curiosity, …", "How are
-  you handling … today?"), shown beside your video.
-- **Tone**: formal yet conversational, with natural spoken rhythm and no invented facts about you.
-- **Adjustable text**:
-  - window-wide text size (header A−/A+, Ctrl +/−, Ctrl + mouse wheel);
-  - separate sizes for the answer, the transcript and the follow-up questions.
-- **Video panels**: the customer's live video, plus your self-view at half size, taken from the meeting window
-  (DWM thumbnails: no screenshots, no second camera).
-- **Application audio capture** (WASAPI process loopback): only the meeting app is heard. The microphone is optional.
+- **Call modes** (header selector), chosen before a session starts:
+  - **Video call:** the meeting app's audio plus the customer's live video.
+  - **Voice call:** the meeting app's audio, no video.
+  - **Audio only:** everything played on the computer (phone link, softphone, speakers); no window to link.
+  - **Text:** paste or type the customer's chat messages; nothing is listened to.
+- **Customer transcript** (right): only the customer's words, streamed as they speak.
+  - Plain text, one line per sentence and a thin rule after each finished one.
+  - The sentence being spoken updates in place.
+  - The newest words always stay in view.
+  - Double-click a sentence to correct it.
+- **Live AI Response** (center, top): a spoken reply written *while the customer is still talking*, and rewritten
+  when their meaning changes. You can read it without pressing anything.
+- **Final Response** (center, bottom): hidden until you press **F8** or **Reveal**.
+  - F8 publishes the latest valid prepared answer at once, or streams it if it is still being written. It never
+    generates on its own.
+  - It never shows an outdated answer or an answer that only repeats the customer.
+  - When the customer moves on to a new question, the shown answer stays readable, dimmed and marked **Previous
+    response**, while the new answer is prepared. The new answer appears only on the next F8.
+  - Buttons: Reveal, Copy, Regenerate, Hide. Drag the handle between the two halves to resize them.
+- **Exactly two follow-up questions** (left column, under the videos), phrased the way a native speaker asks on a
+  call ("Out of curiosity, …", "How are you handling … today?").
+- **Clear conversation** (top of the transcript): clears the transcript, both responses, the follow-up questions and
+  the AI's memory of the conversation at any moment, even while the customer is speaking or an answer is being
+  written.
+  - The stored records of that session are deleted.
+  - Listening continues at once, and the customer's next words are processed immediately.
+  - Audio from before the clear can never reappear.
+- **Text zoom**: the whole window up to 200% (header A−/A+, Ctrl +/−, Ctrl + mouse wheel), plus separate A−/A+ for
+  the responses, the transcript and the follow-up questions.
+- **Tone**: formal yet conversational, in the customer's language, with no invented experience, prices or deadlines.
+- **Video panels**: the customer's live video and your self-view, taken from the meeting window (DWM thumbnails: no
+  screenshots, no second camera).
+- **Application audio capture** (WASAPI process loopback): only the meeting app is heard. The audio connection is
+  shown in the bottom bar. The microphone is optional.
 - **Privacy**:
   - audio never leaves your PC and raw audio is never stored;
   - a consent prompt appears before listening, and a LIVE indicator stays on while listening;
@@ -133,8 +147,7 @@ Open **Settings** (gear icon):
    **Zipformer English** (300 MB, fastest, English only). **Whisper Base** (60 MB) is the fallback.
 2. **AI**: download **Qwen2.5 1.5B Instruct** (1.1 GB). The llama.cpp engine is already included.
    - Optional: **Qwen3 4B** for complex questions and F9.
-   - Optional: the **GPU (Vulkan)** engine, then set *GPU layers* to 99. In 0.4.0 the app still uses the bundled
-     CPU engine (fixed from 0.5.0).
+   - Optional: the **GPU (Vulkan)** engine, then set *GPU layers* to 99 (used from 0.5.0 on).
 3. **Audio**: choose *Application* capture and select the meeting app (for example `Zoom`, `ms-teams`, or `chrome`
    for Meet). Turn on the microphone if you want the assistant to follow your side of the conversation.
 4. **Assistant**: describe yourself (skills, services, rates you are comfortable quoting). Answers never invent
@@ -149,7 +162,8 @@ or Whisper `.bin` file there and select it.
 2. Click **Link window** and pick the meeting window. Use the crop selectors so the customer fills the top panel
    and your self-view sits in the small panel.
 3. Click **Start AI session** and confirm that participants have been informed.
-4. Watch the live understanding and draft while the customer talks. When you are ready to answer, press **F8**.
+4. Read the live response while the customer talks. When you are ready to answer, press **F8**.
+   **Clear** (top of the transcript) starts a fresh conversation without stopping the session.
 5. **End AI session** stops capture and AI only. **Your call is not affected.**
 
 To uninstall, run `uninstall.ps1` from the install folder. Add `-RemoveData` to also delete settings, sessions,

@@ -80,4 +80,52 @@ public interface ITranscriptionSession : IAsyncDisposable
     /// Implementations must not re-emit finals already delivered.
     /// </summary>
     Task RunAsync(ChannelReader<AudioChunk> audio, Func<TranscriptUpdate, ValueTask> sink, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Clear conversation: audio up to <paramref name="streamPosition"/> (this session's audio clock) belongs to the
+    /// cleared conversation. Sessions that support it restart recognition exactly there and stamp later updates with
+    /// <paramref name="generation"/>; others keep running and the engine filters by audio position.
+    /// </summary>
+    void BeginGeneration(long generation, TimeSpan streamPosition) { }
+}
+
+/// <summary>
+/// A pending conversation boundary ("Clear conversation") for one speech session. Audio before
+/// <see cref="Request"/>'s stream position belongs to the cleared conversation: when the session reaches that
+/// position it drops the utterance in progress, so speech after it starts a new utterance at once, stamped with the
+/// new conversation generation, instead of waiting for the old sentence to end.
+/// </summary>
+public sealed class GenerationBoundary
+{
+    private readonly object _gate = new();
+    private long _pending = -1;
+    private double _atMs;
+    private long _current;
+
+    /// <summary>Conversation generation of the audio being recognised now.</summary>
+    public long Current { get { lock (_gate) return _current; } }
+
+    public void Request(long generation, TimeSpan streamPosition)
+    {
+        lock (_gate)
+        {
+            _pending = generation;
+            _atMs = streamPosition.TotalMilliseconds;
+        }
+    }
+
+    /// <summary>
+    /// Called before each chunk with the stream position the chunk starts at. True once, when the boundary is
+    /// reached: the caller discards the utterance in progress.
+    /// </summary>
+    public bool Reached(double chunkStartMs)
+    {
+        lock (_gate)
+        {
+            if (_pending < 0 || chunkStartMs + 0.5 < _atMs) return false;
+            _current = _pending;
+            _pending = -1;
+            return true;
+        }
+    }
 }

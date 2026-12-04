@@ -239,7 +239,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
                         case TickInput: Evaluate(fromTick: true); break;
                         case FlushInput f: f.Done.TrySetResult(); break;
                         case ResetInput r: ResetSession(); r.Done.TrySetResult(); break;
-                        case ClearInput c: c.Done.TrySetResult(ClearConversation(c.AudioBoundary)); break;
+                        case ClearInput c: c.Done.TrySetResult(ClearConversation(c.AudioBoundary, c.Generation)); break;
                     }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
@@ -257,7 +257,9 @@ public sealed class PredictiveEngine : IAsyncDisposable
     {
         // After "Clear conversation": recognition of audio captured before the clear (an utterance that started
         // earlier, or buffered audio decoded late) must not bring deleted words back.
-        if (_audioBoundary.TryGetValue(u.Speaker, out var boundary) && u.Start + ClearTolerance < boundary) return;
+        // Updates stamped with the current conversation generation come from a recogniser that restarted exactly at
+        // the boundary: always new speech.
+        if (u.Generation < _generation && _audioBoundary.TryGetValue(u.Speaker, out var boundary) && u.Start + ClearTolerance < boundary) return;
 
         if (u.Speaker == Speaker.Customer && !string.IsNullOrWhiteSpace(u.Text))
         {
@@ -465,10 +467,12 @@ public sealed class PredictiveEngine : IAsyncDisposable
         var compact = _ai.Provider == AiProviderKind.LocalEngine && !(tier == ModelTier.Strong && _ai.CloudConfigured);
         var request = new AiRequest(PromptBuilder.SystemPromptFor(compact), prompt, model, tier, PromptBuilder.MaxTokensFor(kind, analysis.Complexity, _settings.ResponseLength));
 
-        // A prepared draft for a new or changed inquiry means the published answer is outdated: hide it, so the
-        // next answer appears only on a new F8 (never automatically).
-        if (!reveal && _buffer.RetireRevealed())
-            Timeline.Record(_turnId, TimelineEvent.DraftCancelled, detail: "published answer hidden: new inquiry");
+        // The first draft of a new inquiry (new turn) makes the published answer the previous response: it stays
+        // readable, marked as previous, and the new answer appears only on a new F8 (never automatically). Late words
+        // of the same inquiry (a transcript catching up after F8) keep the published answer on screen; the updated
+        // answer is prepared in the background for the next F8.
+        if (!reveal && _buffer.Revealed is { } shownNow && shownNow.TurnId != _turnId && _buffer.RetireRevealed())
+            Timeline.Record(_turnId, TimelineEvent.DraftCancelled, detail: "published answer moved to previous: new inquiry");
 
         var draft = _buffer.Begin(kind, _turnId, basis, _store.CustomerRevision, model, tier, reveal);
         _lastGenerationStart = _time.GetTimestamp();
@@ -480,6 +484,17 @@ public sealed class PredictiveEngine : IAsyncDisposable
         return draft;
     }
 
+    /// <summary>
+    /// True when the customer clearly speaks Portuguese or Spanish (and no fixed response language is set) but the
+    /// answer is in English. Measured in the 0.5 quality benchmark: 8 of 68 such turns. The second attempt is kept
+    /// whatever its language, so the customer is never left without an answer.
+    /// </summary>
+    private bool IsWrongLanguage(string answer, string basis)
+    {
+        if (!string.IsNullOrWhiteSpace(_settings.ResponseLanguage) && !_settings.ResponseLanguage.Equals("auto", StringComparison.OrdinalIgnoreCase)) return false;
+        return LanguageGuess.Detect(basis) is "pt" or "es" && LanguageGuess.Detect(answer) == "en";
+    }
+
     private async Task RunGenerationAsync(ResponseDraft draft, AiRequest request, string basis)
     {
         var started = Stopwatch.GetTimestamp();
@@ -488,7 +503,7 @@ public sealed class PredictiveEngine : IAsyncDisposable
             var parser = new StreamingResponseParser();
             var firstToken = true;
             var copyChecked = false;
-            var abandonCopy = false;
+            string? abandonReason = null;
             using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(draft.Token);
             try
             {
@@ -504,16 +519,25 @@ public sealed class PredictiveEngine : IAsyncDisposable
                             Timeline.Record(draft.TurnId, TimelineEvent.FirstToken, draft.Id);
                         }
                         var parsedNow = parser.Append(ev.Text);
+                        parsedNow = parsedNow with { Answer = EchoGuard.StripGenericIntro(parsedNow.Answer) };
                         if (!copyChecked && parsedNow.Answer.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 8)
                         {
-                            // Catch a copied format example while it streams, before F8 can show it: abandon the
-                            // attempt (the retry below regenerates once).
+                            // Catch a copied format example, or an English answer to a Portuguese or Spanish turn, while it
+                            // streams, before F8 can show it: abandon the attempt (the retry below regenerates once).
                             copyChecked = true;
-                            if (EchoGuard.IsExampleCopy(parsedNow.Answer, basis))
+                            var copied = EchoGuard.IsExampleCopy(parsedNow.Answer, basis);
+                            if (!copied && attempt == 0 && IsWrongLanguage(parsedNow.Answer, basis))
+                            {
+                                _buffer.Update(draft, parsedNow with { Answer = string.Empty, FollowUp1 = string.Empty, FollowUp2 = string.Empty });
+                                Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "answered in another language (while streaming)");
+                                abandonReason = "Response was in the wrong language; regenerating.";
+                                break;
+                            }
+                            if (copied)
                             {
                                 _buffer.Update(draft, parsedNow with { Answer = string.Empty, FollowUp1 = string.Empty, FollowUp2 = string.Empty });
                                 Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "copied the format example (while streaming)");
-                                if (attempt == 0) { abandonCopy = true; break; }
+                                if (attempt == 0) { abandonReason = "Response copied the format example; regenerating."; break; }
                                 _buffer.Complete(draft, parsedNow with { Answer = string.Empty });
                                 RecordFailure(basis);
                                 return;
@@ -532,14 +556,25 @@ public sealed class PredictiveEngine : IAsyncDisposable
                     }
                 }
 
-                if (abandonCopy)
+                if (abandonReason is not null)
                 {
                     // Leaving the loop closed the stream (the engine stops generating); regenerate once.
-                    Notice?.Invoke("Response copied the format example; regenerating.");
+                    Notice?.Invoke(abandonReason);
                     continue;
                 }
 
                 var parsed = parser.Finish();
+                parsed = parsed with { Answer = EchoGuard.StripGenericIntro(parsed.Answer) };
+                if (parsed.IsValid && attempt == 0 && !draft.Token.IsCancellationRequested &&
+                    EchoGuard.HasInventedAmount(parsed.Answer + " " + parsed.FollowUp1 + " " + parsed.FollowUp2, request.UserPrompt))
+                {
+                    // A price or rate the professional never gave: regenerate once (the second answer is kept, so a
+                    // figure the customer spelled out in words never leaves them without an answer).
+                    _buffer.Update(draft, parsed with { Answer = string.Empty, FollowUp1 = string.Empty, FollowUp2 = string.Empty });
+                    Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "quoted a price that is not in the profile");
+                    Notice?.Invoke("Response quoted a price you never gave; regenerating.");
+                    continue;
+                }
                 if (parsed.IsValid && (EchoGuard.IsEcho(parsed.Answer, basis) || EchoGuard.IsExampleCopy(parsed.Answer, basis)))
                 {
                     // The model repeated the customer's words, or copied the prompt's format example, instead of
@@ -723,6 +758,10 @@ public sealed class PredictiveEngine : IAsyncDisposable
     public static readonly TimeSpan ClearTolerance = TimeSpan.FromMilliseconds(350);
 
     private readonly Dictionary<Speaker, TimeSpan> _audioBoundary = new();
+    private long _generation;
+
+    /// <summary>Conversation generation: 0 at session start, incremented by every Clear conversation.</summary>
+    public long ConversationGeneration => Interlocked.Read(ref _generation);
 
     /// <summary>
     /// "Clear conversation": deletes the transcript, the partial transcription, live and final responses, follow-up
@@ -734,17 +773,18 @@ public sealed class PredictiveEngine : IAsyncDisposable
     /// <para>Returns the highest transcript segment id that existed when the conversation was cleared: views drop
     /// every segment up to it, including change notifications still on their way.</para>
     /// </summary>
-    public Task<long> ClearConversationAsync(IReadOnlyDictionary<Speaker, TimeSpan>? audioBoundary = null)
+    public Task<long> ClearConversationAsync(IReadOnlyDictionary<Speaker, TimeSpan>? audioBoundary = null, long? generation = null)
     {
         var tcs = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
-        if (!_inputs.Writer.TryWrite(new ClearInput(audioBoundary, tcs))) tcs.TrySetResult(ClearConversation(audioBoundary));
+        if (!_inputs.Writer.TryWrite(new ClearInput(audioBoundary, generation, tcs))) tcs.TrySetResult(ClearConversation(audioBoundary, generation));
         return tcs.Task;
     }
 
-    private sealed record ClearInput(IReadOnlyDictionary<Speaker, TimeSpan>? AudioBoundary, TaskCompletionSource<long> Done) : Input;
+    private sealed record ClearInput(IReadOnlyDictionary<Speaker, TimeSpan>? AudioBoundary, long? Generation, TaskCompletionSource<long> Done) : Input;
 
-    private long ClearConversation(IReadOnlyDictionary<Speaker, TimeSpan>? audioBoundary)
+    private long ClearConversation(IReadOnlyDictionary<Speaker, TimeSpan>? audioBoundary, long? generation)
     {
+        Interlocked.Exchange(ref _generation, generation ?? _generation + 1);
         if (audioBoundary is not null)
             foreach (var (speaker, position) in audioBoundary)
                 _audioBoundary[speaker] = position;

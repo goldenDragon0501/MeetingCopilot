@@ -1,0 +1,191 @@
+Call-mode benchmark: Video call · speech auto · model qwen2.5-1.5b-instruct-q4_0.gguf · engine priority normal · F8 1000 ms after the customer stops · 34 turns (2026-12-03 23:42)
+  capture: application loopback of the player; video: player window linked (30 fps)
+
+[tts-en-scn-en01] final transcript 3454 ms after speech end · F8 → first text 12464 ms, complete 30744 ms · transcript complete at F8: False
+   heard:  How much would a simple landing page cost
+   answer: Sure, I can give you an estimate of the cost based on the services you're using now.
+   questions: What specific services are you using currently? | That sounds good, but just to confirm, do you have any particular projects or needs that we should consider as part of this?
+   at F8: last draft (#1) started 674 ms before F8 and was still generating; last transcript revision 178 ms before F8
+[tts-en-scn-en02] final transcript 3147 ms after speech end · F8 → first text 4492 ms, complete 9745 ms · transcript complete at F8: True
+   heard:  Do you work with React
+   answer: Sure, I can give you an estimate of the cost based on the services you're using now.
+   questions: What specific services or features do you need for a simple landing page? | Do you have any specific budget in mind for the landing page?
+   at F8: last draft (#3) started 575 ms before F8 and was still generating; last transcript revision 592 ms before F8
+[tts-en-scn-en03] final transcript 1819 ms after speech end · F8 → first text 3083 ms, complete 11488 ms · transcript complete at F8: True
+   heard:  Can you start next week
+   answer: I think I'd like to start with a simple landing page, but I'm not sure how much it will cost. Could you give me an estimate based on the services I'm currently using?
+   questions: Is there anything else you think I need to consider for this simple project? | Do you have any specific budget in mind for this simple landing page?
+   at F8: F8 not pressed
+[tts-en-scn-en04] final transcript 1615 ms after speech end · F8 → first text 2652 ms, complete 9904 ms · transcript complete at F8: True
+   heard:  Do you do mobile apps too
+   answer: Sure, I can provide an estimate for a simple landing page and discuss the cost based on the services you're currently using.
+   questions: How do you plan on using this landing page? | Do you have any specific requirements or features in mind for the landing page?
+   at F8: last draft (#6) started 711 ms before F8 and was still generating; last transcript revision 299 ms before F8
+[tts-en-scn-en05] final transcript 3150 ms after speech end · F8 → first text 3879 ms, complete 10849 ms · transcript complete at F8: False
+   heard:  What's your hourly rate
+   answer: Sure, I can provide an estimate for a simple landing page and discuss the cost based on the services you're currently using.
+   questions: Do you have any specific features or requirements for the landing page that you'd like to include? | How comfortable are you with the concept of a landing page?
+   at F8: no draft had started before F8
+[tts-en-scn-en06] final transcript 2329 ms after speech end · F8 → first text 4777 ms, complete 11209 ms · transcript complete at F8: True
+   heard:  You hear me okay
+   answer: Sure, I'd be happy to help start your project right away. What's your budget and technology stack? I'll provide you with an estimate based on your current services.
+   questions: How do you envision the landing page? | Do you have any specific requirements or features in mind?
+   at F8: no draft had started before F8
+[tts-en-scn-en07] final transcript 6335 ms after speech end · F8 → first text 5850 ms, complete 17474 ms · transcript complete at F8: False
+   heard:  We're a midsize logistics company, and right now are dispatchers juggle spreadsheets, phone calls, and WhatsApp messages to a sellivers we get in chatik as row Where they can sell orders, a some drivers track data Would you approach something like that
+   answer: I see, so your current processes involve spreadsheets, phone calls, WhatsApp messages, and dispatchers handling incoming chat and deliveries. If I understand correctly, you're looking for a solution that streamlines these operations and integrates with your existing tools.
+   questions: What are your primary goals for this solution? | Do you have any specific requirements or constraints in mind for the integration with your current tools?
+   at F8: last draft (#13) started 2999 ms before F8 and was still generating; last transcript revision 317 ms before F8
+[tts-en-scn-en08] final transcript 6648 ms after speech end · F8 → first text 7078 ms, complete 17596 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month Inerprete hosto file to keep insk Constantly That
+   answer: Sure, I see. So your online store runs on Shopify and you sell about two thousand orders a month. What kind of hosting do you currently use, or would you like it to be?
+   questions: Do you have any specific requirements or expectations for the landing page and mobile app? | How would you like the solution to integrate with your current tools and processes?
+   at F8: F8 not pressed
+[tts-en-scn-en09] final transcript 6734 ms after speech end · F8 → first text 9278 ms, complete 17749 ms · transcript complete at F8: False
+   heard:  Our postgress database slows down badly once a table passes fifty million rows Would you shard it Or is there something better to try first
+   answer: Sure, I see. So your postgress database slows down significantly once a table passes fifty million rows. Would you like to move it to a different database or do you need help optimizing your current setup?
+   questions: What kind of database management tool do you currently use? | Do you have any specific performance requirements or constraints to consider?
+   at F8: last draft (#21) started 3205 ms before F8 and was still generating; last transcript revision 267 ms before F8
+[tts-en-scn-en10] final transcript 2790 ms after speech end · F8 → first text 8396 ms, complete 14665 ms · transcript complete at F8: True
+   heard:  Our pods on Kubernets keep restarting under load Where would you start looking
+   answer: Sure, I see. So your pods on Kubernetes keep restarting under load. Is it under a specific type of load or is it happening consistently?
+   questions: Is there a pattern to the restarts? | Do you have any logs or error messages that could help diagnose the issue?
+   at F8: F8 not pressed
+[tts-en-scn-en11] final transcript 3420 ms after speech end · F8 → first text 7209 ms, complete 11850 ms · transcript complete at F8: False
+   heard:  Should we use GraphQL or REST for our new public API
+   answer: Sure, I see. Should we consider using GraphQL for our current setup?
+   questions: Would you like to explore how GraphQ could improve our current processes? | Do you have any specific use cases or requirements in mind that might benefit from GraphQL?
+   at F8: last draft (#25) started 1883 ms before F8 and was still generating; last transcript revision 236 ms before F8
+[tts-en-scn-en12] final transcript 4603 ms after speech end · F8 → first text 9016 ms, complete 22269 ms · transcript complete at F8: False
+   heard:  We get a lot of five hundred and two errors from our ink's load balancer during deploys Any idea why
+   answer: Sure, I see. So your load balancer is getting a lot of five hundred and two errors. Is there anything specific you can tell me about these errors, such as their pattern or the frequency?
+   questions: What do you think about using a cloud monitoring tool to help diagnose the issues? | What are the most common errors you've seen in the past few weeks, and how often do they occur?
+   at F8: F8 not pressed
+[tts-en-scn-en13] final transcript 4095 ms after speech end · F8 → first text 7196 ms, complete 16178 ms · transcript complete at F8: False
+   heard:  How would you handle authentication for a react native app with a node backend
+   answer: Sure, I see. So you're asking how I would handle authentication for a React application. Is there anything specific about the authentication process or the technology stack you're using?
+   questions: Is there anything specific about the authentication process or the technology stack you're using? | Do you have any examples or documentation for the authentication process in React?
+   at F8: last draft (#33) started 134 ms before F8 and was still generating; last transcript revision 135 ms before F8
+[tts-en-scn-en14] final transcript 6218 ms after speech end · F8 → first text 12677 ms, complete 23827 ms · transcript complete at F8: False
+   heard:  Is Reedy's a good fit for caching our product catalog Or is that overkill
+   answer: 
+   questions: What are the main benefits of Reedy's for caching in this context? | How do you think Reedy's compares to other caching solutions in terms of performance, scalability, and cost?
+   at F8: F8 not pressed
+[tts-en-scn-en15] final transcript 4272 ms after speech end · F8 → first text 6673 ms, complete 16747 ms · transcript complete at F8: False
+   heard:  We want to move our monolith to microservices Is that a good idea for a team of four developers
+   answer: Sure, I see. So you're asking if moving your monolith to a microservices architecture would be a good fit for your needs. What are some of the specific challenges or benefits you're considering?
+   questions: Is there anything specific about the monolith you're currently using that you'd like to mention? | Are there any particular microservices architectures or technologies you're considering that you'd like to discuss?
+   at F8: F8 not pressed
+[tts-en-scn-en16] final transcript 4178 ms after speech end · F8 → first text 10252 ms, complete 19910 ms · transcript complete at F8: False
+   heard:  Our Docker images are almost two gigabytes How can we make them smaller
+   answer: Sure, I see. So your Docker images are almost two gigabytes. Is there anything specific about these images, such as their size or the technology stack they're built with?
+   questions: Out of curiosity, could you elaborate on the size of these images? | Is there anything specific about the technology stack?
+   at F8: F8 not pressed
+[tts-en-scn-en17] final transcript 6225 ms after speech end · F8 → first text 9524 ms, complete 20990 ms · transcript complete at F8: False
+   heard:  We need an IOS app Actually Sorry Android first survivors y Androphon
+   answer: Sure, I see. So you're asking for an IO (Internet of Things) device. Is there anything specific about the device you're looking for, such as its purpose or the technology stack it's built with?
+   questions: Is there anything else you need from day one, or would you consider it a project that could be added later? | Do you have any experience with IoT devices, or would you prefer a more traditional solution?
+   at F8: F8 not pressed
+[tts-en-scn-en18] final transcript 5531 ms after speech end · F8 → first text 10005 ms, complete 18360 ms · transcript complete at F8: False
+   heard:  The budget is around ten thousand Well Maybe closer to fifteen if the scope is right
+   answer: Sure, I see. So you're asking for a budget around. Is there anything specific about the budget, such as the type of project or the timeline?
+   questions: Is there anything specific about the budget, such as the type of project or the timeline? | Do you have any other questions about the budget?
+   at F8: F8 not pressed
+[tts-en-scn-en19] final transcript 6724 ms after speech end · F8 → first text 15092 ms, complete 21342 ms · transcript complete at F8: False
+   heard:  We use MySQL I mean We used to now everything is just
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything specific about the performance or scalability that you're concerned with? | Do you have any experience with other databases like PostgreSQL or MongoDB?
+   at F8: F8 not pressed
+[tts-en-scn-en20] final transcript 4442 ms after speech end · F8 → first text 11537 ms, complete 21295 ms · transcript complete at F8: False
+   heard:  So the problem is that our checkout Let me back up Our payment provider is ripe and Paymus Fale Islandly
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything else about the checkout process you want to mention? | How do you envision the checkout process working with the new database system?
+   at F8: F8 not pressed
+[tts-en-scn-en21] final transcript 6560 ms after speech end · F8 → first text 11260 ms, complete 17063 ms · transcript complete at F8: False
+   heard:  We were thinking about HM Okay Real question is whether you can maintain up avalanche
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything specific you're looking for in terms of features or performance? | Do you have any concerns about the current setup?
+   at F8: F8 not pressed
+[tts-en-scn-en22] final transcript 6035 ms after speech end · F8 → first text 10429 ms, complete 19475 ms · transcript complete at F8: False
+   heard:  We need something that can You know Like Handle the bookings and
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything specific you're looking for in a database solution that might help me understand your needs better? | How would you handle authentication for a React native app with a Node backend?
+   at F8: F8 not pressed
+[tts-en-scn-en23] final transcript 2990 ms after speech end · F8 → first text 12120 ms, complete 21136 ms · transcript complete at F8: True
+   heard:  The dashboard should show the sales and the
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Out of curiosity, what do you think about using MySQL with a caching layer, like Redis or Memcached? | Is there anything else you're missing in your current setup that you'd like to have?
+   at F8: F8 not pressed
+[tts-en-scn-en24] final transcript 3290 ms after speech end · F8 → first text 11679 ms, complete 20873 ms · transcript complete at F8: True
+   heard:  And for the mobile version we were thinking maybe
+   answer: Sure, I see. And for the mobile version we were thinking, we might consider a lightweight framework like React Native or Flutter for a native experience.
+   questions: Is that something you think we could do in the next few weeks? | Or should we explore other options first, like building a hybrid app with HTML/CSS?
+   at F8: last draft (#63) started 258 ms before F8 and was still generating; last transcript revision 259 ms before F8
+[tts-en-scn-en25] final transcript 5631 ms after speech end · F8 → first text 9857 ms, complete 15691 ms · transcript complete at F8: False
+   heard:  Honestly, our budget is tight About five thousand dollars Is an MVP with a mobile app and an admin panel realistic
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything else you'd like to add? | What are your priorities for the database?
+   at F8: last draft (#65) started 3647 ms before F8 and was still generating; last transcript revision 149 ms before F8
+[tts-en-scn-en26] final transcript 4164 ms after speech end · F8 → first text 13742 ms, complete 21223 ms · transcript complete at F8: False
+   heard:  We have an investor demo in six weeks Could we have something working by then
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything else you need to consider before moving to a different database? | How important is the speed of the database to your application's performance?
+   at F8: F8 not pressed
+[tts-en-scn-en27] final transcript 4606 ms after speech end · F8 → first text 11117 ms, complete 18860 ms · transcript complete at F8: False
+   heard:  The last agency we hired missed every deadline How do you make sure that doesn't happen again
+   answer: I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything else you'd like to add or clarify? | How does it affect your timeline with the investor?
+   at F8: F8 not pressed
+[tts-en-scn-en28] final transcript 6092 ms after speech end · F8 → first text 12954 ms, complete 20732 ms · transcript complete at F8: False
+   heard:  We're worried about security We handle patient data How would you deal with that
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything else you'd like to add about your concerns regarding security? | How do you think your current setup compares to alternatives like MongoDB or PostgreSQL for security?
+   at F8: F8 not pressed
+[tts-en-scn-en29] final transcript 3620 ms after speech end · F8 → first text 9098 ms, complete 16191 ms · transcript complete at F8: False
+   heard:  What happens if you get sick or disappear in the middle of the project
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything specific you're looking to improve in MySQL, such as performance or security? | What is your primary concern when it comes to security?
+   at F8: F8 not pressed
+[tts-en-scn-en30] final transcript 4182 ms after speech end · F8 → first text 11216 ms, complete 17840 ms · transcript complete at F8: False
+   heard:  Can you integrate our Erp with Salesforce so sales orders flow automatically
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is uptime or cost the bigger priority for you? | Would you shard your database or is there something better to try first?
+   at F8: F8 not pressed
+[tts-en-scn-en31] final transcript 5018 ms after speech end · F8 → first text 10694 ms, complete 18251 ms · transcript complete at F8: False
+   heard:  We want an AI chot bit that answers customer questions from our documentation How would that work
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything else you're thinking about? | Do you have any specific concerns about the AI solution?
+   at F8: F8 not pressed
+[tts-en-scn-en32] final transcript 3018 ms after speech end · F8 → first text 11530 ms, complete 18683 ms · transcript complete at F8: True
+   heard:  Do you sign NDAs
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Do you want to discuss the potential impact of integrating our ERP with Salesforce on your current workflow? | Is there anything specific you're looking to achieve with the integration?
+   at F8: F8 not pressed
+[tts-en-scn-en33] final transcript 4752 ms after speech end · F8 → first text 9856 ms, complete 17076 ms · transcript complete at F8: False
+   heard:  Right now our support team answers around three hundred emails a day Many are the same questions about delivery times and return, and we like to read that without wikicumers ignore
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Is there anything else you're considering for your project? | Do you have any other questions about the options you're considering?
+   at F8: last draft (#91) started 4250 ms before F8 and was still generating; last transcript revision 349 ms before F8
+[tts-en-scn-en34] final transcript 4395 ms after speech end · F8 → first text 9482 ms, complete 16091 ms · transcript complete at F8: False
+   heard:  If we started in January When would the first version be ready
+   answer: Sure, I see. So your current database is using MySQL. Would you be open to exploring other options, or are you happy with MySQL for now?
+   questions: Out of curiosity, do you handle any confidential data? | Is there anything else you're concerned about with your current setup?
+   at F8: F8 not pressed
+
+Summary
+  speech onset → first customer transcription P50 1243 ms · P90 2011 ms · min 590 · max 3004 (n=34)
+  customer speech end → final transcript   P50 4272 ms · P90 6560 ms · min 1615 · max 6734 (n=34)
+  speech onset → first live AI text        P50 14911 ms · P90 20140 ms · min 4947 · max 25318 (n=12)
+  speech end → first live AI text          P50 10031 ms · P90 13720 ms · min 3656 · max 17882 (n=12) (negative: while the customer was still speaking)
+  speech onset → first useful live sentence P50 15832 ms · P90 26125 ms · min 8338 · max 26226 (n=12)
+  speech end → first useful live sentence  P50 11869 ms · P90 14368 ms · min 6992 · max 23969 (n=12) · ready before the customer stopped: 0/34
+  F8 → publication (final panel shows it)  P50 0 ms · P90 15 ms · min 0 · max 38 (n=34)
+  F8 → first visible answer text          P50 9856 ms · P90 12677 ms · min 2652 · max 15092 (n=34)
+  F8 → complete spoken answer             P50 16191 ms · P90 19477 ms · min 7752 · max 28069 (n=34)
+  F8 → complete with both follow-ups      P50 17749 ms · P90 21342 ms · min 9745 · max 30744 (n=34) (34/34 completed)
+  state at F8                             still generating 32, no draft 2
+  prepared (Ready) 0 · streaming 30 · generated on F8 4 · drafts 94 (2.8 per turn)
+  customer's last words in the transcript at F8   8/34
+  valid published answers (answer + 2 questions)  33/34 · published answers built on an incomplete transcript (meaning changed later) 23
+  CPU (average cores over 864 s): app 1.09 · model engine 2.41 · whole machine 5.96 of 6
+  RAM: app 926 MB peak · model engine 1797 MB

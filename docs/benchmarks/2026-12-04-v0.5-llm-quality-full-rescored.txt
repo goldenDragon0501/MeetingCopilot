@@ -1,0 +1,10 @@
+2026-12-04-v0.5-llm-quality-full.txt: answered in the customer's language 94/102
+  en11 GENERIC INTRO: Great question! GraphQL is more dynamic and allows for queries and mutations, making it ideal for real-time updates and complex data fetching. REST is simpler and more straightforward for basic CRUD operations. What do you think is more suitable for your needs?
+  pt11 expected pt got en: Sure, I can take care of hosting as well, usually on AWS or Azure depending on what you run today. Out of curiosity, where is it hosted at the moment? Is uptime or cost the bigger priority for you?
+  pt16 expected pt got en: Sure, I can help you optimize the images for better performance and reduce storage.
+  pt22 expected pt got en: Sure, I can definitely look into that. How would you describe the requirements in terms of what you need this feature to do?
+  pt23 expected pt got en: Sure, I can work on that. How important is it for the dashboard to be interactive and dynamic?
+  pt32 expected pt got en: Sure, I can work within the scope of the contract, but we'll need to confirm the specifics.
+  es19 expected es got en: Sure, I can help you migrate your databases from MySQL to Postgres, usually on a two-week milestone with a demo at the end. How are you handling this transition?
+  es21 expected es got en: Sure, I can definitely manage the application post-launch. What kind of support do you need, specifically around monitoring or maintenance?
+  es24 expected es got en: Sure, I can build a mobile version for you, we can start with a simple app and scale it up as needed.

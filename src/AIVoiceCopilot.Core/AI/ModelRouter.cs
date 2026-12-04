@@ -24,9 +24,10 @@ public sealed class AiSettings
 
     /// <summary>
     /// Run the local engine at below-normal Windows priority, so speech recognition is never starved while the
-    /// customer talks (0.5 experiment; the default is decided by the call-mode benchmark).
+    /// customer talks. On by default since 0.5: in the same-session benchmark answers completed just as fast and the
+    /// transcript was complete at F8 twice as often.
     /// </summary>
-    public bool EngineBelowNormalPriority { get; set; }
+    public bool EngineBelowNormalPriority { get; set; } = true;
 
     /// <summary>
     /// Optional small draft model for speculative decoding (same tokenizer family, e.g. Qwen2.5 0.5B for Qwen2.5

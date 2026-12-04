@@ -37,6 +37,7 @@ public sealed class MainViewModel : ObservableObject
         _session.Buffer.StateChanged += s => _ui.InvokeAsync(() => BufferState = s, DispatcherPriority.Normal);
         _session.Buffer.RevealedChanged += d => _ui.InvokeAsync(() => ShowDraft(d), DispatcherPriority.Send);
         _session.Buffer.LiveChanged += d => _ui.InvokeAsync(() => ShowLive(d), DispatcherPriority.Normal);
+        _session.Buffer.PreviousChanged += d => _ui.InvokeAsync(() => ShowPrevious(d), DispatcherPriority.Normal);
         _session.AnalysisUpdated += a => _ui.InvokeAsync(() => Analysis = a, DispatcherPriority.Background);
         _session.PausedChanged += p => _ui.InvokeAsync(() =>
         {
@@ -194,7 +195,7 @@ public sealed class MainViewModel : ObservableObject
     private string _followUp2 = string.Empty;
     public string FollowUp2 { get => _followUp2; private set => Set(ref _followUp2, value); }
     private bool _hasResponse;
-    public bool HasResponse { get => _hasResponse; private set { if (Set(ref _hasResponse, value)) CommandManager.InvalidateRequerySuggested(); } }
+    public bool HasResponse { get => _hasResponse; private set { if (Set(ref _hasResponse, value)) { CommandManager.InvalidateRequerySuggested(); OnPropertyChanged(nameof(FinalLabel)); } } }
     private bool _isStreaming;
     public bool IsStreaming { get => _isStreaming; private set => Set(ref _isStreaming, value); }
     private string _responseMeta = string.Empty;
@@ -341,6 +342,22 @@ public sealed class MainViewModel : ObservableObject
         ResponseMeta = $"{kind} · {d.Model}";
     }
 
+    // ---- previous response: the last revealed answer, kept readable after the customer moved to a new inquiry
+
+    private string _previousText = string.Empty;
+    public string PreviousText { get => _previousText; private set => Set(ref _previousText, value); }
+    private bool _hasPrevious;
+    public bool HasPrevious { get => _hasPrevious; private set { if (Set(ref _hasPrevious, value)) OnPropertyChanged(nameof(FinalLabel)); } }
+
+    /// <summary>Caption of the lower panel: the previous answer is clearly marked as not answering the current inquiry.</summary>
+    public string FinalLabel => !HasResponse && HasPrevious ? $"PREVIOUS RESPONSE · press {RevealShortcut} for the answer to the new question" : "FINAL RESPONSE";
+
+    private void ShowPrevious(DraftSnapshot? d)
+    {
+        PreviousText = d?.Answer ?? string.Empty;
+        HasPrevious = PreviousText.Length > 0;
+    }
+
     // ------------------------------------------------------------------ transcript (right): customer speech only
 
     /// <summary>One line per customer sentence; the partial transcription updates the last line in place.</summary>
@@ -442,6 +459,7 @@ public sealed class MainViewModel : ObservableObject
         ShowLive(null);
         Analysis = null;
         DuplicatesBlocked = 0;
+        ShowPrevious(null);
     }
 
     // ------------------------------------------------------------------ bottom bar

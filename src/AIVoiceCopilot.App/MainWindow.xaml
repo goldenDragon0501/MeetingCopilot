@@ -534,13 +534,33 @@
                             </Grid.RowDefinitions>
                             <StackPanel Orientation="Horizontal" Margin="14,8,14,0">
                                 <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
-                                <TextBlock Text="FINAL RESPONSE" Style="{StaticResource Eyebrow}" Foreground="{StaticResource AccentBrush}" Margin="7,0,0,0"/>
+                                <TextBlock Text="{Binding FinalLabel}" Style="{StaticResource Eyebrow}" Foreground="{StaticResource AccentBrush}" Margin="7,0,0,0"
+                                           TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                             <ScrollViewer x:Name="ResponseScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,4,10,10">
                                 <StackPanel>
                                     <TextBlock x:Name="ResponseTextBlock" Text="{Binding ResponseText}" TextWrapping="Wrap" FontSize="{Binding ResponseFontSize}"
                                                LineHeight="{Binding ResponseFontSize, Converter={x:Static vm:LineHeightConverter.Instance}}"
                                                Foreground="{StaticResource TextBrush}" Visibility="{Binding HasResponse, Converter={StaticResource BoolToVis}}"/>
+                                    <!-- Previous response: readable, dimmed, never the answer to the current inquiry -->
+                                    <TextBlock Text="{Binding PreviousText}" TextWrapping="Wrap" FontSize="{Binding ResponseFontSize}" FontStyle="Italic"
+                                               LineHeight="{Binding ResponseFontSize, Converter={x:Static vm:LineHeightConverter.Instance}}"
+                                               Foreground="#8FA3BD">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding HasResponse}" Value="False"/>
+                                                            <Condition Binding="{Binding HasPrevious}" Value="True"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                     <TextBlock Text="{Binding ResponseError}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="13"/>
                                 </StackPanel>
                             </ScrollViewer>
@@ -552,6 +572,9 @@
                                         <Setter Property="Visibility" Value="Visible"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding HasResponse}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasPrevious}" Value="True">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                             </DataTrigger>
                                         </Style.Triggers>

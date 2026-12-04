@@ -1,6 +1,6 @@
 # Benchmarks
 
-The raw outputs of the 0.3.0 measurements, summarised in [DEVELOPMENT_STATUS.md](../../DEVELOPMENT_STATUS.md). The
+The raw outputs of the measurements, summarised in [DEVELOPMENT_STATUS.md](../../DEVELOPMENT_STATUS.md). The
 tool that produced them is `tools/AIVoiceCopilot.LiveBench`.
 
 | File | What it measures |
@@ -17,6 +17,9 @@ tool that produced them is `tools/AIVoiceCopilot.LiveBench`.
 | `2026-12-02-v0.4-llm-*.txt` | 0.4: real inference on the 102 inquiries (en/pt/es), every answer printed. `v03-*` is the v0.3.0 prompt and model; `*-final` are the v0.4 candidates; `*-echo-retest*` are prompt experiments on the 27 echo-prone turns. |
 | `2026-12-02-v0.4-speculative-decoding.txt` | 0.4: A/B with and without the 0.5B draft model. |
 | `2026-12-02-v0.4-e2e-*.txt` | 0.4: real-time end to end on 34 spoken English turns, with the full timeline of every turn and its state at F8. `v030` was produced by the v0.3.0 tag's own code. `-run2` is the second round, after the early-restart fix. |
+| `2026-12-03-v0.5-prompt-order-ab.txt`, `…-grammar-ab.txt` | 0.5: prompt order and answer grammar A/B on the 102 inquiries (interleaved). |
+| `2026-12-03-v0.5-callmode-r1-*.txt`, `…-r2-*.txt` | 0.5: the real app in Text, Voice Call, Audio Only and Video Call on the same 34 spoken turns (`AIVoiceCopilot.exe --bench-callmode`), two rounds, every turn's timeline. `r2-VoiceCall-belownormal` is the same-session engine-priority comparison. `…-prio-*` and `…-mode-text` are the earlier priority runs. |
+| `2026-12-04-v0.5-llm-quality-full.txt` | 0.5: response quality on the 102 inquiries with the final prompt: language, echo, concepts, follow-ups, generic introductions, invented experience or commitments, first sentence and completion time. |
 
 The 0.4 test cases are in `tools/AIVoiceCopilot.LiveBench/LlmScenarios.cs` (102 inquiries). The spoken versions of
 the English ones are made with `scripts/make-scenario-turns.ps1` (see `LiveBench export-scenarios`). To score

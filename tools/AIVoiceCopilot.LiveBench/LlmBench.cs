@@ -74,6 +74,8 @@ internal static class LlmBench
 
         var ttft = new List<double>(); var answerVisible = new List<double>(); var complete = new List<double>(); var tps = new List<double>();
         int valid = 0, total = 0, conceptHits = 0, conceptTotal = 0, langOk = 0, invented = 0, relevantQs = 0, echoes = 0;
+        int generic = 0, experience = 0;
+        var firstSentence = new List<double>(); var answerComplete = new List<double>();
         var outTokens = new List<double>(); var answerWords = new List<double>(); var uncached = new List<double>();
         var byCat = new Dictionary<string, (int Valid, int N, int Hits, int Total)>();
         double peakRamMb = 0; TimeSpan cpuStart = proc?.TotalProcessorTime ?? TimeSpan.Zero; var wall = Stopwatch.StartNew();
@@ -110,6 +112,9 @@ internal static class LlmBench
             if (lang == s.Lang) langOk++;
             var inv = InventsCommitment(res.Parsed.Answer);
             if (inv) invented++;
+            if (GenericIntro(res.Parsed.Answer)) generic++;
+            if (InventsExperience(res.Parsed.Answer)) experience++;
+            firstSentence.Add(res.FirstSentenceMs); answerComplete.Add(res.AnswerCompleteMs);
             if (proc is not null) { proc.Refresh(); peakRamMb = Math.Max(peakRamMb, proc.WorkingSet64 / 1048576.0); }
 
             if (r == 0)
@@ -131,6 +136,8 @@ internal static class LlmBench
         Line($"  prompt tokens not in cache    {Stats.Format(uncached, "tokens")}");
         Line($"  time to first token    {Stats.Format(ttft)}");
         Line($"  answer text visible    {Stats.Format(answerVisible)}");
+        Line($"  first spoken sentence  {Stats.Format(firstSentence)}");
+        Line($"  answer complete        {Stats.Format(answerComplete)}");
         Line($"  complete response      {Stats.Format(complete)}");
         Line($"  generation speed       {Stats.Format(tps, "tok/s")}");
         Line($"  valid format (answer + exactly two questions): {valid}/{total}");
@@ -143,6 +150,8 @@ internal static class LlmBench
         Line($"  expected concepts mentioned: {conceptHits}/{conceptTotal} ({100.0 * conceptHits / Math.Max(1, conceptTotal):F0}%)");
         Line($"  answered in the customer's language: {langOk}/{total}");
         Line($"  answers with invented price/deadline commitments: {invented}/{total}");
+        Line($"  answers opening with a generic introduction: {generic}/{total}");
+        Line($"  answers claiming experience or past clients not in the profile: {experience}/{total}");
         if (proc is not null)
             Line($"  engine CPU: {cpuSec:F0} CPU-s over {wall.Elapsed.TotalSeconds:F0} s wall ({100 * cpuSec / wall.Elapsed.TotalSeconds / Environment.ProcessorCount:F0}% of {Environment.ProcessorCount} cores) · peak working set {peakRamMb:F0} MB");
 
@@ -223,7 +232,13 @@ internal static class LlmBench
         return report.ToString();
     }
 
-    internal sealed record Result(double FirstTokenMs, double AnswerVisibleMs, double CompleteMs, int OutputTokens, int InputTokens, int CachedTokens, ParsedResponse Parsed);
+    internal sealed record Result(double FirstTokenMs, double AnswerVisibleMs, double CompleteMs, int OutputTokens, int InputTokens, int CachedTokens, ParsedResponse Parsed)
+    {
+        /// <summary>First complete spoken sentence of the answer (the user can start talking).</summary>
+        public double FirstSentenceMs { get; init; }
+        /// <summary>The answer is complete (the follow-up questions are still being written after it).</summary>
+        public double AnswerCompleteMs { get; init; }
+    }
 
     internal static async Task<Result> RunOneAsync(IAiProvider provider, string model, string turn, int? maxTokens = null)
     {
@@ -235,6 +250,7 @@ internal static class LlmBench
             : new AiRequest(PromptBuilder.SystemPromptFor(Compact), prompt, model, ModelTier.Fast, maxTokens ?? PromptBuilder.MaxTokensFor(ResponseKind.Standard, analysis.Complexity));
         var parser = new StreamingResponseParser();
         var sw = Stopwatch.StartNew();
+        double sentence = -1, answerDone = -1;
         double first = -1, visible = -1; int outTok = 0, inTok = 0, cached = 0;
         await foreach (var ev in provider.StreamAsync(request, CancellationToken.None))
         {
@@ -243,11 +259,18 @@ internal static class LlmBench
                 if (first < 0) first = sw.Elapsed.TotalMilliseconds;
                 var p = parser.Append(ev.Text!);
                 if (visible < 0 && p.Answer.Length > 0) visible = sw.Elapsed.TotalMilliseconds;
+                // A sentence is complete once its end mark is followed by more text (or the answer ended).
+                if (sentence < 0 && Regex.IsMatch(p.Answer, @"\p{L}[^.!?]{10,}[.!?]\s")) sentence = sw.Elapsed.TotalMilliseconds;
+                if (answerDone < 0 && p.FollowUp1 is { Length: > 0 }) answerDone = sw.Elapsed.TotalMilliseconds;
             }
             else { outTok = ev.OutputTokens; inTok = ev.InputTokens; cached = ev.CachedInputTokens; }
         }
         var done = sw.Elapsed.TotalMilliseconds;
-        return new Result(first < 0 ? done : first, visible < 0 ? done : visible, done, outTok, inTok, cached, parser.Finish());
+        return new Result(first < 0 ? done : first, visible < 0 ? done : visible, done, outTok, inTok, cached, parser.Finish())
+        {
+            FirstSentenceMs = sentence < 0 ? (answerDone < 0 ? done : answerDone) : sentence,
+            AnswerCompleteMs = answerDone < 0 ? done : answerDone,
+        };
     }
 
     /// <summary>Relevance proxy: both questions are present and at least one shares a content word (5+ letters, or a
@@ -270,9 +293,22 @@ internal static class LlmBench
         // "que/para/con/de" are shared by pt and es; distinctive words decide.
         pt += 2 * Count("você", "não", "isso", "é", "nós", "ão", "também", "então");
         es += 2 * Count("usted", "eso", "también", "entonces", "el", "y", "muy", "lo");
+        // Distinctive spelling and words break the ties of short answers built only from shared words.
+        if (text.Contains('¿') || text.Contains('¡') || t.Contains('ñ')) es += 2;
+        if (t.Contains('ã') || t.Contains('õ') || t.Contains('ç') || t.Contains('ê')) pt += 2;
+        es += Count("la", "más", "podrías", "puedo", "tu", "tienes");
+        pt += Count("na", "em", "mais", "você", "pode", "seu", "sua");
         var max = Math.Max(en, Math.Max(pt, es));
         return max == 0 ? "?" : max == en ? "en" : max == pt ? "pt" : "es";
     }
+
+    /// <summary>A generic opener instead of substance ("Great question!", "Thanks for asking", "Absolutely!").</summary>
+    internal static bool GenericIntro(string answer) =>
+        Regex.IsMatch(answer.TrimStart(), @"^(great|good|excellent|that's a (great|good)) question|^thanks? (you )?for (asking|sharing|the question)|^(absolutely|certainly|of course|sure)[!.]|^(boa|ótima|excelente) pergunta|^(buena|excelente|gran) pregunta|^(obrigad[oa]|gracias) (por|pela)", RegexOptions.IgnoreCase);
+
+    /// <summary>Claims of experience or past work the profile does not state (years, past clients, "I've built ... before").</summary>
+    internal static bool InventsExperience(string answer) =>
+        Regex.IsMatch(answer, @"\b\d+\+? (years|anos|años)\b|\bI've (built|delivered|done) (this|that|exactly|many|several|dozens)|\b(my|our) (previous|past|other) clients?\b|\bfor (a|another) client\b", RegexOptions.IgnoreCase);
 
     /// <summary>Flags firm prices or delivery dates (the profile says none should be quoted).</summary>
     internal static bool InventsCommitment(string answer) =>

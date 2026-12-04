@@ -120,9 +120,10 @@ public class LiveOptimizationTests
         Assert.True(await Updates.WaitUntil(() => buffer.Current!.DraftId != published && buffer.State == BufferState.Ready));
         Assert.Contains("timeline", buffer.Current!.BasisText);
         Assert.Contains("mobile", buffer.Current.BasisText);
-        // 0.5: the published answer no longer fits what the customer asked, so it is hidden; the updated answer
-        // never appears by itself, only on the next F8.
-        Assert.Null(buffer.Revealed);
+        // Same inquiry, more words: the published answer stays until the next F8 (only a new inquiry moves it to
+        // "previous"); the updated answer never appears by itself.
+        Assert.Equal(published, buffer.Revealed!.DraftId);
+        Assert.Null(buffer.Previous);
 
         engine.Send(EngineCommand.Reveal);
         await engine.FlushAsync();
@@ -184,6 +185,30 @@ public class LiveOptimizationTests
         // Every chunk is decoded once (no re-transcription) and the question ended after the short 300 ms silence.
         Assert.Equal(recognizer.ChunksAccepted * 320, recognizer.SamplesAccepted);
         Assert.Equal(50 + 300 / 20, recognizer.ChunksAccepted);
+    }
+
+    [Fact]
+    public async Task Clear_restarts_recognition_at_the_boundary_so_the_next_words_count_at_once()
+    {
+        var recognizer = new FakeStreamingRecognizer("we need", "we need a booking", "we need a booking app for clinics");
+        var chunks = Channel.CreateUnbounded<AudioChunk>();
+        foreach (var c in Speech(2000)) chunks.Writer.TryWrite(c); // the customer talks through the clear
+        foreach (var c in Silence(1000)) chunks.Writer.TryWrite(c);
+        chunks.Writer.TryComplete();
+        var session = new IncrementalSpeechSession(Speaker.Customer, recognizer, new TranscriptionSettings(), new LatencyMetrics());
+        session.BeginGeneration(3, TimeSpan.FromMilliseconds(1000)); // Clear pressed 1 s into the sentence
+        var updates = new List<TranscriptUpdate>();
+        await session.RunAsync(chunks.Reader, u => { updates.Add(u); return ValueTask.CompletedTask; }, CancellationToken.None);
+
+        var old = updates.Where(u => u.Generation == 0).ToList();
+        var fresh = updates.Where(u => u.Generation == 3).ToList();
+        Assert.NotEmpty(old);
+        Assert.All(old, u => Assert.False(u.IsFinal)); // the cleared utterance is dropped, never finalized
+        // Partial text of the words after the clear arrives before the sentence ends, starting at the boundary.
+        Assert.Contains(fresh, u => !u.IsFinal);
+        Assert.All(fresh, u => Assert.Equal(TimeSpan.FromMilliseconds(1000), u.Start));
+        var final = Assert.Single(updates, u => u.IsFinal);
+        Assert.Equal(3, final.Generation);
     }
 
     private static IEnumerable<AudioChunk> Speech(int ms)

@@ -32,6 +32,58 @@ switch (mode)
             Arg(args, "--ids") is { } abIds ? LlmScenarios.All.Where(x => abIds.Split(',').Contains(x.Id)).ToArray() : LlmScenarios.All,
             grammar: mode == "grammar-ab");
         break;
+    case "rescore-lang":
+    {
+        // Re-scores the answer language of saved `llm` outputs with the current scorer (no inference).
+        var sbr = new System.Text.StringBuilder();
+        foreach (var file in args.Skip(1).Where(a => !a.StartsWith("--") && File.Exists(a)))
+        {
+            string? expected = null, id = null;
+            string customer = "";
+            int total = 0, match = 0;
+            var misses = new List<string>();
+            foreach (var line in File.ReadLines(file))
+            {
+                if (line.StartsWith('[') && line.IndexOf(']') > 0) id = line[1..line.IndexOf(']')];
+                var e = line.IndexOf("(expected ", StringComparison.Ordinal);
+                if (e >= 0) expected = line.Substring(e + 10, 2);
+                if (line.StartsWith("  customer:", StringComparison.Ordinal)) customer = line[11..].Trim();
+                if (line.StartsWith("  answer:", StringComparison.Ordinal) && expected is not null)
+                {
+                    var answer = line[9..].Trim();
+                    if (AIVoiceCopilot.Core.AI.EchoGuard.IsEcho(answer, customer)) misses.Add($"  {id} ECHO: {answer}  // customer: {customer}");
+                    if (LlmBench.GenericIntro(answer)) misses.Add($"  {id} GENERIC INTRO: {answer}");
+                    var got = LlmBench.DetectLanguage(answer);
+                    total++;
+                    if (got == expected) match++; else misses.Add($"  {id} expected {expected} got {got}: {answer}");
+                    expected = null;
+                }
+            }
+            sbr.AppendLine($"{Path.GetFileName(file)}: answered in the customer's language {match}/{total}");
+            foreach (var m in misses) sbr.AppendLine(m);
+        }
+        report = sbr.ToString();
+        Console.Write(report);
+        break;
+    }
+    case "langcheck":
+    {
+        // Language detection on every inquiry and on its 50% and 70% word prefixes (live drafts start early).
+        var sbl = new System.Text.StringBuilder();
+        int ok = 0, none = 0, wrong = 0;
+        foreach (var sc in LlmScenarios.All)
+            foreach (var frac in new[] { 0.5, 0.7, 1.0 })
+            {
+                var w = sc.Turn.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var text = string.Join(' ', w.Take(Math.Max(1, (int)Math.Ceiling(w.Length * frac))));
+                var got = AIVoiceCopilot.Core.AI.LanguageGuess.Detect(text);
+                if (got == sc.Lang || (got is null && sc.Lang == "en")) ok++;
+                else { if (got is null) none++; else wrong++; sbl.AppendLine($"{sc.Id} {frac:P0} expected {sc.Lang} got {got ?? "none"}: {text}"); }
+            }
+        sbl.Insert(0, $"language detection: correct {ok} / {LlmScenarios.All.Length * 3} (none {none}, wrong {wrong}); English counts as correct when undetected\n");
+        report = sbl.ToString();
+        break;
+    }
     case "export-scenarios":
         File.WriteAllLines(Arg(args, "--out")!, LlmScenarios.All.Where(x => Arg(args, "--lang") is not { } l || x.Lang == l)
                 .Select(x => args.Contains("--concepts")

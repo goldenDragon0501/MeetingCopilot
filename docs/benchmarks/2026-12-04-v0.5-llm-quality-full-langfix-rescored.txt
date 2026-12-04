@@ -1,0 +1,5 @@
+2026-12-04-v0.5-llm-quality-full-langfix.txt: answered in the customer's language 102/102
+  en23 ECHO: Sure, the dashboard should show the sales and the revenue.  // customer: The dashboard should show the sales and the
+  pt22 ECHO: Entendi. Precisa de algo que consiga cuidar dos agendamentos e tal.  // customer: A gente precisa de algo que consiga, tipo, cuidar dos agendamentos e
+  es08 ECHO: Hola, me refiero a que cada tarde alguien exporta archivos CSV para sincronizar el stock y siempre falla. ¿Se podría automatizar?  // customer: Nuestra tienda online está en Shopify y el inventario vive en un sistema de almacén aparte. Cada tarde alguien exporta archivos CSV para sincronizar el stock y siempre falla. ¿Se podría automatizar?
+  es11 GENERIC INTRO: Gracias por la pregunta, ¿nos conviene usar GraphQL o REST para nuestra nueva API pública? ¿Tienes alguna preferencia en cuanto al formato de datos que deseas utilizar?

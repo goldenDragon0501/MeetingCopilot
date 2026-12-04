@@ -1,0 +1,190 @@
+Call-mode benchmark: Text · speech auto · model qwen2.5-1.5b-instruct-q4_0.gguf · engine priority normal · F8 1000 ms after the customer stops · 34 turns (2026-12-04 00:33)
+  capture: none (text posted when the turn's speech ends); video: off
+
+[tts-en-scn-en01] final transcript 9 ms after speech end · F8 → first text 7301 ms, complete 10841 ms · transcript complete at F8: True
+   heard:  How much would a simple landing page cost?
+   answer: Sure, I can give you an estimate based on the complexity and the features you need.
+   questions: How important is the design for you? | Do you have any specific requirements or constraints?
+   at F8: last draft (#1) started 970 ms before F8 and was still generating; last transcript revision 1025 ms before F8
+[tts-en-scn-en02] final transcript 13 ms after speech end · F8 → first text 904 ms, complete 5437 ms · transcript complete at F8: True
+   heard:  Do you work with React?
+   answer: Of course, we do work with React. What specific features or features would you like to include in your landing page?
+   questions: Do you foresee any particular challenges with integrating React with your existing infrastructure? | How important is ease of maintenance and scalability for you?
+   at F8: last draft (#2) started 976 ms before F8 and was still generating; last transcript revision 988 ms before F8
+[tts-en-scn-en03] final transcript 0 ms after speech end · F8 → first text 863 ms, complete 3529 ms · transcript complete at F8: True
+   heard:  Can you start next week?
+   answer: Absolutely, I can start next week. What do you think about the budget and features?
+   questions: Do you have any specific requirements for the landing page? | What kind of audience do you envision for the landing page?
+   at F8: last draft (#3) started 1006 ms before F8 and was still generating; last transcript revision 1007 ms before F8
+[tts-en-scn-en04] final transcript 1 ms after speech end · F8 → first text 278 ms, complete 3702 ms · transcript complete at F8: True
+   heard:  Do you do mobile apps too?
+   answer: Sure, I can do mobile apps too. What specific features or features would you like to include in your app?
+   questions: Is the budget for the app the same as the landing page? | Do you have any specific deadlines or timelines in mind for the app?
+   at F8: last draft (#4) started 1001 ms before F8 and was still generating; last transcript revision 1001 ms before F8
+[tts-en-scn-en05] final transcript 1 ms after speech end · F8 → first text 578 ms, complete 4132 ms · transcript complete at F8: True
+   heard:  What's your hourly rate?
+   answer: Sure, I can give you an estimate based on the complexity and the features you need.
+   questions: What features or features would you like to include in your landing page? | Do you have a specific budget in mind?
+   at F8: last draft (#5) started 1005 ms before F8 and was still generating; last transcript revision 1006 ms before F8
+[tts-en-scn-en06] final transcript 1 ms after speech end · F8 → first text 2004 ms, complete 7328 ms · transcript complete at F8: True
+   heard:  Hi, can you hear me okay?
+   answer: Sure, I can hear you fine. How can I assist you today?
+   questions: Do you have any specific requirements or features in mind for your landing page? | Is there anything specific you're looking to achieve with the landing page?
+   at F8: last draft (#6) started 1022 ms before F8 and was still generating; last transcript revision 1023 ms before F8
+[tts-en-scn-en07] final transcript 1 ms after speech end · F8 → first text 2273 ms, complete 6170 ms · transcript complete at F8: True
+   heard:  We're a mid-size logistics company and right now our dispatchers juggle spreadsheets, phone calls and WhatsApp messages to assign deliveries, which is getting chaotic as we grow. We'd like a single web app where they can see all orders, assign drivers and track status. How would you approach something like that?
+   answer: Absolutely, I can approach this from the backend. What specific features do you think would be important for your app?
+   questions: What do you think about integrating real-time notifications for status updates? | How important is it for the app to have a user-friendly interface with customizable dashboards?
+   at F8: last draft (#7) started 1010 ms before F8 and was still generating; last transcript revision 1012 ms before F8
+[tts-en-scn-en08] final transcript 2 ms after speech end · F8 → first text 3276 ms, complete 7107 ms · transcript complete at F8: True
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that for you. What specific features do you think would be important for your store's inventory management?
+   questions: How about integrating with your existing warehouse system to sync inventory updates automatically? | Do you need real-time updates or just periodic syncs?
+   at F8: last draft (#8) started 1027 ms before F8 and was still generating; last transcript revision 1028 ms before F8
+[tts-en-scn-en09] final transcript 1 ms after speech end · F8 → first text 4460 ms, complete 7730 ms · transcript complete at F8: True
+   heard:  Our Postgres database slows down badly once a table passes fifty million rows. Would you shard it, or is there something better to try first?
+   answer: Sure, I can handle that for you. What specific features do you think would be important for your Postgres database's performance?
+   questions: What's your current bottleneck? | What's the expected growth rate for the table?
+   at F8: last draft (#9) started 1015 ms before F8 and was still generating; last transcript revision 1016 ms before F8
+[tts-en-scn-en10] final transcript 0 ms after speech end · F8 → first text 4297 ms, complete 8594 ms · transcript complete at F8: True
+   heard:  Our pods on Kubernetes keep restarting under load. Where would you start looking?
+   answer: Sure, I can approach this from the Kubernetes layer. What specific features do you think would be important for your pods to handle load effectively?
+   questions: What do you need to monitor or log in real time? | Would you like to set up automatic scaling based on CPU or memory usage?
+   at F8: last draft (#10) started 1020 ms before F8 and was still generating; last transcript revision 1021 ms before F8
+[tts-en-scn-en11] final transcript 1 ms after speech end · F8 → first text 8513 ms, complete 17581 ms · transcript complete at F8: True
+   heard:  Should we use GraphQL or REST for our new public API?
+   answer: Sure, I can approach this from the GraphQL perspective. What specific features do you think would be important for your public API?
+   questions: Is it more critical to have real-time updates or scalability? | What kind of queries do you expect the API to handle, such as authentication, user data, or product information?
+   at F8: last draft (#11) started 1002 ms before F8 and was still generating; last transcript revision 1003 ms before F8
+[tts-en-scn-en12] final transcript 3 ms after speech end · F8 → first text 8580 ms, complete 17911 ms · transcript complete at F8: True
+   heard:  We get a lot of 502 errors from our Nginx load balancer during deploys. Any idea why?
+   answer: Sure, I can help you investigate the Nginx errors. What specific features would you like to include in your deployment process to address this issue?
+   questions: Do you have any monitoring tools in place already? | What kind of alerts or logs do you typically see when an error occurs?
+   at F8: last draft (#12) started 1028 ms before F8 and was still generating; last transcript revision 1036 ms before F8
+[tts-en-scn-en13] final transcript 1 ms after speech end · F8 → first text 6577 ms, complete 12655 ms · transcript complete at F8: True
+   heard:  How would you handle authentication for a React Native app with a Node backend?
+   answer: I'd recommend implementing JWT (JSON Web Tokens) for authentication. It's lightweight and widely used.
+   questions: Is that something you've considered for your Node backend? | What are your plans for managing user sessions and tokens?
+   at F8: last draft (#13) started 1021 ms before F8 and was still generating; last transcript revision 1023 ms before F8
+[tts-en-scn-en14] final transcript 1 ms after speech end · F8 → first text 8554 ms, complete 29508 ms · transcript complete at F8: True
+   heard:  Is Redis a good fit for caching our product catalog, or is that overkill?
+   answer: Out of curiosity, do you think Redis would suffice for caching our product catalog?
+   questions: What are some key performance indicators (KPIs) you'd like to consider for our caching strategy? | How would you like to handle expiration times and data retention policies for your caching needs?
+   at F8: last draft (#14) started 1067 ms before F8 and was still generating; last transcript revision 1067 ms before F8
+[tts-en-scn-en15] final transcript 6 ms after speech end · F8 → first text 10990 ms, complete 22520 ms · transcript complete at F8: True
+   heard:  We want to move our monolith to microservices. Is that a good idea for a team of four developers?
+   answer: Sure, moving a monolith to microservices can be a good idea for a team of four developers. What specific challenges have you faced with the monolith so far?
+   questions: What are the potential benefits and drawbacks of microservices for a team of four developers? | Do you foresee any particular issues or roadblocks that could arise during the transition?
+   at F8: last draft (#15) started 1032 ms before F8 and was still generating; last transcript revision 1033 ms before F8
+[tts-en-scn-en16] final transcript 1 ms after speech end · F8 → first text 9154 ms, complete 28597 ms · transcript complete at F8: True
+   heard:  Our Docker images are almost two gigabytes. How can we make them smaller?
+   answer: Sure, I understand. Making Docker images smaller can be challenging. One approach is to optimize the images and reduce their size before deployment. We could also consider using smaller image formats or container formats that are more efficient. Out of curiosity, how do you currently handle image size optimization in your development process?
+   questions: Is there a specific tool or technique you've found useful for managing Docker image sizes? | Have you considered using container optimization tools or techniques?
+   at F8: last draft (#16) started 1049 ms before F8 and was still generating; last transcript revision 1050 ms before F8
+[tts-en-scn-en17] final transcript 1 ms after speech end · F8 → first text 10537 ms, complete 25830 ms · transcript complete at F8: True
+   heard:  We need an iOS app. Actually, no, sorry, Android first, most of our drivers use Android phones.
+   answer: Sure, I understand. Android is the first step for most of our drivers. Is there anything specific you want to include in the app to cater to this audience?
+   questions: Is there anything specific you want to include in the app to cater to this audience? | What do you think about using Android first, most of our drivers use Android phones. – Is there anything specific you want to…?
+   at F8: last draft (#17) started 1051 ms before F8 and was still generating; last transcript revision 1052 ms before F8
+[tts-en-scn-en18] final transcript 1 ms after speech end · F8 → first text 10795 ms, complete 22366 ms · transcript complete at F8: True
+   heard:  The budget is around ten thousand, well, maybe closer to fifteen if the scope is right.
+   answer: Sure, I understand. A budget of around ten to fifteen thousand is reasonable. Is the scope of the project large enough that it could benefit from the additional cost?
+   questions: Out of curiosity, do you think we could scale up the budget if the scope is larger? | How do you envision the scope of the project?
+   at F8: last draft (#18) started 1052 ms before F8 and was still generating; last transcript revision 1059 ms before F8
+[tts-en-scn-en19] final transcript 2 ms after speech end · F8 → first text 15349 ms, complete 23299 ms · transcript complete at F8: True
+   heard:  We use MySQL, I mean, we used to, now everything is on Postgres.
+   answer: Out of curiosity, how are you handling the transition from MySQL to Postgres?
+   questions: Is there anything specific about the data migration or schema changes that you're concerned about? | How do you manage the data consistency and data loss during the transition?
+   at F8: last draft (#19) started 1009 ms before F8 and was still generating; last transcript revision 1011 ms before F8
+[tts-en-scn-en20] final transcript 3 ms after speech end · F8 → first text 12349 ms, complete 23327 ms · transcript complete at F8: True
+   heard:  So the problem is that our checkout, wait, let me back up. Our payment provider is Stripe and some payments fail silently. Can you look into that?
+   answer: Sure, I understand. Stripe is a popular payment provider, and silent failures can be frustrating. Can you tell me a bit more about the specific issues you're encountering?
+   questions: Is there anything particular you're trying to do with Stripe that could be causing these issues? | Have you encountered any errors or messages related to these issues?
+   at F8: last draft (#20) started 1012 ms before F8 and was still generating; last transcript revision 1013 ms before F8
+[tts-en-scn-en21] final transcript 3 ms after speech end · F8 → first text 13698 ms, complete 22770 ms · transcript complete at F8: True
+   heard:  We were thinking about, hmm, okay, the real question is whether you can maintain the app after launch.
+   answer: Out of curiosity, how are you handling the transition from MySQL to Postgres?
+   questions: Is there anything specific you want to include in the app to cater to this audience? | What are your requirements for the app's functionality and user experience?
+   at F8: last draft (#21) started 1007 ms before F8 and was still generating; last transcript revision 1012 ms before F8
+[tts-en-scn-en22] final transcript 1 ms after speech end · F8 → first text 12349 ms, complete 21492 ms · transcript complete at F8: True
+   heard:  We need something that can, you know, like, handle the bookings and
+   answer: Sure, I understand. Booking management is a critical task. How about a booking management solution that integrates with your existing systems seamlessly?
+   questions: Is it important to have a booking management solution that integrates with your existing systems seamlessly? | Would you prefer a solution that can handle bulk bookings or is it a one-on-one process?
+   at F8: last draft (#22) started 1012 ms before F8 and was still generating; last transcript revision 1013 ms before F8
+[tts-en-scn-en23] final transcript 3 ms after speech end · F8 → first text 10167 ms, complete 23833 ms · transcript complete at F8: True
+   heard:  The dashboard should show the sales and the
+   answer: Sure, I understand. A dashboard that shows sales data would be very useful. How about we start with a simple dashboard that only shows sales figures, and then see how that works before adding other features?
+   questions: Is there anything else you think we might want to include on the dashboard? | Do you foresee any specific data that would be particularly useful for tracking or reporting?
+   at F8: last draft (#23) started 1024 ms before F8 and was still generating; last transcript revision 1025 ms before F8
+[tts-en-scn-en24] final transcript 2 ms after speech end · F8 → first text 9449 ms, complete 24819 ms · transcript complete at F8: True
+   heard:  And for the mobile version we were thinking maybe
+   answer: Sure, I understand. Mobile versions are important too. How about we start with a simple mobile app that only includes the core functionalities, like login, dashboard, and booking management, and then see how that works before adding more features?
+   questions: What are the specific features you're planning to add to the mobile app? | How would you handle user authentication in a mobile app with a backend that uses Node.js and a database like MySQL or Postgres?
+   at F8: last draft (#24) started 999 ms before F8 and was still generating; last transcript revision 1009 ms before F8
+[tts-en-scn-en25] final transcript 1 ms after speech end · F8 → first text 10171 ms, complete 28399 ms · transcript complete at F8: True
+   heard:  Honestly our budget is tight, about five thousand dollars. Is an MVP with a mobile app and an admin panel realistic?
+   answer: Sure, I understand. An MVP with a mobile app and an admin panel would be realistic, but it might be challenging to maintain a budget of five thousand dollars. Would you consider a smaller project that only includes a few key features, such as a simple landing page and a mobile app that only supports the_login,dashboard,bookingmanagement?
+   questions: Out of curiosity, how are you handling the transition from MySQL to Postgres? | Is there any specific feature or functionality that you need that you've overlooked or forgotten about?
+   at F8: last draft (#25) started 1000 ms before F8 and was still generating; last transcript revision 1001 ms before F8
+[tts-en-scn-en26] final transcript 1 ms after speech end · F8 → first text 15429 ms, complete 25449 ms · transcript complete at F8: True
+   heard:  We have an investor demo in six weeks. Could we have something working by then?
+   answer: Absolutely, I can definitely work on a project that is ready for an investor demo in six weeks. Let me outline a plan for the timeline and scope.
+   questions: Out of curiosity, how important is the functionality in the mobile app for the investor's experience? | How would you handle the integration with the existing Shopify and Stripe systems?
+   at F8: last draft (#26) started 1036 ms before F8 and was still generating; last transcript revision 1037 ms before F8
+[tts-en-scn-en27] final transcript 1 ms after speech end · F8 → first text 9449 ms, complete 26523 ms · transcript complete at F8: True
+   heard:  The last agency we hired missed every deadline. How do you make sure that doesn't happen again?
+   answer: Sure, I understand. Ensuring that a project stays on schedule is crucial. How about we start by setting clear project milestones and regular check-ins with our team to ensure we're on track? Also, having a robust project management tool and clear communication channels will help us stay organized. Let's make sure we're set up for success.
+   questions: Out of curiosity, do you have any specific project management tools or systems you prefer for managing your projects? | How do you handle unexpected delays or challenges in a project?
+   at F8: last draft (#27) started 1007 ms before F8 and was still generating; last transcript revision 1009 ms before F8
+[tts-en-scn-en28] final transcript 1 ms after speech end · F8 → first text 15495 ms, complete 30832 ms · transcript complete at F8: True
+   heard:  We're worried about security, we handle patient data. How would you deal with that?
+   answer: Sure, I understand. Handling patient data is a critical concern. We can implement strict security measures to protect their data. We can use encryption for data in transit and at rest, and ensure that access is only granted to authorized personnel. We'll also conduct regular security audits and updates to maintain the highest levels of security.
+   questions: How about we prioritize security in our project timeline and budget? | Do you have any specific security protocols or tools in mind?
+   at F8: last draft (#28) started 998 ms before F8 and was still generating; last transcript revision 999 ms before F8
+[tts-en-scn-en29] final transcript 1 ms after speech end · F8 → first text 14002 ms, complete 38243 ms · transcript complete at F8: True
+   heard:  What happens if you get sick or disappear in the middle of the project?
+   answer: Sure, I understand. Getting sick or disappearing in the middle of the project could be disruptive to the project. How about we start by setting clear project milestones and regular check-ins with our team to ensure we're on track? Also, having a robust project management tool and clear communication channels will help us stay organized. Let'smakesurewe'resetupforsuccess.
+   questions: Is there anything specific you need to do if you're not available for a particular milestone or task? | What happens if the project scope changes mid-project?
+   at F8: last draft (#29) started 999 ms before F8 and was still generating; last transcript revision 1000 ms before F8
+[tts-en-scn-en30] final transcript 1 ms after speech end · F8 → first text 13167 ms, complete 32745 ms · transcript complete at F8: True
+   heard:  Can you integrate our ERP with Salesforce so sales orders flow automatically?
+   answer: Absolutely, I can integrate your ERP with Salesforce so sales orders flow automatically. How about we start by setting up the integration and then we can discuss the timeline and scope for the project. Let me know if you have any additional details or requirements.
+   questions: Out of curiosity, do you have any preferences for the integration process or timeline? | Is there a specific Salesforce version or integration process you prefer?
+   at F8: last draft (#30) started 1007 ms before F8 and was still generating; last transcript revision 1009 ms before F8
+[tts-en-scn-en31] final transcript 4 ms after speech end · F8 → first text 12460 ms, complete 28507 ms · transcript complete at F8: True
+   heard:  We want an AI chatbot that answers customer questions from our documentation. How would that work?
+   answer: Sure, I understand. Integrating an AI chatbot that answers customer questions from your documentation could streamline your customer support process. How about we start by setting up the integration and then we can discuss the timeline and scope for the project. Let me know if you have any additional details or requirements.
+   questions: Do you have any specific features or functionalities in mind for the chatbot? | What are the expected usage patterns for the chatbot?
+   at F8: last draft (#31) started 1018 ms before F8 and was still generating; last transcript revision 1019 ms before F8
+[tts-en-scn-en32] final transcript 1 ms after speech end · F8 → first text 11846 ms, complete 30867 ms · transcript complete at F8: True
+   heard:  Do you sign NDAs?
+   answer: Sure, I understand. Signing NDAs is a common practice to protect sensitive information. How about we start by discussing the specifics of the project, including what information will be included in the NDA and what confidentiality obligations the parties will agree upon? Let me know if you have any additional details or concerns.
+   questions: How about we start by discussing the specifics of the project, including what information will be included in the NDA and what confidentiality...? | How about we start by discussing the specifics of the project, including what information will be included in the NDA and what confidentiality...?
+   at F8: last draft (#32) started 1001 ms before F8 and was still generating; last transcript revision 1001 ms before F8
+[tts-en-scn-en33] final transcript 1 ms after speech end · F8 → first text 13237 ms, complete 35945 ms · transcript complete at F8: True
+   heard:  Right now our support team answers around three hundred emails a day, many are the same questions about delivery times and returns, and we'd like to reduce that load without making customers feel ignored. What would you suggest?
+   answer: Sure, I understand. Reducing the volume of support emails without making customers feel ignored could be challenging, but there are several strategies we could implement. One approach would be to streamline our workflow and automate routine tasks to free up more time for personalized support. We could also introduce a priority queue system where urgent or疑难问题的客户得到优先处理，而更普通的问题则被标记为次优先级。此外，利用AI和自动化工具来处理常见问题和重复性任务，也可以显著提高效率。请告诉我，你对这些想法的反馈和建议？
+   questions: Is there anything else we should consider for improving our support process? | Do you have any specific concerns or requirements regarding this solution?
+   at F8: last draft (#33) started 1096 ms before F8 and was still generating; last transcript revision 1098 ms before F8
+[tts-en-scn-en34] final transcript 4 ms after speech end · F8 → first text 15393 ms, complete 26732 ms · transcript complete at F8: True
+   heard:  If we started in January, when would the first version be ready?
+   answer: Absolutely, we can start the project in January. How about we discuss the timeline for the first version? Let me know if you have any additional details or requirements.
+   questions: How would we handle the cost of implementing the AI chatbot? | Do you have any specific requirements for the interface or the integration with your documentation?
+   at F8: last draft (#34) started 1012 ms before F8 and was still generating; last transcript revision 1013 ms before F8
+
+Summary
+  speech onset → first customer transcription P50 5162 ms · P90 11107 ms · min 1217 · max 19863 (n=34) (Text: the message is posted when the speech would end)
+  speech onset → first live AI text        P50 16459 ms · P90 22662 ms · min 2560 · max 28458 (n=34)
+  speech end → first live AI text          P50 10460 ms · P90 16362 ms · min 1280 · max 16495 (n=34) (negative: while the customer was still speaking)
+  speech onset → first useful live sentence P50 18305 ms · P90 29054 ms · min 3147 · max 35320 (n=34)
+  speech end → first useful live sentence  P50 12384 ms · P90 19632 ms · min 1867 · max 30559 (n=34) · ready before the customer stopped: 0/34
+  F8 → publication (final panel shows it)  P50 0 ms · P90 10 ms · min 0 · max 38 (n=34)
+  F8 → first visible answer text          P50 9449 ms · P90 15349 ms · min 278 · max 15495 (n=34)
+  F8 → complete spoken answer             P50 20200 ms · P90 29207 ms · min 2695 · max 36492 (n=34)
+  F8 → complete with both follow-ups      P50 22770 ms · P90 30867 ms · min 3529 · max 38243 (n=34) (34/34 completed)
+  state at F8                             still generating 34
+  prepared (Ready) 0 · streaming 34 · generated on F8 0 · drafts 34 (1.0 per turn)
+  customer's last words in the transcript at F8   34/34
+  valid published answers (answer + 2 questions)  34/34 · published answers built on an incomplete transcript (meaning changed later) 0
+  CPU (average cores over 959 s): app 0.08 · model engine 2.02 · whole machine 5.33 of 6
+  RAM: app 164 MB peak · model engine 1938 MB
