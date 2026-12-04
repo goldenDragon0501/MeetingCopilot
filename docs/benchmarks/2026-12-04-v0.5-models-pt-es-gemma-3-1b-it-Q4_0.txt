@@ -1,0 +1,206 @@
+LLM benchmark: model=gemma-3-1b-it-Q4_0 server=http://127.0.0.1:18732/v1/ repeats=1 (2026-12-04 05:43)
+warm-up (cold cache): first token 7783 ms, complete 12038 ms, prompt tokens 759, cached 0
+
+[pt07] first token 1617 ms · answer visible 1617 ms · complete 7504 ms · 61 tokens · prompt 837 (cached 696)
+  valid=True language=en (expected pt) concepts=0/2 invented-commitment=False
+  customer: A gente é uma transportadora de médio porte e hoje os despachantes usam planilha, telefone e WhatsApp pra distribuir as entregas, e isso está virando uma bagunça. Queremos um sistema web onde eles vejam todos os pedidos, escolham o motorista e acompanhem o status. Como você faria isso?
+  answer:   "That’s a really challenging situation, isn’t it?
+  q1:       Out of curiosity, what’s the biggest pain point you’re experiencing with the current process?
+  q2:       Are you looking for a way to centralize all the information, or just a more efficient way to manage the deliveries?
+
+[pt08] first token 1016 ms · answer visible 1016 ms · complete 6819 ms · 50 tokens · prompt 811 (cached 743)
+  valid=True language=en (expected pt) concepts=1/2 invented-commitment=False
+  customer: Nossa loja virtual roda na Nuvemshop e o estoque fica num ERP separado. Todo fim de dia alguém exporta planilhas pra atualizar o estoque e sempre dá erro. Dá pra automatizar isso?
+  answer:   "Que legal! Automating that process would be a huge time saver.
+  q1:       Out of curiosity, how often do you typically export those spreadsheets?
+  q2:       Would you prefer a specific format for the data, or a more flexible one for future updates?
+
+[pt09] first token 629 ms · answer visible 629 ms · complete 7877 ms · 61 tokens · prompt 800 (cached 743)
+  valid=True language=en (expected pt) concepts=0/2 invented-commitment=False
+  customer: Nosso banco Postgres fica muito lento quando a tabela passa de cinquenta milhões de linhas. Você faria sharding ou tem algo melhor pra tentar antes?
+  answer:   "That’s a significant bottleneck, right?
+  q1:       Out of curiosity, what’s the impact of the slow queries on the business?
+  q2:       How long have you been experiencing this issue, and what’s the downtime you’re seeing now, if any, before you start looking at solutions?
+
+[pt10] first token 460 ms · answer visible 460 ms · complete 2741 ms · 52 tokens · prompt 790 (cached 743)
+  valid=True language=en (expected pt) concepts=1/2 invented-commitment=False
+  customer: Os pods no Kubernetes ficam reiniciando quando o tráfego aumenta. Por onde você começaria?
+  answer:   "So, how quickly do you need to address this issue?"
+  q1:       Out of curiosity, what’s the expected impact on performance if the pods keep restarting?
+  q2:       Is there a specific metric you’re tracking for this, like latency or error rate?
+
+[pt11] first token 558 ms · answer visible 558 ms · complete 3508 ms · 45 tokens · prompt 783 (cached 743)
+  valid=True language=en (expected pt) concepts=0/1 invented-commitment=False
+  customer: Vale mais a pena usar GraphQL ou REST na nossa API pública nova?
+  answer:   "Out of curiosity, which approach do you think would be more beneficial for your users?"
+  q1:       Is there a specific performance metric you’re aiming for with each?
+  q2:       Should we prioritize ease of use or scalability initially?
+
+[pt12] first token 443 ms · answer visible 443 ms · complete 6610 ms · 57 tokens · prompt 787 (cached 743)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Como você faria a autenticação de um app em React Native com backend em Node?
+  answer:   "Primeiramente, precisamos entender como a autenticação será implementada.
+  q1:       Out of curiosity, what kind of authentication method are you considering?
+  q2:       How would you like to handle user login and logout, and what security measures are crucial for your app, like data encryption, do?
+
+[pt13] first token 403 ms · answer visible 403 ms · complete 7340 ms · 65 tokens · prompt 784 (cached 743)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: O Redis serve pra fazer cache do catálogo de produtos ou é exagero?
+  answer:   "Que tal a gente ver como a Redis pode otimizar o catálogo de produtos?
+  q1:       Out of curiosity, what kind of data volume do you anticipate for the catalog?
+  q2:       Would you like to know more about how much storage we’re talking about, or just a general idea of the scale of theカタログ?
+
+[pt14] first token 535 ms · answer visible 535 ms · complete 6889 ms · 62 tokens · prompt 790 (cached 743)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Queremos sair do monolito pra microsserviços. Faz sentido pra um time de quatro devs?
+  answer:   "Então, a ideia é migrar do monolito para microsserviços, certo?
+  q1:       Out of curiosity, what’s the biggest bottleneck you’re currently facing with your current architecture?
+  q2:       How quickly do you need to scale up and down, and what’s the expected peak load?
+
+[pt15] first token 542 ms · answer visible 542 ms · complete 4544 ms · 65 tokens · prompt 791 (cached 743)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Precisamos integrar o ERP com a loja virtual pra sincronizar o estoque automaticamente. Você já fez algo parecido?
+  answer:   "Sim, já fiz integrações similares com outros sistemas, mas a sincronização automática do estoque é um desafio novo para nós.
+  q1:       Out of curiosity, how frequently do you need this synchronization?
+  q2:       Is there a specific time of day or a certain type of data that’s crucial for the synchronization to work reliably?
+
+[pt16] first token 603 ms · answer visible 603 ms · complete 6004 ms · 50 tokens · prompt 786 (cached 743)
+  valid=True language=pt (expected pt) concepts=0/2 invented-commitment=False
+  customer: Nossas imagens Docker têm quase dois gigas. Como dá pra diminuir?
+  answer:   "Que bom que você está preocupado com o espaço em disco!
+  q1:       Out of curiosity, what’s the primary use case for these images?
+  q2:       Could you tell me more about how you’re currently managing the storage of those images?
+
+[pt30] first token 821 ms · answer visible 821 ms · complete 2339 ms · 25 tokens · prompt 786 (cached 743)
+  valid=True language=? (expected pt) concepts=2/2 invented-commitment=False
+  customer: Dá pra integrar nosso ERP com o Salesforce pra que os pedidos entrem automaticamente?
+  answer:   Sim, claro!
+  q1:       How are you integrating Salesforce com o ERP hoje?
+  q2:       Quais são os principais desafios na integração?
+
+[pt31] first token 550 ms · answer visible 550 ms · complete 7613 ms · 52 tokens · prompt 790 (cached 743)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Queremos um chatbot com IA que responda dúvidas dos clientes usando nossa documentação. Como funcionaria?
+  answer:   Entendemos. Como funcionaria isso?
+  q1:       "Onde a documentação está disponível para consulta inicial?
+  q2:       Qual a melhor forma de integrar o chatbot com a documentação, para garantir a precisão das respostas, e como o chatbot deve ser?
+
+[pt33] first token 1122 ms · answer visible 1122 ms · complete 4779 ms · 56 tokens · prompt 812 (cached 743)
+  valid=True language=en (expected pt) concepts=0/2 invented-commitment=False
+  customer: Hoje nosso time de suporte responde umas trezentas mensagens por dia, a maioria sobre prazo de entrega e troca, e queremos diminuir isso sem o cliente se sentir abandonado. O que você sugere?
+  answer:   "That’s a significant amount of support requests – it’s definitely a challenge!
+  q1:       Out of curiosity, what’s the typical timeframe for resolving these issues?
+  q2:       Would you prefer a proactive approach, or do you need more detailed information before we can offer solutions?
+
+[es07] first token 1598 ms · answer visible 1598 ms · complete 5389 ms · 39 tokens · prompt 831 (cached 700)
+  valid=True language=es (expected es) concepts=0/2 invented-commitment=False
+  customer: Somos una empresa de logística mediana y ahora mismo los despachadores usan hojas de cálculo, llamadas y WhatsApp para asignar las entregas, y se está volviendo un caos. Queremos una aplicación web donde vean todos los pedidos, asignen conductores y sigan el estado. ¿Cómo lo plantearías?
+  answer:   "¡Qué interesante!
+  q1:       ¿Cómo lo plantearías, concretamente, para que la gente pueda entenderlo?
+  q2:       ¿Qué tipo de información necesitan ver para empezar a usarlo?
+
+[es08] first token 740 ms · answer visible 740 ms · complete 3386 ms · 42 tokens · prompt 811 (cached 743)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nuestra tienda online está en Shopify y el inventario vive en un sistema de almacén aparte. Cada tarde alguien exporta archivos CSV para sincronizar el stock y siempre falla. ¿Se podría automatizar?
+  answer:   "¡Qué interesante!
+  q1:       ¿Qué tipo de archivos CSV usas para sincronizar el stock?
+  q2:       ¿Qué tan crítico es el tiempo de sincronización, y qué tan rápido necesitas que esto funcione?
+
+[es09] first token 1089 ms · answer visible 1089 ms · complete 6120 ms · 54 tokens · prompt 804 (cached 745)
+  valid=True language=es (expected es) concepts=0/2 invented-commitment=False
+  customer: Nuestra base de datos Postgres se vuelve muy lenta cuando una tabla pasa de cincuenta millones de filas. ¿Harías sharding o hay algo mejor que probar antes?
+  answer:   "¡Ah, eso es un problema común!
+  q1:       Out of curiosity, what’s the impact on your application?
+  q2:       Would you like to see how we could optimize the database performance before implementing sharding, or would you prefer to start with a初步分析?
+
+[es10] first token 1068 ms · answer visible 1068 ms · complete 16329 ms · 46 tokens · prompt 788 (cached 743)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Los pods en Kubernetes se reinician cuando sube la carga. ¿Por dónde empezarías?
+  answer:   "¡Claro! ¿Qué tipo de reinicio quieres?
+  q1:       ¿Necesitas un reinicio más frecuente o solo una vez al día?
+  q2:       ¿Qué tan crítico es el reinicio en la estabilidad de la aplicación?
+
+[es11] first token 964 ms · answer visible 964 ms · complete 14588 ms · 56 tokens · prompt 781 (cached 743)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿Nos conviene GraphQL o REST para nuestra nueva API pública?
+  answer:   "¡Claro! Para entender mejor, ¿qué significa 'conviene' en este contexto?
+  q1:       ¿Qué tipo de datos quieres que la API expanda y cómo quieres que los interactúen?
+  q2:       ¿Qué tan importante es la velocidad de respuesta para tu aplicación?
+
+[es12] first token 1269 ms · answer visible 1269 ms · complete 10899 ms · 59 tokens · prompt 787 (cached 744)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: ¿Cómo manejarías la autenticación de una app en React Native con backend en Node?
+  answer:   Necesitaría confirmar si la autenticación se debe realizar en el backend, o en el frontend, para que la app funcione correctamente.
+  q1:       Out of curiosity, would you prefer a JWT or a refresh token for the authentication?
+  q2:       ¿Qué tipo de seguridad se requiere para la autenticación?
+
+[es13] first token 1412 ms · answer visible 1412 ms · complete 11897 ms · 48 tokens · prompt 783 (cached 744)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: ¿Redis sirve para cachear el catálogo de productos o es demasiado?
+  answer:   "Redis sirve para almacenar datos de catálogo de productos, ¿verdad?
+  q1:       ¿Qué tipo de datos quieres almacenar y cuánto espacio necesitas para la caché?
+  q2:       ¿Qué tan rápido necesitas acceder a los datos para que la caché sea útil?
+
+[es14] first token 1237 ms · answer visible 1237 ms · complete 5322 ms · 56 tokens · prompt 791 (cached 743)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Queremos pasar del monolito a microservicios. ¿Tiene sentido para un equipo de cuatro desarrolladores?
+  answer:   "¡Claro! Es una excelente idea para escalabilidad y mantenibilidad.
+  q1:       ¿Qué tipo de datos van a ser procesados y cómo se gestionarán los datos en microservicios?
+  q2:       ¿Qué tan importante es la consistencia de los datos para su negocio?
+
+[es15] first token 576 ms · answer visible 576 ms · complete 5064 ms · 64 tokens · prompt 791 (cached 745)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Queremos un chatbot para atención al cliente que responda en español e inglés. ¿Qué tecnología recomendarías?
+  answer:   "¡Claro! Para un chatbot que responda en español e inglés, recomendaría Node.js con React para la interfaz y una base de datos PostgreSQL para la información.
+  q1:       ¿Qué tipo de información necesitas que tenga el chatbot?
+  q2:       ¿Qué tan complejo debe ser el chatbot para que responda correctamente?
+
+[es16] first token 957 ms · answer visible 957 ms · complete 7677 ms · 44 tokens · prompt 787 (cached 743)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nuestras imágenes de Docker pesan casi dos gigas. ¿Cómo las reducimos?
+  answer:   "¡Qué curioso!
+  q1:       ¿Qué es lo que más te preocupa con respecto a esas imágenes de Docker?
+  q2:       ¿Qué tan rápido necesitas tenerlas reducidas, en términos de tiempo de entrega, por ejemplo?
+
+[es30] first token 547 ms · answer visible 547 ms · complete 2806 ms · 41 tokens · prompt 784 (cached 743)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: ¿Se puede integrar nuestro ERP con Salesforce para que los pedidos entren automáticamente?
+  answer:   Claro, se puede integrar nuestro ERP con Salesforce para que los pedidos entren automáticamente.
+  q1:       ¿Qué tipo de integración se busca específicamente?
+  q2:       ¿Qué tan importante es la velocidad de integración para usted?
+
+[es33] first token 1128 ms · answer visible 1128 ms · complete 5932 ms · 49 tokens · prompt 815 (cached 743)
+  valid=True language=es (expected es) concepts=0/2 invented-commitment=False
+  customer: Ahora nuestro equipo de soporte contesta unos trescientos correos al día, la mayoría sobre plazos de entrega y devoluciones, y queremos reducir esa carga sin que el cliente se sienta ignorado. ¿Qué sugieres?
+  answer:   "¡Qué frustrante!
+  q1:       Out of curiosity, what kind of impact does this backlog have on your team's productivity?
+  q2:       Are you looking for a solution to alleviate this pressure, or are we just exploring options to improve efficiency?
+
+Summary (warm cache)
+  samples: 25
+  prompt order: 0.5 (instructions before the turn)
+  prompt tokens not in cache    P50 47 tokens · P95 131 · P99 n/a (<100 samples) · n=25
+  time to first token    P50 821 ms · P95 1598 · P99 n/a (<100 samples) · n=25
+  answer text visible    P50 821 ms · P95 1598 · P99 n/a (<100 samples) · n=25
+  first spoken sentence  P50 2914 ms · P95 9820 · P99 n/a (<100 samples) · n=25
+  answer complete        P50 2914 ms · P95 9820 · P99 n/a (<100 samples) · n=25
+  complete response      P50 6120 ms · P95 14588 · P99 n/a (<100 samples) · n=25
+  generation speed       P50 10 tok/s · P95 18 · P99 n/a (<100 samples) · n=25
+  valid format (answer + exactly two questions): 25/25
+  output tokens per answer      P50 52 tokens · P95 65 · P99 n/a (<100 samples) · n=25
+  spoken answer length          P50 10 words · P95 21 · P99 n/a (<100 samples) · n=25
+  answers that only repeat the customer (echo): 1/25
+  follow-ups related to the turn (share a content word): 12/25
+  category long         valid 6/6 · concepts 2/12
+  category technical    valid 19/19 · concepts 24/36
+  expected concepts mentioned: 26/48 (54%)
+  answered in the customer's language: 18/25
+  answers with invented price/deadline commitments: 0/25
+  answers opening with a generic introduction: 0/25
+  answers that only ask questions back instead of answering: 10/25
+  answers claiming experience or past clients not in the profile: 0/25
+  engine CPU: 507 CPU-s over 183 s wall (46% of 6 cores) · peak working set 1284 MB
+
+Prompt-cache reuse (live draft refresh)
+  unrelated turn after another turn: first token 467 ms (cached 708/747 prompt tokens)
+  same turn, extended by a few words: first token 359 ms (cached 723/755 prompt tokens)

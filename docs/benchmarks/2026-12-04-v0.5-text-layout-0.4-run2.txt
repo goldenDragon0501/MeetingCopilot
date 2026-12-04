@@ -1,0 +1,161 @@
+Call-mode benchmark: Text · speech auto · model qwen2.5-1.5b-instruct-q4_0.gguf · engine priority Normal · conversation layout legacy (0.4) · F8 1000 ms after the customer stops · 20 turns (2026-12-04 04:15)
+  capture: none (text posted when the turn's speech ends); video: off
+
+[tts-en-scn-en01] final transcript 38 ms after speech end · F8 → first text 16399 ms, complete 40428 ms · transcript complete at F8: True
+   heard:  How much would a simple landing page cost?
+   answer: I'd say a simple landing page usually starts at a few hundred dollars, depending on the complexity of the design and the number of pages.
+   questions: How about the content? | What features would you like to include?
+   at F8: last draft (#1) started 881 ms before F8 and was still generating; last transcript revision 975 ms before F8
+   stages: first draft 137 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -881 ms from F8 · price regeneration · regeneration cost 32146 ms · prompt 1 new tokens in 184 ms, 44 tokens at 4.9 tok/s
+[tts-en-scn-en02] final transcript 15 ms after speech end · F8 → first text 2982 ms, complete 13798 ms · transcript complete at F8: True
+   heard:  Do you work with React?
+   answer: Sure, I do work with React. How can I assist you with your simple landing page needs?
+   questions: Do you have any specific design requirements for the landing page? | Do you have any specific design requirements for the landing page?
+   at F8: last draft (#2) started 955 ms before F8 and was still generating; last transcript revision 998 ms before F8
+   stages: first draft 58 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -955 ms from F8 · prompt 123 new tokens in 3912 ms, 47 tokens at 4.4 tok/s
+[tts-en-scn-en03] final transcript 1 ms after speech end · F8 → first text 3400 ms, complete 15567 ms · transcript complete at F8: True
+   heard:  Can you start next week?
+   answer: Sure, I can start next week. How can I assist you with your simple landing page needs?
+   questions: Is there anything specific you need to include on the landing page? | Do you have any particular design or color scheme in mind?
+   at F8: last draft (#3) started 1008 ms before F8 and was still generating; last transcript revision 1009 ms before F8
+   stages: first draft 1 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1008 ms from F8 · prompt 144 new tokens in 4396 ms, 48 tokens at 4.0 tok/s
+[tts-en-scn-en04] final transcript 4 ms after speech end · F8 → first text 1913 ms, complete 13343 ms · transcript complete at F8: True
+   heard:  Do you do mobile apps too?
+   answer: Sure, I do work with mobile apps too. How can I assist you with your simple landing page needs?
+   questions: Do you need a mobile app for your landing page? | What other features do you need for the landing page?
+   at F8: last draft (#4) started 994 ms before F8 and was still generating; last transcript revision 996 ms before F8
+   stages: first draft 6 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -994 ms from F8 · prompt 89 new tokens in 2876 ms, 47 tokens at 4.1 tok/s
+[tts-en-scn-en05] final transcript 3 ms after speech end · F8 → first text 1618 ms, complete 23957 ms · transcript complete at F8: True
+   heard:  What's your hourly rate?
+   answer: I'd say my hourly rate starts at $150 per hour, depending on the complexity and scope of the project.
+   questions: Out of curiosity, how long would you like to set aside for this project? | Is there anything specific you need to achieve within the first week?
+   at F8: last draft (#5) started 994 ms before F8 and was still generating; last transcript revision 1001 ms before F8
+   stages: first draft 9 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -994 ms from F8 · price regeneration · regeneration cost 14378 ms · prompt 1 new tokens in 252 ms, 57 tokens at 5.5 tok/s
+[tts-en-scn-en06] final transcript 3 ms after speech end · F8 → first text 5017 ms, complete 11844 ms · transcript complete at F8: True
+   heard:  Hi, can you hear me okay?
+   answer: I'm hearing you, thank you for your question.
+   questions: Is there anything specific you need help with? | How can I assist you with your simple landing page needs?
+   at F8: last draft (#6) started 1020 ms before F8 and was still generating; last transcript revision 1021 ms before F8
+   stages: first draft 4 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1020 ms from F8 · prompt 219 new tokens in 6016 ms, 35 tokens at 5.1 tok/s
+[tts-en-scn-en07] final transcript 1 ms after speech end · F8 → first text 4617 ms, complete 14880 ms · transcript complete at F8: True
+   heard:  We're a mid-size logistics company and right now our dispatchers juggle spreadsheets, phone calls and WhatsApp messages to assign deliveries, which is getting chaotic as we grow. We'd like a single web app where they can see all orders, assign drivers and track status. How would you approach something like that?
+   answer: Sure, I can approach this using a web app that streamlines the dispatch process. What would be the most important feature for tracking driver status and order assignments?
+   questions: How would you like to manage the dispatch process in the app? | What features do you envision for the app?
+   at F8: last draft (#7) started 1022 ms before F8 and was still generating; last transcript revision 1024 ms before F8
+   stages: first draft 3 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1022 ms from F8 · prompt 257 new tokens in 5603 ms, 57 tokens at 5.6 tok/s
+[tts-en-scn-en08] final transcript 6 ms after speech end · F8 → first text 7064 ms, complete 17427 ms · transcript complete at F8: True
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can approach this using automation scripts. What specific tasks would you like to automate daily?
+   questions: What are the most common challenges you face with current manual processes? | Is the automation process scalable and can it handle increasing order volumes?
+   at F8: last draft (#8) started 1037 ms before F8 and was still generating; last transcript revision 1038 ms before F8
+   stages: first draft 7 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1037 ms from F8 · prompt 310 new tokens in 8053 ms, 49 tokens at 4.7 tok/s
+[tts-en-scn-en09] final transcript 2 ms after speech end · F8 → first text 11072 ms, complete 43117 ms · transcript complete at F8: True
+   heard:  Our Postgres database slows down badly once a table passes fifty million rows. Would you shard it, or is there something better to try first?
+   answer: Sure, I can approach this by first checking if sharding is the best solution. Alternatively, we could look into indexing strategies or other database optimization techniques. What specific improvements would you like to see in the Postgres database for this large table?
+   questions: Do you have any specific queries that you anticipate will benefit from sharding or other optimizations? | Is there any existing code or configuration that you'd like to review and potentially improve?
+   at F8: last draft (#9) started 1004 ms before F8 and was still generating; last transcript revision 1007 ms before F8
+   stages: first draft 4 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1004 ms from F8 · prompt 408 new tokens in 12023 ms, 87 tokens at 2.7 tok/s
+[tts-en-scn-en10] final transcript 2 ms after speech end · F8 → first text 9336 ms, complete 40529 ms · transcript complete at F8: True
+   heard:  Our pods on Kubernetes keep restarting under load. Where would you start looking?
+   answer: Sure, I can approach this by first checking the logs for common reasons for restarts like memory or resource limits, and then look into optimizing the pods' configuration for better handling under load. What specific metrics or symptoms would you like to monitor in real-time to help diagnose the issue?
+   questions: What common reasons for restarts do you see in the logs? | Are there any specific metrics or symptoms that you see when pods are restarting under load?
+   at F8: last draft (#10) started 1001 ms before F8 and was still generating; last transcript revision 1002 ms before F8
+   stages: first draft 3 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1001 ms from F8 · prompt 426 new tokens in 10291 ms, 90 tokens at 2.9 tok/s
+[tts-en-scn-en11] final transcript 2 ms after speech end · F8 → first text 11671 ms, complete 31387 ms · transcript complete at F8: True
+   heard:  Should we use GraphQL or REST for our new public API?
+   answer: Sure, I can approach this by considering the scalability and performance requirements of a public API. What specific aspects would you like to ensure for your public API design?
+   questions: What would be the most important features for real-time updates and error handling for your public API? | How would you like to manage authentication and authorization for your public API?
+   at F8: last draft (#11) started 1066 ms before F8 and was still generating; last transcript revision 1067 ms before F8
+   stages: first draft 3 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1066 ms from F8 · prompt 481 new tokens in 12695 ms, 68 tokens at 3.5 tok/s
+[tts-en-scn-en12] final transcript 1 ms after speech end · F8 → first text 13068 ms, complete 30356 ms · transcript complete at F8: True
+   heard:  We get a lot of 502 errors from our Nginx load balancer during deploys. Any idea why?
+   answer: Sure, I can approach this by checking the Nginx logs to identify common reasons for 502 errors during deploys. Do you have any specific metrics or symptoms you'd like to monitor in real-time to help diagnose the issue?
+   questions: Is there anything else you think could be causing the 502 errors? | What steps have you taken to troubleshoot the issue so far?
+   at F8: last draft (#12) started 1053 ms before F8 and was still generating; last transcript revision 1054 ms before F8
+   stages: first draft 2 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1053 ms from F8 · prompt 482 new tokens in 14071 ms, 81 tokens at 4.7 tok/s
+[tts-en-scn-en13] final transcript 1 ms after speech end · F8 → first text 7768 ms, complete 24906 ms · transcript complete at F8: True
+   heard:  How would you handle authentication for a React Native app with a Node backend?
+   answer: I'd suggest starting with integrating Firebase Authentication for both the backend and the frontend. It offers seamless integration and robust security features.
+   questions: What specific authentication requirements would you like to ensure for your app, and how would you handle security across different platforms? | Is there a specific implementation challenge you foresee with integrating Firebase into your existing Node stack?
+   at F8: last draft (#13) started 1000 ms before F8 and was still generating; last transcript revision 1000 ms before F8
+   stages: first draft 2 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1000 ms from F8 · prompt 398 new tokens in 8726 ms, 68 tokens at 4.0 tok/s
+[tts-en-scn-en14] final transcript 4 ms after speech end · F8 → first text 12713 ms, complete 24531 ms · transcript complete at F8: True
+   heard:  Is Redis a good fit for caching our product catalog, or is that overkill?
+   answer: Sure, I can approach this by considering the performance requirements and caching needs of your product catalog. Is Redis a good fit for caching, or would that be overkill?
+   questions: Do you have any specific use cases or performance metrics to consider for Redis in your application? | How critical is the performance of your application for caching?
+   at F8: last draft (#14) started 1065 ms before F8 and was still generating; last transcript revision 1066 ms before F8
+   stages: first draft 5 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1065 ms from F8 · prompt 499 new tokens in 13699 ms, 66 tokens at 5.6 tok/s
+[tts-en-scn-en15] final transcript 2 ms after speech end · F8 → first text 10903 ms, complete 31093 ms · transcript complete at F8: True
+   heard:  We want to move our monolith to microservices. Is that a good idea for a team of four developers?
+   answer: Sure, I can approach this by considering the benefits and potential challenges of moving a monolith to microservices for a team of four developers. Is there anything specific about the team or the monolith that would impact this decision?
+   questions: Is there anything specific about the team or the monolith that would impact this decision? | How might the team's current architecture or development practices affect the microservices approach?
+   at F8: last draft (#15) started 1002 ms before F8 and was still generating; last transcript revision 1003 ms before F8
+   stages: first draft 3 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1002 ms from F8 · prompt 498 new tokens in 11848 ms, 81 tokens at 4.0 tok/s
+[tts-en-scn-en16] final transcript 2 ms after speech end · F8 → first text 11553 ms, complete 26815 ms · transcript complete at F8: True
+   heard:  Our Docker images are almost two gigabytes. How can we make them smaller?
+   answer: Sure, I can approach this by considering the compression techniques and optimization strategies for Docker images. Do you have any specific compression or optimization tools or strategies you're currently using?
+   questions: What are the performance implications of using smaller Docker images for your application? | Are there any specific tools or libraries you're already using for image optimization?
+   at F8: last draft (#16) started 1016 ms before F8 and was still generating; last transcript revision 1017 ms before F8
+   stages: first draft 4 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1016 ms from F8 · prompt 525 new tokens in 12522 ms, 66 tokens at 4.3 tok/s
+[tts-en-scn-en17] final transcript 2 ms after speech end · F8 → first text 14967 ms, complete 28163 ms · transcript complete at F8: True
+   heard:  We need an iOS app. Actually, no, sorry, Android first, most of our drivers use Android phones.
+   answer: Sure, I can start by focusing on Android first. How would that look for you in terms of design and functionality?
+   questions: Is there anything specific about the design or functionality you're looking for in an Android app? | Do you have any design or functionality requirements for the app?
+   at F8: last draft (#17) started 1033 ms before F8 and was still generating; last transcript revision 1035 ms before F8
+   stages: first draft 4 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1033 ms from F8 · prompt 543 new tokens in 15951 ms, 57 tokens at 4.3 tok/s
+[tts-en-scn-en18] final transcript 3 ms after speech end · F8 → first text 11203 ms, complete 20740 ms · transcript complete at F8: True
+   heard:  The budget is around ten thousand, well, maybe closer to fifteen if the scope is right.
+   answer: Sure, I can approach this by considering the scope and budget. Do you have any specific requirements or concerns about the budget?
+   questions: Is there anything specific about the scope that would impact the budget? | How would you like to proceed with the budget and scope?
+   at F8: last draft (#18) started 1061 ms before F8 and was still generating; last transcript revision 1074 ms before F8
+   stages: first draft 16 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1061 ms from F8 · prompt 534 new tokens in 12201 ms, 53 tokens at 5.6 tok/s
+[tts-en-scn-en19] final transcript 3 ms after speech end · F8 → first text 17779 ms, complete 37964 ms · transcript complete at F8: True
+   heard:  We use MySQL, I mean, we used to, now everything is on Postgres.
+   answer: Sure, I can approach this by considering the benefits and potential challenges of switching from MySQL to Postgres. Is there anything specific about the current setup or the reasons for switching that would impact this decision?
+   questions: Out of curiosity, how do you currently manage data migrations from MySQL to Postgres? | Is there anything about the existing applications or processes that would make Postgres a more suitable choice?
+   at F8: last draft (#19) started 1008 ms before F8 and was still generating; last transcript revision 1008 ms before F8
+   stages: first draft 4 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1008 ms from F8 · prompt 699 new tokens in 18745 ms, 79 tokens at 3.9 tok/s
+[tts-en-scn-en20] final transcript 4 ms after speech end · F8 → first text 17694 ms, complete 32469 ms · transcript complete at F8: True
+   heard:  So the problem is that our checkout, wait, let me back up. Our payment provider is Stripe and some payments fail silently. Can you look into that?
+   answer: Sure, I can look into Stripe payments. Could you please specify if there are any particular issues or specific payment types that are failing?
+   questions: What are some common issues or errors you've encountered with Stripe payments? | How critical is it to resolve these payment issues quickly?
+   at F8: last draft (#20) started 1058 ms before F8 and was still generating; last transcript revision 1059 ms before F8
+   stages: first draft 6 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1058 ms from F8 · prompt 578 new tokens in 18702 ms, 55 tokens at 3.7 tok/s
+
+Summary
+  speech onset → first customer transcription P50 5161 ms · P90 11105 ms · min 1215 · max 19862 (n=20) (Text: the message is posted when the speech would end)
+  speech onset → first live AI text        P50 18182 ms · P90 25448 ms · min 3879 · max 29858 (n=20)
+  speech end → first live AI text          P50 12081 ms · P90 17412 ms · min 2621 · max 18790 (n=20) (negative: while the customer was still speaking)
+  speech onset → first useful live sentence P50 25131 ms · P90 32220 ms · min 6799 · max 43636 (n=20)
+  speech end → first useful live sentence  P50 17951 ms · P90 24790 ms · min 5535 · max 41433 (n=20) · ready before the customer stopped: 0/20
+  F8 → publication (final panel shows it)  P50 1 ms · P90 19 ms · min 0 · max 72 (n=20)
+  F8 → first visible answer text          P50 11072 ms · P90 16399 ms · min 1618 · max 17779 (n=20)
+  F8 → complete spoken answer             P50 22556 ms · P90 32444 ms · min 9018 · max 38967 (n=20)
+  F8 → complete with both follow-ups      P50 26815 ms · P90 40428 ms · min 11844 · max 43117 (n=20) (20/20 completed)
+  state at F8                             still generating 20
+  prepared (Ready) 0 · streaming 20 · generated on F8 0 · drafts 20 (1.0 per turn)
+  customer's last words in the transcript at F8   20/20
+  valid published answers (answer + 2 questions)  20/20 · published answers built on an incomplete transcript (meaning changed later) 0
+  CPU (average cores over 680 s): app 0.08 · model engine 2.07 · whole machine 5.64 of 6
+  RAM: app 164 MB peak · model engine 1895 MB
+  background CPU (other software): 4.17 cores before the session · 3.49 cores during the run (of 6)
+
+Stages of the published answer (the draft F8 published)
+  first draft started after speech onset                         P50 5162 · P90 11106 · min 1258 · max 19864 (n=20)
+  first draft started after speech end (negative: before)        P50 4 · P90 16 · min 1 · max 137 (n=20)
+  published draft started relative to F8 (negative: before)      P50 -1008 · P90 -994 · min -1066 · max -881 (n=20)
+  dispatch: draft created → request sent                         P50 0 · P90 0 · min 0 · max 10 (n=20)
+  time lost to regeneration (first request → retry)              P50 14378 · P90 32146 · min 14378 · max 32146 (n=2)
+  prompt tokens not in the engine cache                          P50 426 · P90 543 · min 1 · max 699 (n=20)
+  prompt processing (engine)                                     P50 11848 · P90 15951 · min 184 · max 18745 (n=20)
+  generation speed (tokens/s)                                    P50 4 · P90 6 · min 3 · max 6 (n=20)
+  first token after the request                                  P50 11904 · P90 16000 · min 209 · max 18786 (n=20)
+  waiting beyond prompt processing (scheduling, slot, HTTP)      P50 0 · P90 0 · min 0 · max 0 (n=20)
+  first token → first spoken sentence                            P50 3282 · P90 6785 · min 1357 · max 14196 (n=20)
+  request → spoken answer complete                               P50 18984 · P90 30154 · min 4948 · max 34850 (n=20)
+  follow-up questions (after the answer, same request)           P50 6425 · P90 9251 · min 3336 · max 11010 (n=20)
+  drafts                                                         20 (1.0 per turn)
+  drafts superseded                                              0 (0.0 per turn)
+  drafts superseded before their first sentence                  0 (0.0 per turn)
+  drafts started before speech end                               0 (0.0 per turn)
+  price regeneration                                             2 (0.1 per turn)

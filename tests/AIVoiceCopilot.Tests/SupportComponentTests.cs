@@ -20,8 +20,44 @@ public class MemoryAndKnowledgeTests
         Assert.Contains(facts, f => f.Category == FactCategory.OpenQuestion);
 
         var ctx = memory.BuildContext();
-        Assert.Contains("Budget", ctx);
-        Assert.Contains("Recent exchanges", ctx);
+        Assert.Contains("$40k", ctx);
+        Assert.Contains("Conversation so far", ctx);
+    }
+
+    [Fact]
+    public void The_conversation_only_grows_at_the_end_so_the_engine_cache_is_reused()
+    {
+        var memory = new ConversationMemory { MaxLogEntries = 6 };
+        var previous = "";
+        var rewrites = 0;
+        for (var i = 0; i < 20; i++)
+        {
+            memory.AddTurn($"Turn {i}: our budget is $ {i}k and we need feature {i} by next month.", $"Answer {i}.", null, true);
+            var ctx = memory.BuildContext();
+            if (!ctx.StartsWith(previous, StringComparison.Ordinal)) rewrites++;
+            previous = ctx;
+        }
+        // Only the block evictions rewrite the start: after turns 7, 10, 13, 16 and 19 (half of 6 dropped at a time).
+        Assert.Equal(5, rewrites);
+        Assert.Contains("exchanges omitted", previous);
+        Assert.Contains("Budget", previous); // facts of the dropped exchanges are kept
+        Assert.DoesNotContain("Customer: Turn 0:", previous); // the exchange itself is dropped; its facts above remain
+    }
+
+    [Fact]
+    public void The_legacy_layout_rewrites_the_start_on_every_turn()
+    {
+        var memory = new ConversationMemory { AppendOnly = false };
+        var previous = "";
+        var rewrites = 0;
+        for (var i = 0; i < 10; i++)
+        {
+            memory.AddTurn($"Turn {i}: our budget is $ {i}k and we need feature {i} by next month.", $"Answer {i}.", null, true);
+            var ctx = memory.BuildContext();
+            if (!ctx.StartsWith(previous, StringComparison.Ordinal)) rewrites++;
+            previous = ctx;
+        }
+        Assert.True(rewrites >= 8);
     }
 
     [Fact]

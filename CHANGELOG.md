@@ -30,6 +30,23 @@
   clear is cut off by its audio position, so late or buffered recognition cannot bring deleted words back.
 - **Text zoom up to 200%** (header A−/A+, Ctrl +/−, Ctrl + mouse wheel), plus separate text size buttons for the
   live/final response, the transcript and the follow-up questions.
+- **Engine priority setting** (Settings → AI): Normal, BelowNormal (default), Low, AboveNormal. Measured on a
+  loaded 6-core machine: AboveNormal took CPU from speech recognition and merged turns, so it is not recommended.
+  Normal helps when other programs keep the CPU busy.
+- **Latency stages in the call-mode benchmark:**
+  - dispatch;
+  - waiting for the engine;
+  - uncached prompt tokens and prompt processing;
+  - generation speed;
+  - first token → first sentence;
+  - follow-up time;
+  - restarts and regenerations, with their reasons and cost;
+  - background CPU from other software.
+
+  The report is written turn by turn, so an interrupted run keeps its results.
+- **Validation kit** (`tools/validation-kit`): measures the installed app on the target PC in every call mode with
+  the 34 spoken benchmark questions, and writes one summary.
+- **Hardware benchmark** (`tools/hardware-benchmark`): compares the CPU and Vulkan engines on the same model.
 - **Call modes**, selected in the header, next to the layout:
   - **Video call:** the 0.4 behaviour.
   - **Voice call:** meeting app audio, video panels released.
@@ -62,8 +79,26 @@
 - **Prompt order:** the instructions now come before the customer's words, with a one-line reminder after them. A
   draft restarted while the customer keeps talking re-reads about 25 prompt tokens instead of about 45.
 
+- **Answer first, ask afterwards:** the model is now told to answer directly and keep its questions for the two
+  follow-ups. Not added for greetings. On the 102 benchmark inquiries:
+  - answers that only asked questions back: 20 → 8;
+  - expected concepts: 79% → 85%;
+  - echo, language and invented-price counts: unchanged.
+
+  The model (Qwen2.5 1.5B) is unchanged. SmolLM3 3B answered Portuguese and Spanish best (96% concepts), but took
+  about twice as long on the test machine.
+- **Append-only conversation memory:** the conversation in the prompt only grows at the end. Older exchanges are
+  dropped in blocks, and their facts are kept. Before, the start of the prompt changed every turn, and the engine
+  re-read the whole conversation. Prompt tokens re-read per turn, P50 over 34 turns: English 520 → 130, Portuguese
+  581 → 184, Spanish 586 → 181. In Text mode, F8 → first text went from 11.1 s to 4.6–5.3 s.
+
 ### Fixed
 
+- **Engine loop could stop:** an OperationCanceledException from one message ended the engine's loop silently, and
+  every later message was ignored (seen in Text mode after 8 turns). Only shutdown ends the loop now.
+- **Invented prices while streaming:** an invented amount now abandons the draft as soon as it appears.
+- **Greeting left unanswered:** "Sure, I can hear you." was rejected as a copy of the format example. The check
+  now compares content words only.
 - **Answers in the wrong language:** 8 of 68 Portuguese and Spanish questions were answered in English, because the
   language detector could not classify short turns ("Você assina contrato de confidencialidade?"). The detector now
   knows more marker words and accents. The language is also named right after the customer's words, and an English

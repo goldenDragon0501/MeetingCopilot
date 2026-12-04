@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading.Channels;
 using System.Windows;
 using AIVoiceCopilot.App.ViewModels;
+using AIVoiceCopilot.Core.AI;
 using AIVoiceCopilot.Core.Metrics;
 using AIVoiceCopilot.Core.Prediction;
 using AIVoiceCopilot.Core.Responses;
@@ -36,11 +37,20 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
         return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
     }
 
-    private void Line(string s = "") => _report.AppendLine(s);
+    private string? _outFile;
+
+    /// <summary>Adds a report line and appends it to the file at once, so an abrupt exit keeps every finished turn.</summary>
+    private void Line(string s = "")
+    {
+        _report.AppendLine(s);
+        if (_outFile is not null) try { File.AppendAllText(_outFile, s + Environment.NewLine); } catch (IOException) { }
+    }
 
     public async Task RunAsync()
     {
         var outFile = Arg(args, "--out") ?? "callmode-bench.txt";
+        try { File.Delete(outFile); } catch (IOException) { }
+        _outFile = outFile;
         Process? player = null;
         try
         {
@@ -57,7 +67,8 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             s.Audio.CustomerDeviceId = null; // Audio Only: the default playback device
             s.Audio.CaptureMicrophone = false;
             s.Privacy.PersistSessions = false;
-            if (Arg(args, "--engine-priority") is { } prio) s.Ai.EngineBelowNormalPriority = prio.Equals("belownormal", StringComparison.OrdinalIgnoreCase);
+            if (Arg(args, "--engine-priority") is { } prio) s.Ai.EnginePriority = Enum.Parse<EnginePriority>(prio, ignoreCase: true);
+            if (args.Contains("--legacy-memory")) session.Memory.AppendOnly = false; // 0.4 conversation layout (before/after)
             window.RefreshCallMode();
 
             // References: the scenario texts of the spoken turns (index.json written by LiveBench fetch-stt).
@@ -97,6 +108,10 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             vm.ConfirmConsent = null;
             var aiReady = new TaskCompletionSource();
             session.HealthChanged += (c, d, l) => { if (c == "AI" && d.EndsWith("ready", StringComparison.Ordinal)) aiReady.TrySetResult(); };
+            // Background load of everything else on the machine before the session starts (the app is idle here).
+            var bgSelf0 = Cpu(Process.GetCurrentProcess()); var bgMachine0 = MachineBusy(); var bgWall = Stopwatch.StartNew();
+            await Task.Delay(10_000);
+            var backgroundBefore = ((MachineBusy() - bgMachine0) - (Cpu(Process.GetCurrentProcess()) - bgSelf0)).TotalSeconds / bgWall.Elapsed.TotalSeconds;
             await Application.Current.Dispatcher.InvokeAsync(vm.StartLiveAsync).Task.Unwrap();
             if (session.Mode != SessionMode.Live)
                 throw new InvalidOperationException("The live session did not start: " + (session.ValidateAiProvider()
@@ -106,7 +121,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             var self = Process.GetCurrentProcess();
             var llama = FindEngineProcess(self);
 
-            Line($"Call-mode benchmark: {CallModes.Label(mode)} · speech {s.Transcription.StreamingModel} · model {s.Ai.LocalFastModelFile} · engine priority {(s.Ai.EngineBelowNormalPriority ? "below normal" : "normal")} · F8 {reactionMs} ms after the customer stops · {clips.Count} turns ({DateTime.Now:yyyy-MM-dd HH:mm})");
+            Line($"Call-mode benchmark: {CallModes.Label(mode)} · speech {s.Transcription.StreamingModel} · model {s.Ai.LocalFastModelFile} · engine priority {s.Ai.EnginePriority} · conversation layout {(session.Memory.AppendOnly ? "append-only (0.5)" : "legacy (0.4)")} · F8 {reactionMs} ms after the customer stops · {clips.Count} turns ({DateTime.Now:yyyy-MM-dd HH:mm})");
             Line($"  capture: {(mode == CallMode.Text ? "none (text posted when the turn's speech ends)" : mode == CallMode.AudioOnly ? "playback device loopback" : "application loopback of the player")}; video: {(CallModes.ShowsVideo(mode) ? "player window linked (30 fps)" : "off")}");
             Line();
 
@@ -119,6 +134,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             var firstLiveFromEnd = new List<double>(); var firstSentenceFromEnd = new List<double>();
             var publish = new List<double>(); var answerDone = new List<double>();
             int sentenceBeforeEnd = 0;
+            var bd = new Breakdown();
 
             // Per-turn milestones, set once by the events (any thread) after the turn's speech onset / F8.
             long onsetTs = 0, f8Ts = 0, txTs = 0, liveTs = 0, sentenceTs = 0, revealTs = 0, revealTextTs = 0, answerDoneTs = 0;
@@ -147,6 +163,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             var states = new Dictionary<string, int>();
             long lastFinalTs = 0;
             session.Store.Changed += c => { if (c.Kind == TranscriptChangeKind.Finalized && c.Segment?.Speaker == Speaker.Customer) Interlocked.Exchange(ref lastFinalTs, Stopwatch.GetTimestamp()); };
+            engine.Notice += n => Line($"   engine notice: {n}");
 
             foreach (var id in clips)
             {
@@ -175,6 +192,10 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
                 await Expect("DONE " + id);
 
                 var shown = session.Buffer.Revealed;
+                // The published answer can look complete (answer and both questions parsed) a moment before the stream ends
+                // and the engine reports its statistics: wait for the draft's own completion.
+                if (shown is not null)
+                    await WaitAsync(() => engine.Timeline.For(turnId).Any(e => e.DraftId == shown.DraftId && e.Event is TimelineEvent.DraftCompleted or TimelineEvent.DraftCancelled), 5000);
                 var heard = engine.CurrentTurnText();
                 var entries = engine.Timeline.For(turnId);
                 var f8Entry = entries.LastOrDefault(e => e.Event == TimelineEvent.F8);
@@ -210,6 +231,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
                 Line($"   answer: {shown?.Answer}");
                 Line($"   questions: {string.Join(" | ", shown?.FollowUps ?? Array.Empty<string>())}");
                 Line($"   at F8: {why}");
+                if (shown is not null) Line("   stages: " + bd.Add(entries, shown.DraftId, onset, speechEnd, f8));
 
                 // The engine starts a new customer turn after 8 s without new customer words. Late finals count as
                 // customer activity, so wait 9 s after both the speech end and the last final transcript.
@@ -243,6 +265,11 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             Line($"  valid published answers (answer + 2 questions)  {valid}/{n} · published answers built on an incomplete transcript (meaning changed later) {outdated}");
             Line($"  CPU (average cores over {sec:F0} s): app {(Cpu(self) - cpu0.Item1).TotalSeconds / sec:F2} · model engine {(Cpu(llama) - cpu0.Item2).TotalSeconds / sec:F2} · whole machine {(MachineBusy() - cpu0.Item3).TotalSeconds / sec:F2} of {Environment.ProcessorCount}");
             Line($"  RAM: app {self.PeakWorkingSet64 / 1048576.0:F0} MB peak · model engine {(llama?.WorkingSet64 ?? 0) / 1048576.0:F0} MB");
+            var other = ((MachineBusy() - cpu0.Item3) - (Cpu(self) - cpu0.Item1) - (Cpu(llama) - cpu0.Item2)).TotalSeconds / sec;
+            Line($"  background CPU (other software): {backgroundBefore:F2} cores before the session · {other:F2} cores during the run (of {Environment.ProcessorCount})");
+            Line();
+            Line("Stages of the published answer (the draft F8 published)");
+            foreach (var l in bd.Summary()) Line("  " + l);
         }
         catch (Exception ex)
         {

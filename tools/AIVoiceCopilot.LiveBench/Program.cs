@@ -19,6 +19,7 @@ switch (mode)
         LlmBench.Compact = Arg(args, "--format") is not ("tags" or "v03");
         LlmBench.InstructionsBeforeTurn = Arg(args, "--order") != "v04";
         LlmBench.Growth = args.Contains("--growth");
+        LlmBench.DirectAnswer = !args.Contains("--no-direct-rule"); // on by default since 0.5 (102-inquiry benchmark)
         report = await LlmBench.RunAsync(Arg(args, "--url") ?? "http://127.0.0.1:18731/v1/", Arg(args, "--model") ?? "local",
             int.Parse(Arg(args, "--repeats") ?? "2"), Arg(args, "--pid") is { } pid ? int.Parse(pid) : null,
             Arg(args, "--ids") is { } ids ? LlmScenarios.All.Where(x => ids.Split(',').Contains(x.Id)).ToArray()
@@ -32,6 +33,41 @@ switch (mode)
             Arg(args, "--ids") is { } abIds ? LlmScenarios.All.Where(x => abIds.Split(',').Contains(x.Id)).ToArray() : LlmScenarios.All,
             grammar: mode == "grammar-ab");
         break;
+    case "prefix-reuse":
+    {
+        // Replays the 34 English inquiries as one conversation through the app's memory and prompt builder, with the
+        // 0.4 layout and the 0.5 append-only layout, and counts how much of each turn's first prompt differs from the
+        // previous request: what the engine must re-read before its first token (its cache keeps the common prefix).
+        var sbp = new System.Text.StringBuilder();
+        var turns = LlmScenarios.All.Where(x => x.Lang == (Arg(args, "--lang") ?? "en")).ToArray();
+        const string reply = "That makes sense, and I would start with the part that matters most to your team, then build out from there once it works.";
+        foreach (var appendOnly in new[] { false, true })
+        {
+            var memory = new AIVoiceCopilot.Core.Memory.ConversationMemory { AppendOnly = appendOnly };
+            string previous = "";
+            var reread = new List<int>();
+            var line = new System.Text.StringBuilder();
+            foreach (var sc in turns)
+            {
+                var input = new AIVoiceCopilot.Core.AI.PromptInput(sc.Turn, AIVoiceCopilot.Core.Prediction.TurnAnalyzer.Analyze(sc.Turn, 1000, true),
+                    AIVoiceCopilot.Core.AI.ResponseKind.Standard, null, null, "auto", memory.BuildContext(),
+                    Array.Empty<AIVoiceCopilot.Core.Knowledge.KnowledgeHit>(), null);
+                var prompt = AIVoiceCopilot.Core.AI.PromptBuilder.BuildUserPrompt(input);
+                var common = 0;
+                while (common < prompt.Length && common < previous.Length && prompt[common] == previous[common]) common++;
+                reread.Add(prompt.Length - common);
+                line.Append($"{sc.Id}:{(prompt.Length - common) / 4} ");
+                previous = prompt;
+                memory.AddTurn(sc.Turn, reply, null, answered: true);
+            }
+            var sorted = reread.OrderBy(x => x).ToList();
+            sbp.AppendLine($"{(appendOnly ? "0.5 append-only layout" : "0.4 layout")}: prompt to re-read at each turn's first request, about {sorted[sorted.Count / 2] / 4} tokens median, {sorted[^1] / 4} max, {reread.Sum() / 4} total over {turns.Length} turns (characters / 4)");
+            sbp.AppendLine("  per turn (tokens): " + line);
+        }
+        report = sbp.ToString();
+        Console.Write(report);
+        break;
+    }
     case "rescore-lang":
     {
         // Re-scores the answer language of saved `llm` outputs with the current scorer (no inference).
@@ -40,7 +76,7 @@ switch (mode)
         {
             string? expected = null, id = null;
             string customer = "";
-            int total = 0, match = 0;
+            int total = 0, match = 0, asks = 0;
             var misses = new List<string>();
             foreach (var line in File.ReadLines(file))
             {
@@ -53,13 +89,14 @@ switch (mode)
                     var answer = line[9..].Trim();
                     if (AIVoiceCopilot.Core.AI.EchoGuard.IsEcho(answer, customer)) misses.Add($"  {id} ECHO: {answer}  // customer: {customer}");
                     if (LlmBench.GenericIntro(answer)) misses.Add($"  {id} GENERIC INTRO: {answer}");
+                    if (LlmBench.OnlyAsksBack(answer)) { asks++; misses.Add($"  {id} ONLY ASKS BACK: {answer}"); }
                     var got = LlmBench.DetectLanguage(answer);
                     total++;
                     if (got == expected) match++; else misses.Add($"  {id} expected {expected} got {got}: {answer}");
                     expected = null;
                 }
             }
-            sbr.AppendLine($"{Path.GetFileName(file)}: answered in the customer's language {match}/{total}");
+            sbr.AppendLine($"{Path.GetFileName(file)}: answered in the customer's language {match}/{total} · only asks questions back {asks}/{total}");
             foreach (var m in misses) sbr.AppendLine(m);
         }
         report = sbr.ToString();

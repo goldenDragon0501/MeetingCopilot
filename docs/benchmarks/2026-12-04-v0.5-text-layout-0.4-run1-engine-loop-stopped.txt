@@ -1,0 +1,163 @@
+Call-mode benchmark: Text · speech auto · model qwen2.5-1.5b-instruct-q4_0.gguf · engine priority Normal · conversation layout legacy (0.4) · F8 1000 ms after the customer stops · 20 turns (2026-12-04 03:32)
+  capture: none (text posted when the turn's speech ends); video: off
+
+[tts-en-scn-en01] final transcript 29 ms after speech end · F8 → first text 25727 ms, complete 58919 ms · transcript complete at F8: True
+   heard:  How much would a simple landing page cost?
+   answer: Sure, I can estimate the cost for a simple landing page based on the features you need.
+   questions: What specific features do you think a landing page should have? | How do you envision the page being used?
+   at F8: last draft (#1) started 890 ms before F8 and was still generating; last transcript revision 974 ms before F8
+   stages: first draft 120 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -889 ms from F8 · price regeneration · regeneration cost 41403 ms · prompt 1 new tokens in 323 ms, 43 tokens at 2.4 tok/s
+[tts-en-scn-en02] final transcript 30 ms after speech end · F8 → first text 11085 ms, complete 67036 ms · transcript complete at F8: True
+   heard:  Do you work with React?
+   answer: Sure, I work with React, but I can also help you integrate other technologies like Angular or Vue if needed.
+   questions: Are you looking for a specific React framework or library? | How does your current project timeline align with the timeline for a landing page project?
+   at F8: last draft (#2) started 1279 ms before F8 and was still generating; last transcript revision 1338 ms before F8
+   stages: first draft 90 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1279 ms from F8 · prompt 114 new tokens in 12329 ms, 53 tokens at 0.9 tok/s
+[tts-en-scn-en03] final transcript 1 ms after speech end · F8 → first text 5798 ms, complete 69289 ms · transcript complete at F8: True
+   heard:  Can you start next week?
+   answer: Sure, I can start next week, but please let me know your specific requirements for the landing page.
+   questions: What features do you need for the landing page? | Do you have any specific design or branding guidelines in mind?
+   at F8: last draft (#3) started 1002 ms before F8 and was still generating; last transcript revision 1003 ms before F8
+   stages: first draft 2 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1001 ms from F8 · prompt 138 new tokens in 6766 ms, 46 tokens at 0.7 tok/s
+[tts-en-scn-en04] final transcript 85 ms after speech end · F8 → first text 6502 ms, complete 54074 ms · transcript complete at F8: True
+   heard:  Do you do mobile apps too?
+   answer: Sure, I can help with mobile apps as well, though I may need to do some research to understand your needs better.
+   questions: Are you looking for a responsive design or a fully customizable app? | Do you have any specific requirements for the mobile app?
+   at F8: last draft (#4) started 946 ms before F8 and was still generating; last transcript revision 950 ms before F8
+   stages: first draft 89 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -946 ms from F8 · prompt 90 new tokens in 7409 ms, 52 tokens at 1.1 tok/s
+[tts-en-scn-en05] final transcript 1 ms after speech end · F8 → first text 6618 ms, complete 53400 ms · transcript complete at F8: True
+   heard:  What's your hourly rate?
+   answer: Sure, I can provide an hourly rate based on my experience and the scope of the project. Please let me know what you're looking for.
+   questions: How do you typically budget for a simple landing page project? | Could you please specify the scope of your landing page, such as the number of pages, content, and any specific design requirements?
+   at F8: last draft (#5) started 1020 ms before F8 and was still generating; last transcript revision 1020 ms before F8
+   stages: first draft 1 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1020 ms from F8 · prompt 94 new tokens in 7590 ms, 70 tokens at 1.5 tok/s
+[tts-en-scn-en06] final transcript 3 ms after speech end · F8 → first text 10966 ms, complete 20324 ms · transcript complete at F8: True
+   heard:  Hi, can you hear me okay?
+   answer: 
+   questions: 
+   at F8: last draft (#6) started 1057 ms before F8 and was still generating; last transcript revision 1059 ms before F8
+   stages: first draft 5 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1057 ms from F8 · example-copy regeneration · example-copy regeneration · regeneration cost 16264 ms
+[tts-en-scn-en07] final transcript 13 ms after speech end · F8 → first text 6935 ms, complete 30375 ms · transcript complete at F8: True
+   heard:  We're a mid-size logistics company and right now our dispatchers juggle spreadsheets, phone calls and WhatsApp messages to assign deliveries, which is getting chaotic as we grow. We'd like a single web app where they can see all orders, assign drivers and track status. How would you approach something like that?
+   answer: Sure, I can provide an initial solution based on your requirements.
+   questions: How about we start with a simple landing page prototype to see how it looks and functions? | What features do you think are essential for the web app?
+   at F8: last draft (#8) started 1003 ms before F8 and was still generating; last transcript revision 1005 ms before F8
+   stages: first draft 15 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1003 ms from F8 · example-copy regeneration · regeneration cost 10164 ms · prompt 1 new tokens in 116 ms, 46 tokens at 2.4 tok/s
+[tts-en-scn-en08] final transcript 1 ms after speech end · F8 → first text 9886 ms, complete 28244 ms · transcript complete at F8: True
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft 4 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -1036 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en09] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 1 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -39362 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -40363 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en10] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -54133 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -55136 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en11] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -67083 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -68090 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en12] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -83411 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -84413 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en13] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -97041 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -98045 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en14] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -111415 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -112419 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en15] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -127263 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -128294 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en16] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -142012 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -143019 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en17] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -161063 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -162064 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en18] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -176590 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -177592 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en19] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -192502 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -193505 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+[tts-en-scn-en20] final transcript 0 ms after speech end · F8 → first text -1 ms, complete 0 ms · transcript complete at F8: False
+   heard:  Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+   answer: Sure, I can automate that process.
+   questions: How important would it be to have real-time updates for the inventory? | Would you like any additional features to monitor the warehouse's efficiency?
+   at F8: last draft (#9) started 1036 ms before F8 and was still generating; last transcript revision 1039 ms before F8
+   stages: first draft -213239 ms from speech end · 1 drafts, 0 superseded (0 before a sentence) · published draft started -214239 ms from F8 · prompt 282 new tokens in 10865 ms, 38 tokens at 2.1 tok/s
+
+Summary
+  speech onset → first customer transcription P50 2006 ms · P90 17128 ms · min 1258 · max 19866 (n=8) (Text: the message is posted when the speech would end)
+  speech onset → first live AI text        P50 14031 ms · P90 28053 ms · min 8138 · max 28963 (n=8)
+  speech end → first live AI text          P50 10926 ms · P90 12453 ms · min 6802 · max 26729 (n=8) (negative: while the customer was still speaking)
+  speech onset → first useful live sentence P50 56263 ms · P90 69762 ms · min 22291 · max 71596 (n=8)
+  speech end → first useful live sentence  P50 55090 ms · P90 68385 ms · min 20289 · max 70259 (n=8) · ready before the customer stopped: 0/20
+  F8 → publication (final panel shows it)  P50 25 ms · P90 31 ms · min 0 · max 128 (n=8)
+  F8 → first visible answer text          P50 9886 ms · P90 11085 ms · min 5798 · max 25727 (n=8)
+  F8 → complete spoken answer             P50 37024 ms · P90 56247 ms · min 17675 · max 64163 (n=7)
+  F8 → complete with both follow-ups      P50 0 ms · P90 58919 ms · min 0 · max 69289 (n=20) (20/20 completed)
+  state at F8                             still generating 20
+  prepared (Ready) 0 · streaming 8 · generated on F8 0 · drafts 9 (0.5 per turn)
+  customer's last words in the transcript at F8   8/20
+  valid published answers (answer + 2 questions)  19/20 · published answers built on an incomplete transcript (meaning changed later) 0
+  CPU (average cores over 635 s): app 0.13 · model engine 0.87 · whole machine 5.41 of 6
+  RAM: app 200 MB peak · model engine 1545 MB
+  background CPU (other software): 5.28 cores before the session · 4.41 cores during the run (of 6)
+
+Stages of the published answer (the draft F8 published)
+  first draft started after speech onset                         P50 -48974 · P90 2354 · min -202139 · max 19868 (n=20)
+  first draft started after speech end (negative: before)        P50 -54133 · P90 89 · min -213239 · max 120 (n=20)
+  published draft started relative to F8 (negative: before)      P50 -55136 · P90 -1001 · min -214239 · max -889 (n=20)
+  dispatch: draft created → request sent                         P50 0 · P90 0 · min 0 · max 8 (n=20)
+  time lost to regeneration (first request → retry)              P50 16264 · P90 41403 · min 10164 · max 41403 (n=3)
+  prompt tokens not in the engine cache                          P50 282 · P90 282 · min 1 · max 282 (n=19)
+  prompt processing (engine)                                     P50 10865 · P90 10865 · min 116 · max 12329 (n=19)
+  generation speed (tokens/s)                                    P50 2 · P90 2 · min 1 · max 2 (n=19)
+  first token after the request                                  P50 10922 · P90 10922 · min 346 · max 12356 (n=20)
+  waiting beyond prompt processing (scheduling, slot, HTTP)      P50 0 · P90 0 · min 0 · max 1712 (n=19)
+  first token → first spoken sentence                            P50 2402 · P90 31876 · min 1297 · max 38481 (n=20)
+  request → spoken answer complete                               P50 13681 · P90 40451 · min 8371 · max 50585 (n=19)
+  follow-up questions (after the answer, same request)           P50 15580 · P90 17710 · min 7196 · max 24408 (n=19)
+  drafts                                                         20 (1.0 per turn)
+  drafts superseded                                              0 (0.0 per turn)
+  drafts superseded before their first sentence                  0 (0.0 per turn)
+  drafts started before speech end                               12 (0.6 per turn)
+  price regeneration                                             1 (0.1 per turn)
+  example-copy regeneration                                      3 (0.1 per turn)
+  turns with a live sentence before speech end                   12 (0.6 per turn)

@@ -58,6 +58,7 @@ internal static class LlmBench
 
     /// <summary>False reproduces the 0.4 prompt order (instructions after the customer's words).</summary>
     public static bool InstructionsBeforeTurn = true;
+    public static bool DirectAnswer = true;
 
     /// <summary>Live-drafting pattern: before each inquiry, a 1-token draft of its first 70% fills the prompt cache,
     /// as an earlier draft of the same turn would; the full inquiry then measures the restart.</summary>
@@ -74,7 +75,7 @@ internal static class LlmBench
 
         var ttft = new List<double>(); var answerVisible = new List<double>(); var complete = new List<double>(); var tps = new List<double>();
         int valid = 0, total = 0, conceptHits = 0, conceptTotal = 0, langOk = 0, invented = 0, relevantQs = 0, echoes = 0;
-        int generic = 0, experience = 0;
+        int generic = 0, experience = 0, deflect = 0;
         var firstSentence = new List<double>(); var answerComplete = new List<double>();
         var outTokens = new List<double>(); var answerWords = new List<double>(); var uncached = new List<double>();
         var byCat = new Dictionary<string, (int Valid, int N, int Hits, int Total)>();
@@ -113,6 +114,7 @@ internal static class LlmBench
             var inv = InventsCommitment(res.Parsed.Answer);
             if (inv) invented++;
             if (GenericIntro(res.Parsed.Answer)) generic++;
+            if (OnlyAsksBack(res.Parsed.Answer)) deflect++;
             if (InventsExperience(res.Parsed.Answer)) experience++;
             firstSentence.Add(res.FirstSentenceMs); answerComplete.Add(res.AnswerCompleteMs);
             if (proc is not null) { proc.Refresh(); peakRamMb = Math.Max(peakRamMb, proc.WorkingSet64 / 1048576.0); }
@@ -132,7 +134,7 @@ internal static class LlmBench
         var cpuSec = proc is null ? 0 : (proc.TotalProcessorTime - cpuStart).TotalSeconds;
         Line("Summary (warm cache)");
         Line($"  samples: {total}");
-        Line($"  prompt order: {(InstructionsBeforeTurn ? "0.5 (instructions before the turn)" : "0.4 (instructions after the turn)")}{(Growth ? ", growing turn (70% draft first)" : "")}");
+        Line($"  prompt order: {(InstructionsBeforeTurn ? "0.5 (instructions before the turn)" : "0.4 (instructions after the turn)")}{(DirectAnswer ? ", direct-answer rule" : "")}{(Growth ? ", growing turn (70% draft first)" : "")}");
         Line($"  prompt tokens not in cache    {Stats.Format(uncached, "tokens")}");
         Line($"  time to first token    {Stats.Format(ttft)}");
         Line($"  answer text visible    {Stats.Format(answerVisible)}");
@@ -151,6 +153,7 @@ internal static class LlmBench
         Line($"  answered in the customer's language: {langOk}/{total}");
         Line($"  answers with invented price/deadline commitments: {invented}/{total}");
         Line($"  answers opening with a generic introduction: {generic}/{total}");
+        Line($"  answers that only ask questions back instead of answering: {deflect}/{total}");
         Line($"  answers claiming experience or past clients not in the profile: {experience}/{total}");
         if (proc is not null)
             Line($"  engine CPU: {cpuSec:F0} CPU-s over {wall.Elapsed.TotalSeconds:F0} s wall ({100 * cpuSec / wall.Elapsed.TotalSeconds / Environment.ProcessorCount:F0}% of {Environment.ProcessorCount} cores) · peak working set {peakRamMb:F0} MB");
@@ -244,7 +247,7 @@ internal static class LlmBench
     {
         var analysis = TurnAnalyzer.Analyze(turn, 900, providerSpeechFinal: true);
         var prompt = PromptBuilder.BuildUserPrompt(new PromptInput(turn, analysis, ResponseKind.Standard, "First call with a potential client", Profile,
-            "auto", "", Array.Empty<KnowledgeHit>(), null) { InstructionsBeforeTurn = InstructionsBeforeTurn });
+            "auto", "", Array.Empty<KnowledgeHit>(), null) { InstructionsBeforeTurn = InstructionsBeforeTurn, DirectAnswer = DirectAnswer });
         var request = V03
             ? new AiRequest(V03Prompt.SystemPrompt, prompt, model, ModelTier.Fast, maxTokens ?? V03Prompt.MaxTokens)
             : new AiRequest(PromptBuilder.SystemPromptFor(Compact), prompt, model, ModelTier.Fast, maxTokens ?? PromptBuilder.MaxTokensFor(ResponseKind.Standard, analysis.Complexity));
@@ -303,6 +306,15 @@ internal static class LlmBench
     }
 
     /// <summary>A generic opener instead of substance ("Great question!", "Thanks for asking", "Absolutely!").</summary>
+    /// <summary>The spoken answer has no statement at all: every sentence is a question back to the customer.</summary>
+    internal static bool OnlyAsksBack(string answer)
+    {
+        var parts = System.Text.RegularExpressions.Regex.Matches(answer, @"[^.!?]+[.!?]?").Select(m => m.Value.Trim()).Where(p => p.Trim('¿', '¡', ' ').Length > 3).ToList();
+        // A short acknowledgement ("¡Entendido!", "Claro.") is not a statement either.
+        return parts.Any(p => p.EndsWith('?')) &&
+               parts.All(p => p.EndsWith('?') || p.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 3);
+    }
+
     internal static bool GenericIntro(string answer) =>
         Regex.IsMatch(answer.TrimStart(), @"^(great|good|excellent|that's a (great|good)) question|^thanks? (you )?for (asking|sharing|the question)|^(absolutely|certainly|of course|sure)[!.]|^(boa|ótima|excelente) pergunta|^(buena|excelente|gran) pregunta|^(obrigad[oa]|gracias) (por|pela)", RegexOptions.IgnoreCase);
 

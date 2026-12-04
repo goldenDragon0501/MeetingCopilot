@@ -95,6 +95,9 @@
                                 </StackPanel>
                             </Grid>
                             <TextBlock Style="{StaticResource Hint}" Text="With the GPU (Vulkan) engine, set GPU layers to 99 to run the whole model on the graphics card."/>
+                            <TextBlock Text="Engine priority" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="EnginePriorityBox" SelectedItem="{Binding Ai.EnginePriority}" HorizontalAlignment="Left" MinWidth="220"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="BelowNormal (recommended): speech recognition keeps up while the model writes. Normal and AboveNormal give the model more CPU than speech recognition; Low yields to every other program. Takes effect when the engine next starts."/>
                             <Button Style="{StaticResource GhostButton}" Content="Open models folder" HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnOpenModels"/>
 
                             <TextBlock Text="Your own server (OpenAI-compatible API)" Style="{StaticResource Section}"/>

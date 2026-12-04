@@ -61,6 +61,15 @@ public sealed class LocalLlmEngine : IAsyncDisposable
         return File.Exists(path) ? path : null;
     }
 
+    /// <summary>The Windows priority class for a setting; null leaves the engine at normal priority.</summary>
+    public static ProcessPriorityClass? PriorityClassFor(EnginePriority priority) => priority switch
+    {
+        EnginePriority.BelowNormal => ProcessPriorityClass.BelowNormal,
+        EnginePriority.Low => ProcessPriorityClass.Idle,
+        EnginePriority.AboveNormal => ProcessPriorityClass.AboveNormal,
+        _ => null,
+    };
+
     private static string Quote(string s) => "\"" + s.Replace("\"", "") + "\"";
 
     /// <summary>Starts (or reuses) the server for <paramref name="modelFile"/> and returns its OpenAI-compatible base URL.</summary>
@@ -104,11 +113,12 @@ public sealed class LocalLlmEngine : IAsyncDisposable
             StatusChanged?.Invoke($"Starting local AI engine ({modelFile})…");
             process.Start();
             JobObject.Assign(_job, process);
-            if (_settings.EngineBelowNormalPriority)
+            if (PriorityClassFor(_settings.EnginePriority) is { } priority)
             {
-                // Speech recognition (normal priority, in the app) gets the CPU first while the customer talks, so the
-                // transcript keeps up; the model still uses every cycle left over.
-                try { process.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { }
+                // Below normal (default): speech recognition (normal priority, in the app) gets the CPU first while the
+                // customer talks, so the transcript keeps up; the model still uses every cycle left over.
+                try { process.PriorityClass = priority; } catch (InvalidOperationException) { }
+                catch (System.ComponentModel.Win32Exception) { } // Above normal can be refused by policy
             }
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using AIVoiceCopilot.Core.AI;
 using AIVoiceCopilot.Core.Knowledge;
@@ -93,7 +94,7 @@ public enum EngineCommand
 /// </para>
 /// <para>Principle: begin reasoning early, reveal only on request (F8), never reveal stale content.</para>
 /// </summary>
-public sealed class PredictiveEngine : IAsyncDisposable
+public sealed partial class PredictiveEngine : IAsyncDisposable
 {
     private abstract record Input;
     private sealed record UpdateInput(TranscriptUpdate Update) : Input;
@@ -242,9 +243,12 @@ public sealed class PredictiveEngine : IAsyncDisposable
                         case ClearInput c: c.Done.TrySetResult(ClearConversation(c.AudioBoundary, c.Generation)); break;
                     }
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                // Only the engine's own shutdown may end the loop. Before 0.5, an OperationCanceledException thrown inside a
+                // handler (not a shutdown) escaped to the outer catch and silently ended the loop: every later customer
+                // message queued forever (seen once in a Text-mode benchmark under heavy CPU load).
+                catch (Exception ex) when (!(ex is OperationCanceledException && _cts.IsCancellationRequested))
                 {
-                    Notice?.Invoke($"Engine error: {ex.Message}");
+                    Notice?.Invoke($"Engine error ({ex.GetType().Name}): {ex.Message}");
                 }
             }
         }
@@ -484,6 +488,10 @@ public sealed class PredictiveEngine : IAsyncDisposable
         return draft;
     }
 
+    /// <summary>A complete spoken sentence: at least 10 characters ending in . ! or ? followed by more text.</summary>
+    [GeneratedRegex(@"\p{L}[^.!?]{9,}[.!?](\s|$)")]
+    private static partial Regex FirstSentenceEnd();
+
     /// <summary>
     /// True when the customer clearly speaks Portuguese or Spanish (and no fixed response language is set) but the
     /// answer is in English. Measured in the 0.5 quality benchmark: 8 of 68 such turns. The second attempt is kept
@@ -503,11 +511,14 @@ public sealed class PredictiveEngine : IAsyncDisposable
             var parser = new StreamingResponseParser();
             var firstToken = true;
             var copyChecked = false;
+            var sentenceRecorded = false;
+            var answerDoneRecorded = false;
             string? abandonReason = null;
             using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(draft.Token);
             try
             {
                 var provider = _providerFactory();
+                Timeline.Record(draft.TurnId, TimelineEvent.RequestSent, draft.Id, attempt == 0 ? null : "retry");
                 await foreach (var ev in provider.StreamAsync(request, attemptCts.Token).WithCancellation(attemptCts.Token))
                 {
                     if (ev.Kind == AiStreamEventKind.TextDelta && ev.Text is { Length: > 0 })
@@ -543,14 +554,36 @@ public sealed class PredictiveEngine : IAsyncDisposable
                                 return;
                             }
                         }
+                        if (attempt == 0 && parsedNow.Answer.AsSpan().IndexOfAnyInRange('0', '9') >= 0 &&
+                            EchoGuard.HasInventedAmount(parsedNow.Answer, request.UserPrompt, streaming: true))
+                        {
+                            // A price the professional never gave: stop as soon as it is written instead of finishing the
+                            // whole answer first (measured: 41 s lost on a starved CPU when checked only at the end).
+                            _buffer.Update(draft, parsedNow with { Answer = string.Empty, FollowUp1 = string.Empty, FollowUp2 = string.Empty });
+                            Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "quoted a price that is not in the profile (while streaming)");
+                            abandonReason = "Response quoted a price you never gave; regenerating.";
+                            break;
+                        }
                         _buffer.Update(draft, parsedNow);
                         RecordRevealText(draft, parsedNow.Answer.Length > 0);
+                        if (!sentenceRecorded && (parsedNow.AnswerComplete || FirstSentenceEnd().IsMatch(parsedNow.Answer)))
+                        {
+                            sentenceRecorded = true;
+                            Timeline.Record(draft.TurnId, TimelineEvent.FirstSentence, draft.Id);
+                        }
+                        if (!answerDoneRecorded && parsedNow.AnswerComplete)
+                        {
+                            answerDoneRecorded = true;
+                            Timeline.Record(draft.TurnId, TimelineEvent.AnswerComplete, draft.Id);
+                        }
                     }
                     else if (ev.Kind == AiStreamEventKind.Completed)
                     {
                         if (ev.InputTokens > 0) _metrics.Increment(MetricNames.InputTokens, ev.InputTokens);
                         if (ev.OutputTokens > 0) _metrics.Increment(MetricNames.OutputTokens, ev.OutputTokens);
                         if (ev.CachedInputTokens > 0) _metrics.Increment(MetricNames.CachedInputTokens, ev.CachedInputTokens);
+                        Timeline.Record(draft.TurnId, TimelineEvent.EngineStats, draft.Id, FormattableString.Invariant(
+                            $"prompt={ev.InputTokens} cached={ev.CachedInputTokens} prompt_ms={ev.PromptMs:F0} output={ev.OutputTokens} gen_ms={ev.GenerationMs:F0}"));
                         if (ev.StopReason == "refusal")
                             throw new AiProviderException("The model declined to answer this request.");
                     }

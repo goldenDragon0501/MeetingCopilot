@@ -23,6 +23,13 @@ public sealed record PromptInput(
     /// 0.4 order (benchmarks).
     /// </summary>
     public bool InstructionsBeforeTurn { get; init; } = true;
+
+    /// <summary>
+    /// 0.5: tell the model to answer first and keep its questions for the two follow-ups. The 1.5B model often only
+    /// asked questions back, mostly in Spanish. Measured on the 102 inquiries: answers that only ask back 20 → 8,
+    /// expected concepts 79% → 85%, with echo, language and invented-price counts unchanged. False restores 0.4.
+    /// </summary>
+    public bool DirectAnswer { get; init; } = true;
 }
 
 /// <summary>
@@ -108,6 +115,11 @@ public static class PromptBuilder
         if (!string.IsNullOrWhiteSpace(input.MeetingTopic))
             sb.Append("<meeting_topic>").Append(input.MeetingTopic.Trim()).Append("</meeting_topic>\n\n");
 
+        // 0.5: the conversation (append-only, see ConversationMemory) comes before the reference material, which is
+        // retrieved for each turn: changing passages then no longer force the engine to re-read the whole history.
+        if (!string.IsNullOrWhiteSpace(input.ConversationContext))
+            sb.Append("<conversation_so_far>\n").Append(input.ConversationContext.Trim()).Append("\n</conversation_so_far>\n\n");
+
         if (input.Knowledge.Count > 0)
         {
             sb.Append("<reference_material>\n");
@@ -115,9 +127,6 @@ public static class PromptBuilder
                 sb.Append("[").Append(hit.Source).Append("] ").Append(hit.Text.Trim()).Append('\n');
             sb.Append("</reference_material>\n\n");
         }
-
-        if (!string.IsNullOrWhiteSpace(input.ConversationContext))
-            sb.Append("<conversation_so_far>\n").Append(input.ConversationContext.Trim()).Append("\n</conversation_so_far>\n\n");
 
         if (input.InstructionsBeforeTurn)
         {
@@ -171,6 +180,8 @@ public static class PromptBuilder
         });
         if (input.Kind == ResponseKind.Alternative && !string.IsNullOrWhiteSpace(input.PreviousAnswer))
             sb.Append("Previous suggestion (do not repeat it): ").Append(input.PreviousAnswer.Trim()).Append('\n');
+        if (input.DirectAnswer && input.Analysis.Intent != InquiryIntent.Greeting)
+            sb.Append("Answer it directly first: give a recommendation, an explanation or a clear yes or no. Keep your questions for the two follow-ups.\n");
         if (input.Analysis.Intent == InquiryIntent.Greeting)
             sb.Append("The customer is greeting you: reply briefly and warmly, and ease into the conversation.\n");
         else if (includeVolatile && input.Analysis.EndOfTurnScore < 0.45)

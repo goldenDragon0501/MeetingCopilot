@@ -28,8 +28,10 @@ public static partial class EchoGuard
     /// </summary>
     public static bool IsExampleCopy(string answer, string customerTurn)
     {
-        var a = Words().Matches(answer.ToLowerInvariant()).Select(m => m.Value).ToList();
-        if (a.Count < 4) return false;
+        // Content words only (4+ letters): short replies such as "Sure, I can hear you." share "sure", "I", "can" and "you"
+        // with the example and were wrongly rejected twice, leaving a greeting with no answer (0.5 benchmark).
+        var a = Words().Matches(answer.ToLowerInvariant()).Select(m => m.Value).Where(w => w.Length >= 4).ToList();
+        if (a.Count < 3) return false;
         var example = Words().Matches(PromptBuilder.CompactExampleAnswer.ToLowerInvariant()).Select(m => m.Value).ToHashSet();
         if (a.Count(example.Contains) < 0.7 * a.Count) return false;
         var turn = customerTurn.ToLowerInvariant();
@@ -44,11 +46,14 @@ public static partial class EchoGuard
     /// profile, the reference material, the conversation or the customer's words. Seen in the 0.5 quality benchmark:
     /// "tarifa por hora a partir de $30.00". Prices must come from the professional, never from the model.
     /// </summary>
-    public static bool HasInventedAmount(string answer, string prompt)
+    /// <param name="streaming">While the answer is still streaming, judge only amounts that already have text after
+    /// them: "$1" may still become "$150".</param>
+    public static bool HasInventedAmount(string answer, string prompt, bool streaming = false)
     {
         var known = Regex.Replace(prompt, @"(?<=\d)[.,](?=\d)", "");
         foreach (Match m in MoneyAmount().Matches(answer))
         {
+            if (streaming && m.Index + m.Length >= answer.Length) continue;
             var number = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
             number = Regex.Replace(number.TrimEnd('.', ','), @"[.,]00$", ""); // 30.00 -> 30
             number = Regex.Replace(number, @"[.,]", "");

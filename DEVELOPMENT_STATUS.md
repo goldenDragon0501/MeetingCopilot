@@ -13,7 +13,7 @@ used. Every mode runs locally for free.
 
 Measured on 2026-12-03 and 2026-12-04 on the same VPS. Raw files are named `docs/benchmarks/2026-12-0[34]-v0.5-*`. Cost $0; no paid
 API was called. **Not production-ready:** real customer calls and response time on a real PC are still unverified
-(see [docs/REAL-CALL-VALIDATION.md](docs/REAL-CALL-VALIDATION.md)). 193 automated tests pass.
+(see [docs/REAL-CALL-VALIDATION.md](docs/REAL-CALL-VALIDATION.md)). 197 automated tests pass.
 
 ### Changes and their measured effect
 
@@ -115,8 +115,8 @@ How to read these numbers:
 - **Engine priority, decided.** Same session, same mode: below-normal priority completed answers just as fast
   (11.6 s vs 11.6 s) and had the customer's last words at F8 in 31/34 turns instead of 15/34, with 2 answers built on
   a half-heard question instead of 15. The two earlier below-normal runs showed the same transcript gain (30/34,
-  28/34). **`EngineBelowNormalPriority` is now on by default.** The round tables above were run before that change,
-  at normal priority.
+  28/34). **Below-normal is now the default** (Settings → AI → Engine priority; see the priority runs below). The
+  round tables above were run before that change, at normal priority.
 - **No live answer was ready before the customer stopped speaking** in any mode. Under this load the model needs
   6–12 s after the customer stops to produce its first useful sentence, so F8 one second later always finds the
   answer still generating.
@@ -201,11 +201,191 @@ the original example stays.
 - **Spanish and Portuguese technical answers** often ask a clarifying question instead of answering. For example,
   the Kubernetes restarts question got only "¿podrías proporcionar más detalles…?". This is a limit of the 1.5B
   model, seen in every run.
+  - **Reduced by the direct-answer rule** (see the investigation below): answers that only ask back 20/102 → 8/102.
 - **"Sure, I can…"** opens most English answers. It is natural, but repetitive.
+
+### Deployment and performance investigation (2026-12-04)
+
+All runs on the same shared VPS (6 vCPU, no GPU). Other software on it used **2.3–4.8 cores of the 6** during the
+runs (measured by the benchmark itself, "background CPU"). That load changed between runs more than any setting
+did, so every comparison below names the background load next to it. 20-turn runs (the first 20 of the 34 English
+spoken inquiries), Qwen2.5 1.5B Q4_0, F8 1 s after the customer stops.
+
+**Why Text mode was slower than Voice Call.** The 0.4 conversation layout put the remembered facts first, then a
+sliding summary, then a sliding window of recent turns, and trimmed the front when it grew too long. Every new turn
+changed the start of the prompt, so the engine's prompt cache was lost from there on and the whole conversation was
+re-read. Text mode pays that entire cost after the message is posted; Voice Call hides part of it in drafts made
+while the customer is still talking.
+
+- **Fix:** the conversation is now an append-only log ("Customer: …", "You (suggested): …"). When it grows past 12
+  exchanges, the oldest half is dropped in one block and replaced by the facts from those turns. The prompt start
+  changes only at those rare points. The 0.4 layout is kept for benchmarks (`--legacy-memory`).
+- **Prompt tokens re-read per turn** (`…-prefix-reuse.txt`):
+  - **Method:** deterministic, `LiveBench prefix-reuse`; tokens estimated as characters ÷ 4; 34-turn
+    conversation; P50.
+  - **Result:** English 520 → **130**, Portuguese 581 → **184**, Spanish 586 → **181**. Over the 34 English turns,
+    15,923 → 6,681 tokens.
+- **Text mode in the app** (`…-text-layout-*.txt`, normal priority, P50):
+
+| | 0.4 layout (run 2) | Append-only (run 1) | Append-only (run 2) |
+|---|---|---|---|
+| Prompt tokens not in the cache | 426 | 109 | 121 |
+| Prompt processing | 11.8 s | 4.3 s | 5.3 s |
+| F8 → first visible text | 11.1 s | 5.3 s | 4.6 s |
+| F8 → complete spoken answer | 22.6 s | 30.5 s | 20.3 s |
+| Background CPU (other software) | 3.49 cores | 4.79 cores | – |
+
+  Prompt processing and first text clearly improved. Completion time did not improve reliably, because after the
+  first token it depends on generation speed, i.e. on how much CPU the engine got (2.07 cores in the 0.4 run, 1.01
+  in append-only run 1).
+- **Engine loop bug found and fixed:** in 0.4 layout run 1, after turn en08 no later Text message was processed. An
+  OperationCanceledException from one handler ended the engine's message loop silently. Only the engine's own
+  shutdown now ends the loop; any other error is reported as a notice and the loop continues.
+
+**Latency stages** (new per-turn `stages:` line and "Stages of the published answer" section in every call-mode
+report). Medians across the runs below:
+
+| Stage | Voice Call | Text |
+|---|---|---|
+| Dispatch (draft created → request sent) | 0 ms | 0 ms |
+| Waiting before the engine starts the request | 1.6–7.3 s | 0 ms |
+| Prompt tokens not cached / prompt processing | 36–97 tokens / 0.9–4.2 s | 121 tokens / 2.6–4.7 s |
+| Generation speed | 3–9 tok/s | 4–10 tok/s |
+| First token → first spoken sentence | 1.0–3.0 s | 1.2–3.3 s |
+| Follow-up questions (after the answer, same request) | 2.6–8.2 s | 2.7–6.2 s |
+| Regenerations (price, echo, language) | 0–5 per 20 turns, 2–47 s each | 1–2 per 20 turns, 3–12 s each |
+
+- **The Voice Call waiting time** comes from llama-server, not from the app (`…-cancel-during-prompt.txt`).
+  Cancelling a request while it generates frees the engine within ~150 ms. Cancelling it while the engine is still
+  reading its prompt does not: the next request waited 17.9–21.7 s for a cancelled 900-word prompt to be read to
+  the end. In Voice Call, 1.1–1.6 drafts per turn were superseded, all before their first sentence, so the next
+  draft often waited for the old prompt. Most of that reading is the shared conversation prefix the next draft needs
+  anyway, so it is not all lost. Not changed in this round.
+
+**Why no live answer was ready before the customer stopped.**
+
+- **Drafting starts early:** the first draft started 1.5–3.2 s after speech onset (P50), 2.2–3.8 s before the
+  customer stopped.
+- **Under this load, the first useful sentence takes longer than the turn lasts:**
+  - prompt processing: 0.9–4.2 s;
+  - waiting for a superseded draft: 1.6–7.3 s;
+  - first sentence: 1.0–3.0 s at 3–9 tok/s.
+- **Restarts:** 1.1–1.6 restarts per turn, all before the first sentence. Each one is a change of meaning, which
+  is already the only restart trigger (`SemanticRestart`).
+- **Result:** 0/20 turns had a live sentence before speech end in every run at normal or below-normal priority. The
+  exception was the above-normal run: 5/20, see below.
+
+**Engine priority** is now a setting (Settings → AI → Engine priority: Normal, BelowNormal (default), Low,
+AboveNormal; `--engine-priority` in the benchmark). Voice Call and Text, 20 turns each (`…-priority-*.txt`):
+
+| Run | Background CPU | Engine CPU | Gen. speed | Last words at F8 | Valid | F8 → complete with follow-ups (P50 / P90) |
+|---|---|---|---|---|---|---|
+| Voice, below-normal 1 | 2.26 | 2.07 | 9 tok/s | 8/20 | 20/20 | 10.7 s / 17.5 s |
+| Voice, normal 2 | 2.77 | 1.88 | 6 tok/s | 5/20 | 20/20 | 15.3 s / 25.0 s |
+| Voice, normal 1 | 3.30 | 1.66 | 5 tok/s | 0/20 | 18/20 | 18.5 s / 25.9 s |
+| Voice, below-normal 2 | 3.99 | 1.05 | 3 tok/s | 0/20 | 17/20 (2 unfinished) | 22.3 s / 47.6 s |
+| Voice, above-normal | 2.39 | 2.18 | 9 tok/s | 4/20 | **15/20** | 1.4 s / 6.7 s ¹ |
+| Text, below-normal | 2.71 | 1.91 | 10 tok/s | 20/20 | 20/20 | 7.3 s / 13.2 s |
+| Text, normal | 4.11 | 1.37 | 4 tok/s | 20/20 | 20/20 | 16.7 s / 24.9 s |
+
+¹ Not a real gain. At above-normal the engine took CPU from speech recognition: the end of turn was not detected
+for several turns, which ran together (en08–en10 became one transcript, "Do you work with" was published as a
+question). F8 often published a draft of an earlier, merged turn. 5 of 20 published answers were cut off.
+
+- **Background load predicts the result; priority does not.** Ordered by background CPU, the times rise steadily
+  whatever the priority. The whole machine was at 5.5–6.0 of 6 cores in every run, so the engine received what the
+  other software left. At similar load (2.3 vs 2.8 cores), below-normal was not slower than normal (10.7 s vs
+  15.3 s).
+- **Under heavy load (4 cores of background), below-normal got the engine 1.05 cores.** 2 of 20 answers did not
+  finish, and F8 → complete was 22.3 s. Normal priority under similar load (Text normal, 4.1 cores) gave 1.37
+  cores.
+- **Decision:** below-normal stays the default. It protects speech recognition and the meeting software. Normal is
+  one click away for a PC that is heavily loaded by other programs. AboveNormal is offered but not recommended:
+  measured, it breaks turn detection on a busy 6-core machine.
+
+**Guards** (unit-tested; counted in the runs above):
+
+- **Fabricated prices:** now also caught while streaming, and abandoned at the first invented amount instead of
+  after the whole answer.
+- **Example copy:** checks only content words. "Sure, I can hear you." was being rejected twice, leaving a greeting
+  unanswered.
+- **Echo and language:** guards unchanged.
+
+**Hardware benchmark utility** (`tools/hardware-benchmark`, released as an asset of the v0.5.0 prerelease):
+
+- compares the CPU engine with the Vulkan engine on the same model, alternating their order;
+- downloads the Vulkan build that matches the installed engine, checked against the GitHub SHA-256;
+- recommends the GPU only if it completes answers at least 10% faster than the CPU.
+
+On this VPS (`-Vulkan force`), no Vulkan device was found and it fell back to CPU: 1.6 tok/s at 85–96% background
+load. **The Intel UHD 630 has not been measured;** do not assume it is faster.
+
+**Validation kit** (`tools/validation-kit`). It runs the whole installed app in every call mode with the 34 spoken
+questions on the target PC (Windows voices, played through the speakers) and writes one summary. It is free, local
+and leaves the settings unchanged.
+
+- **Tested end to end on this VPS with the released 0.5.0 build** (`-Turns 2`):
+  - Text: 2/2 valid, F8 → complete answer 6.8 s and 20.1 s;
+  - Voice Call: both questions transcribed and answered, 2/2 valid.
+- **Speech:** generating the 34 spoken questions with the Windows voices took about a minute.
+- **Packaging:** `artifacts\AIVoiceCopilot-validation-kit-0.5.0.zip` (65 MB, self-contained test player), SHA-256
+  `53e49b8b3cdf3f498e8fa5f556bf4baf684904f9896ecfb536cbf8dc8158aa29`.
+
+**Portuguese and Spanish answer quality: model comparison** (`…-models-pt-es-*.txt`):
+
+- **Method:** the 25 Portuguese and Spanish technical, long and concern inquiries; each model with the same prompts,
+  grammar and engine; one after another on the loaded VPS.
+- **Timing:** timings depend on the load at the time; read them as relative sizes only.
+
+| Model (all free, Q4) | Size | Concepts | Only asks back | Customer's language | Echo | Invented prices | Words (P50) | Complete response (P50) |
+|---|---|---|---|---|---|---|---|---|
+| Qwen2.5 1.5B (current) | 1.0 GB | 77% | 9/25 | 25/25 | 1 | 0 | 19 | 8.7 s |
+| Qwen2.5 1.5B + direct-answer rule | 1.0 GB | 81% | 3/25 | 25/25 | 0 | 0 | 22 | 5.7 s |
+| Gemma 3 1B | 0.7 GB | 54% | 10/25 | **18/25** | 1 | 0 | 10 | 6.1 s |
+| Llama 3.2 3B | 1.9 GB | 85% | 1/25 | 25/25 | 0 | 0 | 25 | 16.0 s |
+| SmolLM3 3B | 1.9 GB | **96%** | 0/25 | 25/25 | 0 | 0 | 40 | 18.3 s |
+| Gemma 3 4B | 2.4 GB | 83% | 1/25 | 25/25 | 0 | 0 | 29 | 32.3 s |
+
+- **Model decision: the model is not replaced.** SmolLM3 3B gives clearly the best Portuguese and Spanish answers. On
+  this VPS, though, it took about 2× as long to a complete response, with answers twice as long. Llama 3.2 3B and
+  Gemma 3 4B are slower without being better than SmolLM3. Gemma 3 1B answered 7 of 25 in the wrong language.
+- **Candidate for the target PC:** SmolLM3 3B. Its speed there must be measured with the hardware benchmark before
+  it can be offered.
+
+**Direct-answer rule, now on.** One instruction line, not added for greetings: "Answer it directly first: give a
+recommendation, an explanation or a clear yes or no. Keep your questions for the two follow-ups."
+
+- **Method:** confirmed on all 102 inquiries (en/pt/es), back to back with and without the rule
+  (`…-llm-quality-full-direct-rule.txt`, `…-full-no-direct-rule.txt`).
+
+| | Without | With the rule |
+|---|---|---|
+| Expected concepts | 123/155 (79%) | **131/155 (85%)** |
+| Answers that only ask questions back | 20 | **8** |
+| Customer's language | 101/102 | 102/102 |
+| Valid / echo / invented prices / invented experience | 102 / 2 / 2 / 0 | 102 / 2 / 2 / 0 |
+| Follow-ups related to the turn | 74 | 84 |
+| Spoken answer length (P50) | 18 words | 19 words |
+| Complete response (P50 / P95) | 6.8 s / 12.2 s | 11.5 s / 72.0 s |
+
+  The slower times of the rule's run most likely come from the host, not from the rule:
+  - the answers had the same length (one instruction line adds about 25 prompt tokens, cached after the first turn);
+  - generation speed itself dropped (7 vs 10 tok/s P50);
+  - the P95 of 72 s matches the heavy background load seen in other runs.
+
+  An interleaved timing run on a quiet PC would confirm this.
+- **Invented commitments: 2 with the rule, 2 without.** This benchmark measures the model alone, without the app's
+  price guard.
+  - **"How much would a simple landing page cost?"** Both versions named an amount ("$1,000 to $2,000" and
+    "starts at $500"). In the app, the guard catches both and regenerates, because the amount appears nowhere in
+    the profile or the conversation.
+  - **Without the rule:** "$50 per hour", which the guard also catches.
+  - **With the rule:** a Portuguese answer repeated the customer's own budget (25,000 reais) and promised it was
+    enough. The guard does not catch this: the amount came from the customer.
 
 ### Build and tests (0.5.0 development build)
 
-- 193 automated tests pass (`dotnet test tests\AIVoiceCopilot.Tests -c Release`).
+- 197 automated tests pass (`dotnet test tests\AIVoiceCopilot.Tests -c Release`).
 - `build\publish.ps1` → `artifacts\AIVoiceCopilot-0.5.0-win-x64.zip` (91.9 MB, self-contained, with llama.cpp), SHA-256
   `5871721c070eec5360dc079d27ce87a36eafebce668b0d7faa364d53aecb8ff2`.
 - The packaged `AIVoiceCopilot.exe --snapshot` run passed the same window checks as the development build.
@@ -221,6 +401,12 @@ the original example stays.
 ### Unresolved
 
 - **Latency targets.** Not met on this VPS: first words < 1 s and complete < 3 s after F8 were missed in every mode.
+  No live sentence was ready before the customer stopped at normal or below-normal priority. On this machine that
+  is a CPU limit: with 2–4 of 6 cores used by other software, the engine gets 1–2 cores. The target PC
+  (i5-10400, 12 threads) has not been measured; use the validation kit and the hardware benchmark there.
+- **A superseded draft still occupies the engine** until its prompt is read (llama-server cannot cancel prompt
+  processing). Measured, not changed.
+- **Not production-ready.** Real calls and the target PC are unmeasured.
 - **Earlier topics leak into answers.** In a continuous conversation, answers sometimes drift toward earlier topics.
   For a 1.5B model the conversation history in the prompt carries too much weight.
 - **Idle memory growth.** A 0.4 instance left open about 10 hours, with no session, had grown to 1.7 GB (fresh:

@@ -14,6 +14,8 @@ public class ExampleCopyTests
         Assert.True(EchoGuard.IsExampleCopy(PromptBuilder.CompactExampleAnswer, "How much would a simple landing page cost"));
         Assert.True(EchoGuard.IsExampleCopy("Sure, I can take care of hosting as well, usually on AWS", "How much would a"));
         Assert.False(EchoGuard.IsExampleCopy(PromptBuilder.CompactExampleAnswer, "Can you also look after our hosting?"));
+        Assert.False(EchoGuard.IsExampleCopy("Sure, I can hear you.", "Hi, can you hear me okay?"));
+        Assert.False(EchoGuard.IsExampleCopy("Sure, I can hear you fine. How can I help you today?", "Hi, can you hear me okay?"));
         Assert.False(EchoGuard.IsExampleCopy("A simple landing page usually costs a few hundred dollars, depending on the design.", "How much would a simple landing page cost"));
     }
 

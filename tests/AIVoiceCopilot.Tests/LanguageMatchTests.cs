@@ -43,6 +43,20 @@ public class LanguageMatchTests
         Assert.EndsWith("Reply as the professional, without repeating their words.", english);
     }
 
+    [Fact]
+    public void Questions_are_told_to_answer_first_but_greetings_are_not()
+    {
+        static string Build(string text) => PromptBuilder.BuildUserPrompt(new PromptInput(text, TurnAnalyzer.Analyze(text, 1000, true),
+            ResponseKind.Standard, null, null, "auto", "", Array.Empty<Core.Knowledge.KnowledgeHit>(), null));
+        const string rule = "Answer it directly first";
+
+        Assert.Contains(rule, Build("¿Cómo escalarías una API con mucho tráfico?"));
+        Assert.DoesNotContain(rule, Build("Hi, thanks for joining the call today."));
+        var off = new PromptInput("Can you sign an NDA?", TurnAnalyzer.Analyze("Can you sign an NDA?", 1000, true), ResponseKind.Standard,
+            null, null, "auto", "", Array.Empty<Core.Knowledge.KnowledgeHit>(), null) { DirectAnswer = false };
+        Assert.DoesNotContain(rule, PromptBuilder.BuildUserPrompt(off));
+    }
+
     /// <summary>Answers in English first, then in Portuguese on the retry.</summary>
     private sealed class EnglishThenPortugueseProvider : IAiProvider
     {
@@ -124,4 +138,13 @@ public class LanguageMatchTests
     [InlineData("The great question is whether you need real time.", "The great question is whether you need real time.")]
     public void Strips_generic_openers_only(string answer, string expected) =>
         Assert.Equal(expected, EchoGuard.StripGenericIntro(answer));
+
+    [Fact]
+    public void While_streaming_only_finished_amounts_are_judged()
+    {
+        const string prompt = "What would a landing page cost?";
+        Assert.False(EchoGuard.HasInventedAmount("I could build it for $1", prompt, streaming: true));   // may become $150
+        Assert.True(EchoGuard.HasInventedAmount("I could build it for $150 and", prompt, streaming: true));
+        Assert.True(EchoGuard.HasInventedAmount("I could build it for $150", prompt));                    // complete answer
+    }
 }

@@ -14,6 +14,14 @@ public enum TimelineEvent
     DraftCompleted,
     F8,
     FirstRenderedAnswer,
+    /// <summary>0.5: the request was handed to the provider (one per attempt; a retry records it again).</summary>
+    RequestSent,
+    /// <summary>0.5: the first complete spoken sentence of the answer was streamed.</summary>
+    FirstSentence,
+    /// <summary>0.5: the spoken answer is complete; the two follow-up questions are being written.</summary>
+    AnswerComplete,
+    /// <summary>0.5: the engine's own accounting for one request: prompt and generated tokens and their times.</summary>
+    EngineStats,
 }
 
 /// <summary>One instrumented moment of a customer turn. <see cref="Timestamp"/> is a <see cref="Stopwatch"/> timestamp.</summary>
@@ -36,7 +44,11 @@ public sealed class TurnTimeline
         var entry = new TimelineEntry(turnId, ev, timestamp ?? Stopwatch.GetTimestamp(), draftId, detail);
         lock (_gate)
         {
-            var turn = _turns.Last?.Value.TurnId == turnId ? _turns.Last.Value.Entries : null;
+            // Usually the newest turn; a late event of an earlier turn (a draft finishing after the next turn began) goes
+            // to that turn, not to a duplicate that For() would never return.
+            List<TimelineEntry>? turn = null;
+            for (var node = _turns.Last; node is not null; node = node.Previous)
+                if (node.Value.TurnId == turnId) { turn = node.Value.Entries; break; }
             if (turn is null)
             {
                 turn = new List<TimelineEntry>();

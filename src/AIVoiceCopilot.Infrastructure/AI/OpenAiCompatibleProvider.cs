@@ -147,6 +147,7 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
             await using var stream = await response.Content.ReadAsStreamAsync(ct);
             using var reader = new StreamReader(stream, Encoding.UTF8);
             int inputTokens = 0, outputTokens = 0, cachedTokens = 0;
+            double promptMs = 0, generationMs = 0;
             string? finish = null;
 
             while (await reader.ReadLineAsync(ct) is { } line)
@@ -155,12 +156,15 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
                 var data = line.AsSpan(5).Trim();
                 if (data.SequenceEqual("[DONE]")) break;
 
-                foreach (var ev in ParseChunk(data.ToString(), ref inputTokens, ref outputTokens, ref cachedTokens, ref finish))
+                var json = data.ToString();
+                foreach (var ev in ParseChunk(json, ref inputTokens, ref outputTokens, ref cachedTokens, ref finish))
                     yield return ev;
+                if (json.Contains("\"timings\"", StringComparison.Ordinal)) ParseTimings(json, ref promptMs, ref generationMs);
             }
 
             yield return new AiStreamEvent(AiStreamEventKind.Completed, StopReason: finish,
-                InputTokens: inputTokens, OutputTokens: outputTokens, CachedInputTokens: cachedTokens);
+                InputTokens: inputTokens, OutputTokens: outputTokens, CachedInputTokens: cachedTokens,
+                PromptMs: promptMs, GenerationMs: generationMs);
         }
     }
 
@@ -193,6 +197,18 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
                 cachedTokens = cached.GetInt32();
         }
         return events;
+    }
+
+    /// <summary>
+    /// llama-server's own timing of a request ("timings": prompt_ms for reading the uncached prompt, predicted_ms for
+    /// generating). Separates prompt processing from generation in the benchmarks. Public for unit testing.
+    /// </summary>
+    public static void ParseTimings(string json, ref double promptMs, ref double generationMs)
+    {
+        using var doc = JsonDocument.Parse(json);
+        if (!doc.RootElement.TryGetProperty("timings", out var t) || t.ValueKind != JsonValueKind.Object) return;
+        if (t.TryGetProperty("prompt_ms", out var p) && p.ValueKind == JsonValueKind.Number) promptMs = p.GetDouble();
+        if (t.TryGetProperty("predicted_ms", out var g) && g.ValueKind == JsonValueKind.Number) generationMs = g.GetDouble();
     }
 
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max] + "…";

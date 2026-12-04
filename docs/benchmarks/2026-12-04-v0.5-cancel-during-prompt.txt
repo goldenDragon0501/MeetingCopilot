@@ -1,0 +1,26 @@
+Does a cancelled request delay the next one? 
+(llama-server b12918, qwen2.5-1.5b-instruct-q4_0, -c 4096 --jinja -np 1)
+2026-12-04, same VPS (6 vCPU, shared, heavily loaded by other software). The previous request was sent with curl --max-time
+(400 max tokens), the next one with .NET HttpClient streaming, reading llama-server's "timings".
+
+Each line: a fresh ~40-word request is sent right after the previous request was cancelled (connection closed,
+as the app does when a draft is superseded). "waiting beyond that" = first token minus the server's own prompt_ms
+for that request, i.e. time spent before the server started on it.
+
+--- no previous request
+next request: first token 1520 ms, its prompt processing 1,368 ms, waiting beyond that 152 ms
+next request: first token 1458 ms, its prompt processing 1,323 ms, waiting beyond that 135 ms
+next request: first token 1684 ms, its prompt processing 1,557 ms, waiting beyond that 127 ms
+--- previous request cancelled during generation (after 4 s)
+next request: first token 1456 ms, its prompt processing 1,319 ms, waiting beyond that 137 ms
+next request: first token 2075 ms, its prompt processing 1,920 ms, waiting beyond that 155 ms
+next request: first token 2448 ms, its prompt processing 2,283 ms, waiting beyond that 165 ms
+--- previous request (900-word prompt) cancelled during prompt processing (after 1 s)
+next request: first token 20520 ms, its prompt processing 2,000 ms, waiting beyond that 18,520 ms
+next request: first token 24654 ms, its prompt processing 2,971 ms, waiting beyond that 21,683 ms
+next request: first token 19894 ms, its prompt processing 2,000 ms, waiting beyond that 17,894 ms
+
+Conclusion: cancelling during generation frees the single slot within one token (~150 ms). Cancelling while the
+server is still reading the prompt does not: the server finishes reading the whole cancelled prompt first
+("stop: cancel task" is logged only afterwards). In the app this shows as "waiting beyond prompt processing" for a
+draft that replaced a superseded one (Voice Call P50 1.6-7.3 s; Text, with one draft per turn, 0 ms).

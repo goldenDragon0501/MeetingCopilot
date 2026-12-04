@@ -1,0 +1,15 @@
+=== --lang en
+0.4 layout: prompt to re-read at each turn's first request, about 520 tokens median, 798 max, 15923 total over 34 turns (characters / 4)
+  per turn (tokens): en01:54 en02:131 en03:162 en04:100 en05:100 en06:257 en07:317 en08:373 en09:492 en10:485 en11:495 en12:482 en13:359 en14:496 en15:515 en16:533 en17:568 en18:557 en19:762 en20:618 en21:629 en22:612 en23:645 en24:549 en25:515 en26:798 en27:527 en28:558 en29:535 en30:520 en31:516 en32:568 en33:535 en34:547 
+0.5 append-only layout: prompt to re-read at each turn's first request, about 130 tokens median, 782 max, 6681 total over 34 turns (characters / 4)
+  per turn (tokens): en01:54 en02:118 en03:99 en04:100 en05:100 en06:100 en07:172 en08:227 en09:184 en10:143 en11:121 en12:122 en13:129 en14:627 en15:130 en16:130 en17:130 en18:133 en19:125 en20:630 en21:150 en22:130 en23:126 en24:111 en25:129 en26:711 en27:131 en28:132 en29:126 en30:125 en31:131 en32:782 en33:149 en34:161 
+=== --lang pt
+0.4 layout: prompt to re-read at each turn's first request, about 581 tokens median, 752 max, 17622 total over 34 turns (characters / 4)
+  per turn (tokens): pt01:106 pt02:166 pt03:220 pt04:153 pt05:152 pt06:324 pt07:377 pt08:476 pt09:445 pt10:566 pt11:564 pt12:555 pt13:551 pt14:559 pt15:549 pt16:579 pt17:664 pt18:606 pt19:620 pt20:734 pt21:752 pt22:628 pt23:623 pt24:594 pt25:581 pt26:611 pt27:616 pt28:593 pt29:587 pt30:578 pt31:584 pt32:651 pt33:591 pt34:655 
+0.5 append-only layout: prompt to re-read at each turn's first request, about 184 tokens median, 796 max, 8354 total over 34 turns (characters / 4)
+  per turn (tokens): pt01:106 pt02:170 pt03:152 pt04:153 pt05:152 pt06:164 pt07:228 pt08:255 pt09:220 pt10:198 pt11:177 pt12:174 pt13:175 pt14:646 pt15:188 pt16:183 pt17:184 pt18:187 pt19:174 pt20:686 pt21:206 pt22:194 pt23:165 pt24:159 pt25:181 pt26:767 pt27:184 pt28:182 pt29:172 pt30:173 pt31:186 pt32:796 pt33:197 pt34:205 
+=== --lang es
+0.4 layout: prompt to re-read at each turn's first request, about 586 tokens median, 884 max, 18551 total over 34 turns (characters / 4)
+  per turn (tokens): es01:103 es02:179 es03:212 es04:155 es05:152 es06:311 es07:366 es08:468 es09:533 es10:560 es11:566 es12:559 es13:557 es14:569 es15:560 es16:589 es17:673 es18:619 es19:836 es20:715 es21:733 es22:634 es23:654 es24:600 es25:582 es26:867 es27:619 es28:626 es29:594 es30:586 es31:583 es32:884 es33:597 es34:696 
+0.5 append-only layout: prompt to re-read at each turn's first request, about 181 tokens median, 842 max, 8432 total over 34 turns (characters / 4)
+  per turn (tokens): es01:103 es02:166 es03:151 es04:155 es05:152 es06:149 es07:214 es08:258 es09:225 es10:195 es11:171 es12:172 es13:173 es14:665 es15:189 es16:181 es17:181 es18:185 es19:173 es20:723 es21:207 es22:191 es23:162 es24:159 es25:179 es26:800 es27:186 es28:184 es29:172 es30:172 es31:181 es32:842 es33:197 es34:205 

@@ -48,7 +48,9 @@ public readonly record struct AiStreamEvent(
     string? StopReason = null,
     int InputTokens = 0,
     int OutputTokens = 0,
-    int CachedInputTokens = 0);
+    int CachedInputTokens = 0,
+    double PromptMs = 0,
+    double GenerationMs = 0);
 
 /// <summary>Streaming LLM provider. Implementations must honour cancellation promptly.</summary>
 public interface IAiProvider

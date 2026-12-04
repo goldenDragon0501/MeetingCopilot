@@ -2,6 +2,15 @@ using AIVoiceCopilot.Core.Prediction;
 
 namespace AIVoiceCopilot.Core.AI;
 
+/// <summary>Windows priority class of the local model engine (Settings -> AI -> Engine priority).</summary>
+public enum EnginePriority
+{
+    Normal,
+    BelowNormal,
+    Low,
+    AboveNormal,
+}
+
 public sealed class AiSettings
 {
     public AiProviderKind Provider { get; set; } = AiProviderKind.LocalEngine;
@@ -23,11 +32,12 @@ public sealed class AiSettings
     public int EngineContextSize { get; set; } = 4096;
 
     /// <summary>
-    /// Run the local engine at below-normal Windows priority, so speech recognition is never starved while the
-    /// customer talks. On by default since 0.5: in the same-session benchmark answers completed just as fast and the
-    /// transcript was complete at F8 twice as often.
+    /// Windows priority of the local engine process. Below normal (the 0.5 default) lets speech recognition, which runs
+    /// at normal priority inside the app, take the CPU first while the customer talks: in the same-session benchmark
+    /// answers completed just as fast and the transcript was complete at F8 twice as often. Normal and Above normal
+    /// favour the answer over the transcript; Low yields to every other program.
     /// </summary>
-    public bool EngineBelowNormalPriority { get; set; } = true;
+    public EnginePriority EnginePriority { get; set; } = EnginePriority.BelowNormal;
 
     /// <summary>
     /// Optional small draft model for speculative decoding (same tokenizer family, e.g. Qwen2.5 0.5B for Qwen2.5

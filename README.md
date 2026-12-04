@@ -147,7 +147,11 @@ Open **Settings** (gear icon):
    **Zipformer English** (300 MB, fastest, English only). **Whisper Base** (60 MB) is the fallback.
 2. **AI**: download **Qwen2.5 1.5B Instruct** (1.1 GB). The llama.cpp engine is already included.
    - Optional: **Qwen3 4B** for complex questions and F9.
-   - Optional: the **GPU (Vulkan)** engine, then set *GPU layers* to 99 (used from 0.5.0 on).
+   - Optional: the **GPU (Vulkan)** engine, then set *GPU layers* to 99 (used from 0.5.0 on). Run the hardware
+     benchmark first: an integrated GPU is not always faster than the CPU.
+   - *Engine priority*: BelowNormal (default) keeps speech recognition responsive. Choose Normal if other programs
+     keep the CPU busy and answers arrive late. AboveNormal is not recommended: on a busy 6-core machine it slowed
+     speech recognition enough to merge customer turns.
 3. **Audio**: choose *Application* capture and select the meeting app (for example `Zoom`, `ms-teams`, or `chrome`
    for Meet). Turn on the microphone if you want the assistant to follow your side of the conversation.
 4. **Assistant**: describe yourself (skills, services, rates you are comfortable quoting). Answers never invent
@@ -196,6 +200,8 @@ AIVoiceCopilot.exe --selftest-speech question.wav C:\temp\stt.txt  # transcribe 
 - [docs/benchmarks/](docs/benchmarks/): raw benchmark outputs and how to reproduce them (`tools/AIVoiceCopilot.LiveBench`).
 - [tools/hardware-benchmark/](tools/hardware-benchmark/): measure your own computer and get a recommended mode
   (double-click `Run-Benchmark.cmd`; no developer tools needed).
+- [tools/validation-kit/](tools/validation-kit/): measure the whole installed app on your computer in every call
+  mode with 34 spoken test questions (double-click `Run-Validation.cmd`).
 - [docs/REAL-CALL-VALIDATION.md](docs/REAL-CALL-VALIDATION.md): checklist for testing in real calls before relying
   on the app.
 - [CHANGELOG.md](CHANGELOG.md)

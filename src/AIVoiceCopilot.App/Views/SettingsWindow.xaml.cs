@@ -28,6 +28,7 @@ public partial class SettingsWindow : Window
         SourceInitialized += (_, _) => NativeMethods.ApplyDarkFrame(this);
 
         ProviderBox.ItemsSource = Enum.GetValues<AiProviderKind>();
+        EnginePriorityBox.ItemsSource = Enum.GetValues<EnginePriority>();
         SpeechProviderBox.ItemsSource = new[] { TranscriptionProviderKind.SherpaOnnx, TranscriptionProviderKind.Whisper, TranscriptionProviderKind.DeepgramFlux };
         ModeBox.ItemsSource = Enum.GetValues<OperatingMode>();
         ModeBox.SelectedItem = settings.Mode;

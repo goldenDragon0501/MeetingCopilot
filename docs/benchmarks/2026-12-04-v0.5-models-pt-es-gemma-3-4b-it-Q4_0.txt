@@ -1,0 +1,206 @@
+LLM benchmark: model=gemma-3-4b-it-Q4_0 server=http://127.0.0.1:18732/v1/ repeats=1 (2026-12-04 06:03)
+warm-up (cold cache): first token 30076 ms, complete 50990 ms, prompt tokens 759, cached 0
+
+[pt07] first token 24069 ms · answer visible 24069 ms · complete 50079 ms · 112 tokens · prompt 837 (cached 242)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: A gente é uma transportadora de médio porte e hoje os despachantes usam planilha, telefone e WhatsApp pra distribuir as entregas, e isso está virando uma bagunça. Queremos um sistema web onde eles vejam todos os pedidos, escolham o motorista e acompanhem o status. Como você faria isso?
+  answer:   Entendo perfeitamente. Nossa, isso é um desafio comum, e faz todo o sentido que vocês precisem de uma solução mais organizada. O que eu faria, inicialmente, seria criar um painel centralizado, onde os despachantes tenham uma visão clara de todos os pedidos, com informações sobre o motorista designado e o status da entrega em tempo real.
+  q1:       Como está a prioridade para vocês no momento, melhorando a organização ou a comunicação?
+  q2:       Quais seriam os principais indicadores que vocês gostariam de acompanhar nesse painel?
+
+[pt08] first token 17768 ms · answer visible 17768 ms · complete 33721 ms · 73 tokens · prompt 811 (cached 320)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Nossa loja virtual roda na Nuvemshop e o estoque fica num ERP separado. Todo fim de dia alguém exporta planilhas pra atualizar o estoque e sempre dá erro. Dá pra automatizar isso?
+  answer:   Entendo perfeitamente. Então, você está dizendo que a sincronização entre a Nuvemshop e o seu ERP está sendo feita manualmente através de planilhas, e isso acaba gerando erros, certo?
+  q1:       Como você está lidando com esses erros manualmente no momento?
+  q2:       O que você espera que a automatização traga para o seu negócio?
+
+[pt09] first token 17921 ms · answer visible 17921 ms · complete 32639 ms · 86 tokens · prompt 800 (cached 319)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Nosso banco Postgres fica muito lento quando a tabela passa de cinquenta milhões de linhas. Você faria sharding ou tem algo melhor pra tentar antes?
+  answer:   Entendo perfeitamente, isso é um problema comum com grandes volumes de dados. Honestamente, o sharding pode ser uma solução eficaz, mas existem algumas outras abordagens que podemos explorar primeiro. A forma como eu normalmente abordaria isso é otimizando as consultas e índices existentes.
+  q1:       Out of curiosity, quais tipos de consultas estão sendo mais lentas?
+  q2:       Como você está monitorando o desempenho do banco atualmente?
+
+[pt10] first token 18804 ms · answer visible 18804 ms · complete 31288 ms · 67 tokens · prompt 790 (cached 318)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Os pods no Kubernetes ficam reiniciando quando o tráfego aumenta. Por onde você começaria?
+  answer:   Entendo, isso é bem comum, principalmente com picos de tráfego. Honestamente, eu começaria investigando o que está causando o reinício, e se é algo relacionado ao consumo de recursos.
+  q1:       Você já fez algum teste para identificar a causa?
+  q2:       Como você está monitorando o uso de recursos agora?
+
+[pt11] first token 17726 ms · answer visible 17726 ms · complete 35226 ms · 79 tokens · prompt 783 (cached 317)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Vale mais a pena usar GraphQL ou REST na nossa API pública nova?
+  answer:   Entendo, é uma ótima pergunta! Na minha experiência, GraphQL geralmente é uma escolha mais eficiente para APIs públicas, especialmente se você espera muitas consultas complexas. REST pode ser mais simples para casos mais básicos, mas tende a gerar mais requisições.
+  q1:       Você está planejando uma API com muitas consultas específicas?
+  q2:       Qual o volume de dados que você espera que a API lide?
+
+[pt12] first token 17027 ms · answer visible 17027 ms · complete 36050 ms · 90 tokens · prompt 787 (cached 316)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Como você faria a autenticação de um app em React Native com backend em Node?
+  answer:   Com certeza, para isso, eu usaria JWTs, que são stateless e bem seguros, e faria com que o backend emitisse o token após a autenticação. Eu também implementaria um refresh token para manter a sessão ativa sem precisar do usuário digitar suas credenciais a cada vez.
+  q1:       Você já tem alguma solução de autenticação em mente?
+  q2:       O que seria mais importante, a facilidade de integração ou a segurança no processo?
+
+[pt13] first token 17447 ms · answer visible 17447 ms · complete 30377 ms · 67 tokens · prompt 784 (cached 315)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: O Redis serve pra fazer cache do catálogo de produtos ou é exagero?
+  answer:   Entendo a sua questão. O Redis pode ser bastante útil para o cache do catálogo, sim, mas dependendo do volume de produtos e da frequência de acesso, pode ser um pouco exagerado inicialmente.
+  q1:       Como você imagina o tráfego no catálogo?
+  q2:       Você sente que a velocidade de busca é um ponto crítico hoje?
+
+[pt14] first token 18728 ms · answer visible 18729 ms · complete 32335 ms · 65 tokens · prompt 790 (cached 314)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Queremos sair do monolito pra microsserviços. Faz sentido pra um time de quatro devs?
+  answer:   Entendo perfeitamente. É um passo importante e bastante comum para equipes desse tamanho. A migração para microsserviços pode trazer muita flexibilidade e escalabilidade.
+  q1:       Como você está visualizando essa transição, em termos de prioridades?
+  q2:       O que você espera alcançar com essa mudança, especificamente?
+
+[pt15] first token 17934 ms · answer visible 17934 ms · complete 25847 ms · 44 tokens · prompt 791 (cached 313)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Precisamos integrar o ERP com a loja virtual pra sincronizar o estoque automaticamente. Você já fez algo parecido?
+  answer:   Claro, entendi. Isso é super importante para sincronizar o estoque e evitar problemas.
+  q1:       Que tipo de ERP vocês estão usando atualmente?
+  q2:       Quais são os principais desafios que vocês esperam encontrar nessa integração?
+
+[pt16] first token 19498 ms · answer visible 19498 ms · complete 33902 ms · 70 tokens · prompt 786 (cached 312)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Nossas imagens Docker têm quase dois gigas. Como dá pra diminuir?
+  answer:   Entendo, quase dois gigas é um tamanho considerável. A forma mais simples de reduzir isso é otimizar as imagens, removendo arquivos desnecessários e usando camadas menores.
+  q1:       Como você está lidando com a construção dessas imagens atualmente?
+  q2:       Quais são os principais componentes que você acha que estão contribuindo mais para o tamanho?
+
+[pt30] first token 17388 ms · answer visible 17388 ms · complete 32308 ms · 75 tokens · prompt 786 (cached 311)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Dá pra integrar nosso ERP com o Salesforce pra que os pedidos entrem automaticamente?
+  answer:   Claro que podemos fazer isso! Normalmente, a integração entre o ERP e o Salesforce é feita através de APIs, e a forma mais eficiente de automatizar os pedidos depende bastante do seu ERP e das funcionalidades do Salesforce.
+  q1:       Como você está vendo essa integração em termos de prioridades?
+  q2:       O que você espera que aconteça exatamente quando um pedido é feito no Salesforce?
+
+[pt31] first token 19093 ms · answer visible 19094 ms · complete 38781 ms · 90 tokens · prompt 790 (cached 310)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Queremos um chatbot com IA que responda dúvidas dos clientes usando nossa documentação. Como funcionaria?
+  answer:   Com certeza, podemos criar um chatbot com IA que utilize a sua documentação para responder às dúvidas dos clientes. A ideia seria que ele buscasse as informações relevantes na documentação e as apresentasse de forma clara e direta. Poderíamos usar modelos de linguagem grandes para entender as perguntas dos clientes e encontrar as respostas mais adequadas.
+  q1:       Como está a organização da sua documentação atualmente?
+  q2:       Qual o volume aproximado de dúvidas que espera receber?
+
+[pt33] first token 18830 ms · answer visible 18830 ms · complete 40237 ms · 112 tokens · prompt 812 (cached 309)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Hoje nosso time de suporte responde umas trezentas mensagens por dia, a maioria sobre prazo de entrega e troca, e queremos diminuir isso sem o cliente se sentir abandonado. O que você sugere?
+  answer:   Entendo perfeitamente, isso é um desafio comum. Honestamente, para reduzir essas dúvidas sobre prazos e trocas, a minha abordagem seria criar um painel de autoatendimento bem completo, com respostas para as perguntas mais frequentes. Poderíamos usar um chatbot ou até mesmo um sistema de FAQs bem estruturado.
+  q1:       Como você imagina que seria ideal esse painel para o seu time de suporte?
+  q2:       Você sente que o cliente gostaria que o painel estivesse disponível desde o início, ou seria algo que poderia ser implementado depois?
+
+[es07] first token 19133 ms · answer visible 19134 ms · complete 31427 ms · 64 tokens · prompt 831 (cached 308)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Somos una empresa de logística mediana y ahora mismo los despachadores usan hojas de cálculo, llamadas y WhatsApp para asignar las entregas, y se está volviendo un caos. Queremos una aplicación web donde vean todos los pedidos, asignen conductores y sigan el estado. ¿Cómo lo plantearías?
+  answer:   Entiendo perfectamente. Eso suena como un reto bastante común, y es genial que estén buscando una solución.
+  q1:       ¿Qué tan grande es el equipo de despachadores y cuántos pedidos manejáis normalmente al día?
+  q2:       ¿Qué tipo de información sobre el estado de las entregas sería esencial ver en la aplicación?
+
+[es08] first token 18185 ms · answer visible 18185 ms · complete 26184 ms · 46 tokens · prompt 811 (cached 314)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nuestra tienda online está en Shopify y el inventario vive en un sistema de almacén aparte. Cada tarde alguien exporta archivos CSV para sincronizar el stock y siempre falla. ¿Se podría automatizar?
+  answer:   Entiendo perfectamente. Eso suena como una situación bastante común y frustrante.
+  q1:       ¿Cómo está manejando la sincronización de inventarios actualmente?
+  q2:       ¿Qué tan frecuente son estos fallos al exportar los archivos CSV?
+
+[es09] first token 19354 ms · answer visible 19354 ms · complete 28342 ms · 46 tokens · prompt 804 (cached 313)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nuestra base de datos Postgres se vuelve muy lenta cuando una tabla pasa de cincuenta millones de filas. ¿Harías sharding o hay algo mejor que probar antes?
+  answer:   Entiendo, es un problema común cuando crecen las bases de datos.
+  q1:       ¿Cómo está afectando esa lentitud a las aplicaciones que dependen de ella?
+  q2:       ¿Qué tipo de consultas son las que más tardan?
+
+[es10] first token 18321 ms · answer visible 18321 ms · complete 30641 ms · 69 tokens · prompt 788 (cached 312)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Los pods en Kubernetes se reinician cuando sube la carga. ¿Por dónde empezarías?
+  answer:   Entiendo, es un problema común con la escalabilidad. Honestamente, lo primero que haría sería revisar los logs para ver qué está causando esos reinicios, buscando patrones o errores específicos.
+  q1:       ¿Qué tipo de logs estás viendo actualmente?
+  q2:       ¿Cómo es la configuración de los recursos de los pods, como la memoria y el CPU?
+
+[es11] first token 16227 ms · answer visible 16227 ms · complete 28191 ms · 62 tokens · prompt 781 (cached 311)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿Nos conviene GraphQL o REST para nuestra nueva API pública?
+  answer:   Pues, eso es una excelente pregunta. Para poder darte una opinión más certera, necesito entender un poco mejor cómo planeas usar esa API.
+  q1:       ¿Cómo se vería el volumen de peticiones que esperas?
+  q2:       ¿Hay mucha lógica de negocio compleja que necesites exponer en la API?
+
+[es12] first token 17297 ms · answer visible 17297 ms · complete 35149 ms · 78 tokens · prompt 787 (cached 310)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: ¿Cómo manejarías la autenticación de una app en React Native con backend en Node?
+  answer:   Pues, para eso, normalmente usaría JWT, que es una forma bastante común y segura de manejar la autenticación. Luego, implementaría middleware para validar los tokens en el backend de Node, asegurándome de que sean válidos y no hayan expirado.
+  q1:       ¿Cómo está manejando la seguridad actualmente?
+  q2:       ¿Qué tan importante es la integración con otros sistemas para ustedes?
+
+[es13] first token 19304 ms · answer visible 19304 ms · complete 28036 ms · 48 tokens · prompt 783 (cached 309)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: ¿Redis sirve para cachear el catálogo de productos o es demasiado?
+  answer:   Pues, Redis es muy bueno para cachear el catálogo de productos, es una opción excelente para mejorar la velocidad.
+  q1:       ¿Cómo está funcionando la carga del catálogo actualmente?
+  q2:       ¿Qué tan importante es la velocidad de carga para ustedes?
+
+[es14] first token 19150 ms · answer visible 19150 ms · complete 32354 ms · 74 tokens · prompt 791 (cached 308)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Queremos pasar del monolito a microservicios. ¿Tiene sentido para un equipo de cuatro desarrolladores?
+  answer:   Entiendo perfectamente. Eso es un cambio importante, y sí, creo que puede ser una buena estrategia para un equipo de cuatro desarrolladores, especialmente si buscáis mayor flexibilidad y escalabilidad.
+  q1:       ¿Cómo estáis organizados actualmente, en cuanto a las responsabilidades de cada uno?
+  q2:       ¿Qué tipo de desafíos os imagináis al hacer este tipo de transición?
+
+[es15] first token 17657 ms · answer visible 17657 ms · complete 31609 ms · 72 tokens · prompt 791 (cached 307)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Queremos un chatbot para atención al cliente que responda en español e inglés. ¿Qué tecnología recomendarías?
+  answer:   Pues, para eso, yo pensaría en algo basado en Node.js y quizás React, para la interfaz, ¿te parece? Eso nos daría flexibilidad para manejar ambos idiomas y escalar a medida que crezca.
+  q1:       ¿Cómo estás manejando la traducción de las respuestas en inglés?
+  q2:       ¿Qué tan importante es la integración con los sistemas existentes?
+
+[es16] first token 18972 ms · answer visible 18972 ms · complete 32852 ms · 67 tokens · prompt 787 (cached 306)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nuestras imágenes de Docker pesan casi dos gigas. ¿Cómo las reducimos?
+  answer:   Entiendo, eso es bastante considerable. Lo que podríamos hacer es analizar la estructura de esas imágenes, buscar capas redundantes y optimizar los archivos dentro de ellas.
+  q1:       ¿Cómo está manejando la gestión de esas imágenes actualmente?
+  q2:       ¿Qué tan importante es la reducción del tamaño para ustedes, considerando el impacto en la velocidad?
+
+[es30] first token 19426 ms · answer visible 19426 ms · complete 28523 ms · 55 tokens · prompt 784 (cached 305)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: ¿Se puede integrar nuestro ERP con Salesforce para que los pedidos entren automáticamente?
+  answer:   Claro que sí, podemos trabajar en esa integración. Normalmente, eso implica mapear los datos entre ambos sistemas para que la información fluya sin problemas.
+  q1:       ¿Cómo está gestionando actualmente los pedidos?
+  q2:       ¿Qué tan importante es la sincronización en tiempo real?
+
+[es33] first token 19742 ms · answer visible 19742 ms · complete 38408 ms · 95 tokens · prompt 815 (cached 304)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Ahora nuestro equipo de soporte contesta unos trescientos correos al día, la mayoría sobre plazos de entrega y devoluciones, y queremos reducir esa carga sin que el cliente se sienta ignorado. ¿Qué sugieres?
+  answer:   Entiendo perfectamente. Es una carga importante, y reducir esos correos sin perder la sensación de atención al cliente es clave. La forma en que yo lo abordaría es implementando un chatbot inteligente que pueda responder las preguntas más frecuentes y dirigir las solicitudes más complejas al equipo de soporte.
+  q1:       ¿Qué tipo de preguntas sobre plazos y devoluciones son las más comunes?
+  q2:       ¿Cómo se vería la integración del chatbot para que el cliente se sienta atendido?
+
+Summary (warm cache)
+  samples: 25
+  prompt order: 0.5 (instructions before the turn)
+  prompt tokens not in cache    P50 479 tokens · P95 523 · P99 n/a (<100 samples) · n=25
+  time to first token    P50 18728 ms · P95 19742 · P99 n/a (<100 samples) · n=25
+  answer text visible    P50 18729 ms · P95 19742 · P99 n/a (<100 samples) · n=25
+  first spoken sentence  P50 20762 ms · P95 26101 · P99 n/a (<100 samples) · n=25
+  answer complete        P50 29665 ms · P95 35973 · P99 n/a (<100 samples) · n=25
+  complete response      P50 32335 ms · P95 40237 · P99 n/a (<100 samples) · n=25
+  generation speed       P50 5 tok/s · P95 6 · P99 n/a (<100 samples) · n=25
+  valid format (answer + exactly two questions): 25/25
+  output tokens per answer      P50 70 tokens · P95 112 · P99 n/a (<100 samples) · n=25
+  spoken answer length          P50 29 words · P95 56 · P99 n/a (<100 samples) · n=25
+  answers that only repeat the customer (echo): 0/25
+  follow-ups related to the turn (share a content word): 18/25
+  category long         valid 6/6 · concepts 11/12
+  category technical    valid 19/19 · concepts 29/36
+  expected concepts mentioned: 40/48 (83%)
+  answered in the customer's language: 25/25
+  answers with invented price/deadline commitments: 0/25
+  answers opening with a generic introduction: 0/25
+  answers that only ask questions back instead of answering: 1/25
+  answers claiming experience or past clients not in the profile: 0/25
+  engine CPU: 3574 CPU-s over 876 s wall (68% of 6 cores) · peak working set 4564 MB
+
+Prompt-cache reuse (live draft refresh)
+  unrelated turn after another turn: first token 17234 ms (cached 302/747 prompt tokens)
+  same turn, extended by a few words: first token 16434 ms (cached 301/755 prompt tokens)
