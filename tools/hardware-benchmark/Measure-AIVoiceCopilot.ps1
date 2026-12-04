@@ -1,34 +1,46 @@
 <#
 .SYNOPSIS
-  Measures how fast AIVoice Copilot's local answer model runs on THIS computer and recommends an operating mode.
+  Measures how fast AIVoice Copilot's local answer model runs on THIS computer, compares the CPU engine with the GPU
+  (Vulkan) engine, and recommends settings.
 
 .DESCRIPTION
-  Standalone: it needs only an installed AIVoice Copilot (0.4.0 or later) and a downloaded answer model.
-  No .NET SDK, no internet, no API keys, no cost.
+  Standalone: it needs only an installed AIVoice Copilot (0.4.0 or later; 0.5.0 recommended) and a downloaded answer
+  model. No .NET SDK, no API keys, no cost. The only internet access is the optional, free download of the llama.cpp
+  Vulkan engine from GitHub (the same build the app uses), verified against GitHub's published SHA-256.
 
   It:
     1. records the hardware (CPU, cores, instruction sets, RAM, GPUs, virtual machine or not, power plan, background load);
-    2. starts the same llama.cpp engine the app uses, with the same model, on 127.0.0.1 only;
-    3. sends the same kind of request the app sends (system prompt + profile + customer turn, about 56 output tokens),
-       several times, for each engine (CPU, plus GPU/Vulkan if downloaded) and thread setting;
-    4. writes a report and the raw numbers, and recommends Maximum Speed, Balanced or Maximum Quality.
+    2. finds the CPU engine of the installed app and, when the computer has a real GPU (for example Intel UHD Graphics
+       630), the matching Vulkan engine: downloaded if missing (-Vulkan auto), into the folder the app itself uses;
+    3. starts each engine with the same model on 127.0.0.1 only and sends the same kind of request the app sends,
+       several times. Engines alternate across rounds (CPU, GPU, then GPU, CPU, ...) so that background load affects
+       both alike;
+    4. writes a report and the raw numbers, compares CPU and GPU side by side, and recommends a mode and settings.
+
+  A GPU is NOT assumed to be faster: integrated GPUs share memory bandwidth with the CPU and are often slower for
+  generation. The GPU is recommended only when it measured at least 10% faster for the complete answer.
 
   Close AIVoice Copilot (or at least end the AI session) before running it, otherwise both compete for the CPU.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\Measure-AIVoiceCopilot.ps1
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\Measure-AIVoiceCopilot.ps1 -Runs 8 -Models qwen2.5-1.5b-instruct-q4_0.gguf,Qwen3-1.7B-Q4_K_M.gguf
+  powershell -ExecutionPolicy Bypass -File .\Measure-AIVoiceCopilot.ps1 -Runs 8 -Rounds 3 -Vulkan force
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File .\Measure-AIVoiceCopilot.ps1 -Models qwen2.5-1.5b-instruct-q4_0.gguf,Qwen3-1.7B-Q4_K_M.gguf
 #>
 param(
     [string[]]$Models = @("qwen2.5-1.5b-instruct-q4_0.gguf"),
     [int]$Runs = 5,
+    [int]$Rounds = 2,
+    [ValidateSet("auto", "skip", "force")][string]$Vulkan = "auto",
     [string]$OutDir = (Join-Path ([Environment]::GetFolderPath("Desktop")) "AIVoiceCopilot-benchmark"),
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "Programs\AIVoiceCopilot"),
     [switch]$Force
 )
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 # Accept "a,b" passed as one string by powershell -File.
 $Models = @($Models | ForEach-Object { $_ -split "," } | Where-Object { $_ })
 $dataDir = Join-Path $env:LOCALAPPDATA "AIVoiceCopilot"
@@ -45,6 +57,13 @@ function Get-Median([double[]]$v) {
     if (-not $v -or $v.Count -eq 0) { return [double]::NaN }
     $s = $v | Sort-Object; $n = $s.Count
     if ($n % 2) { return [double]$s[($n - 1) / 2] } else { return ([double]$s[$n / 2 - 1] + [double]$s[$n / 2]) / 2 }
+}
+function Get-Load { (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average }
+# Native programs write their version and device lists to stderr; Windows PowerShell 5.1 turns that into an error
+# under ErrorActionPreference = Stop, so run them with Continue.
+function Invoke-Native([string]$exe, [string[]]$arguments) {
+    $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    try { (& $exe @arguments 2>&1 | ForEach-Object { "$_" }) -join "`n" } finally { $ErrorActionPreference = $old }
 }
 
 # ---------- 0. Is the app running? ----------
@@ -81,7 +100,9 @@ foreach ($g in $gpus) {
     $vram = if ($g.AdapterRAM -gt 0) { "$(Fmt ($g.AdapterRAM / 1GB)) GB reported" } else { "VRAM not reported" }
     Add-Line "GPU            : $($g.Name)  ($vram, driver $($g.DriverVersion))"
 }
-$samples = 1..5 | ForEach-Object { (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average; Start-Sleep -Milliseconds 800 }
+# Display adapters that cannot run Vulkan compute (remote desktop, basic display, virtual adapters).
+$realGpus = @($gpus | Where-Object { $_.Name -notmatch "Microsoft Basic|Remote|Virtual|Hyper-V|Jump Desktop|Virtual Display|Mobile Monitor|Parsec|Citrix|VMware SVGA|Standard VGA" })
+$samples = 1..5 | ForEach-Object { Get-Load; Start-Sleep -Milliseconds 800 }
 $idleLoad = ($samples | Measure-Object -Average).Average
 Add-Line "Background CPU : $(Fmt $idleLoad '0')% before the test$(if ($idleLoad -gt 25) { '  (HIGH: close other programs for accurate numbers)' })"
 Add-Line ""
@@ -89,15 +110,56 @@ Add-Line ""
 # ---------- 2. Engines and models ----------
 $engines = New-Object System.Collections.Generic.List[object]
 $cpuExe = Join-Path $InstallDir "engine\llama-server.exe"
-if (Test-Path $cpuExe) { $engines.Add([pscustomobject]@{ Name = "CPU"; Exe = $cpuExe; Gpu = $false }) }
-$vk = Get-ChildItem (Join-Path $dataDir "engine") -Recurse -Filter llama-server.exe -ErrorAction SilentlyContinue |
-    Where-Object { $_.FullName -match "vulkan" } | Select-Object -First 1
-if ($vk) { $engines.Add([pscustomobject]@{ Name = "GPU (Vulkan)"; Exe = $vk.FullName; Gpu = $true }) }
-if ($engines.Count -eq 0) { throw "No llama.cpp engine found in $InstallDir\engine. Install AIVoice Copilot 0.4.0 or later first." }
-if (-not $vk) { Add-Line "GPU engine     : not downloaded (Settings -> AI -> GPU (Vulkan) engine). Only the CPU is tested." }
-else {
-    $devices = (& $vk.FullName --list-devices 2>&1 | Out-String).Trim() -replace "\s*\r?\n\s*", "; "
-    Add-Line "GPU engine     : $devices"
+if (-not (Test-Path $cpuExe)) { throw "No llama.cpp engine found in $InstallDir\engine. Install AIVoice Copilot 0.4.0 or later first." }
+$engines.Add([pscustomobject]@{ Name = "CPU"; Exe = $cpuExe; Gpu = $false })
+$versionText = Invoke-Native $cpuExe @("--version")
+$build = if ($versionText -match "build (\d+)") { "b$($Matches[1])" } else { $null }
+Add-Line "CPU engine     : llama.cpp $(if ($build) { $build } else { '(version unknown)' })"
+
+$vulkanDir = Join-Path $dataDir "engine\llama-vulkan"
+$vkExe = Join-Path $vulkanDir "llama-server.exe"
+if (-not (Test-Path $vkExe)) {
+    $other = Get-ChildItem (Join-Path $dataDir "engine") -Recurse -Filter llama-server.exe -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -match "vulkan" } | Select-Object -First 1
+    if ($other) { $vkExe = $other.FullName }
+}
+$wantVulkan = ($Vulkan -eq "force") -or ($Vulkan -eq "auto" -and $realGpus.Count -gt 0)
+if ($Vulkan -eq "auto" -and $realGpus.Count -eq 0) { Add-Line "GPU engine     : no GPU that can run Vulkan was found; only the CPU is tested." }
+if ($wantVulkan -and -not (Test-Path $vkExe)) {
+    if (-not $build) { Add-Line "GPU engine     : cannot tell the CPU engine's version, so the matching Vulkan engine is not downloaded." }
+    else {
+        # The same release the app downloads in Settings -> AI (ModelCatalog.EngineVulkan), into the same folder.
+        $asset = "llama-$build-bin-win-vulkan-x64.zip"
+        $url = "https://github.com/ggml-org/llama.cpp/releases/download/$build/$asset"
+        Add-Line "GPU engine     : downloading $asset (about 40 MB, free) ..."
+        try {
+            $zip = Join-Path $env:TEMP $asset
+            Invoke-WebRequest $url -OutFile $zip -UseBasicParsing -Headers @{ "User-Agent" = "AIVoiceCopilot-benchmark" }
+            $expected = $null
+            try {
+                $rel = Invoke-RestMethod "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/$build" -Headers @{ "User-Agent" = "AIVoiceCopilot-benchmark" }
+                $digest = ($rel.assets | Where-Object { $_.name -eq $asset } | Select-Object -First 1).digest
+                if ($digest -match "^sha256:([0-9a-f]{64})$") { $expected = $Matches[1] }
+            } catch { }
+            $actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($expected -and $expected -ne $actual) { throw "SHA-256 mismatch for $asset (expected $expected, got $actual)." }
+            New-Item -ItemType Directory -Force $vulkanDir | Out-Null
+            Expand-Archive $zip -DestinationPath $vulkanDir -Force
+            Remove-Item $zip -ErrorAction SilentlyContinue
+            $vkExe = Join-Path $vulkanDir "llama-server.exe"
+            Add-Line "GPU engine     : installed in $vulkanDir ($(if ($expected) { 'SHA-256 verified' } else { 'GitHub published no checksum; size and archive checked only' }))"
+        } catch { Add-Line "GPU engine     : download failed ($($_.Exception.Message)); only the CPU is tested." }
+    }
+}
+if ($wantVulkan -and (Test-Path $vkExe)) {
+    $devices = Invoke-Native $vkExe @("--list-devices")
+    $deviceLines = @($devices -split "\r?\n" | Where-Object { $_ -match "^\s*Vulkan\d+:" } | ForEach-Object { $_.Trim() })
+    if ($deviceLines.Count -gt 0) {
+        $engines.Add([pscustomobject]@{ Name = "GPU (Vulkan)"; Exe = $vkExe; Gpu = $true })
+        Add-Line "GPU devices    : $($deviceLines -join '; ')"
+    } else {
+        Add-Line "GPU engine     : the Vulkan engine found no usable GPU device (driver missing or too old?). Only the CPU is tested."
+    }
 }
 
 $models = @($Models | Where-Object { Test-Path (Join-Path $modelsDir $_) })
@@ -125,87 +187,120 @@ function Get-FreePort {
 }
 
 $rows = New-Object System.Collections.Generic.List[object]
-$summary = New-Object System.Collections.Generic.List[object]
-foreach ($engine in $engines) {
-    foreach ($model in $models) {
-        foreach ($threads in $threadSettings) {
-            $label = "$($engine.Name) | $model | threads $(if ($threads -eq 0) { 'auto' } else { $threads })"
-            Write-Host ""; Write-Host "Testing $label ..." -ForegroundColor Cyan
-            $port = Get-FreePort
-            $log = Join-Path $OutDir "engine-$stamp-$port.log"
-            $engineArgs = @("-m", "`"$(Join-Path $modelsDir $model)`"", "--host", "127.0.0.1", "--port", "$port", "-c", "4096", "-np", "1", "--no-webui")
-            if ($threads -gt 0) { $engineArgs += @("-t", "$threads") }
-            if ($engine.Gpu) { $engineArgs += @("-ngl", "99") }
-            $proc = Start-Process -FilePath $engine.Exe -ArgumentList $engineArgs -WindowStyle Hidden -PassThru -RedirectStandardError $log -RedirectStandardOutput "$log.out"
-            try {
-                $base = "http://127.0.0.1:$port"
-                $deadline = (Get-Date).AddMinutes(3); $ready = $false; $loadSw = [Diagnostics.Stopwatch]::StartNew()
-                while ((Get-Date) -lt $deadline -and -not $proc.HasExited) {
-                    try { $h = Invoke-RestMethod "$base/health" -TimeoutSec 2; if ($h.status -eq "ok") { $ready = $true; break } } catch { }
-                    Start-Sleep -Milliseconds 300
+$acc = @{}          # label -> measurements across rounds
+$labels = New-Object System.Collections.Generic.List[string]
+$roundLoads = @()
+for ($round = 1; $round -le $Rounds; $round++) {
+    # Alternate the engine order so a burst of background load does not always hit the same engine.
+    $order = $engines.ToArray()
+    if ($round % 2 -eq 0) { [array]::Reverse($order) }
+    $roundLoad = Get-Load; $roundLoads += $roundLoad
+    Write-Host ""; Write-Host "Round $round of $Rounds (background CPU $roundLoad%)" -ForegroundColor Cyan
+    foreach ($engine in $order) {
+        foreach ($model in $models) {
+            foreach ($threads in $threadSettings) {
+                $label = "$($engine.Name) | $model | threads $(if ($threads -eq 0) { 'auto' } else { $threads })"
+                if (-not $acc.ContainsKey($label)) {
+                    $acc[$label] = [pscustomobject]@{ Engine = $engine.Name; Model = $model; Threads = $threads; Gen = @(); Pre = @(); Total = @(); Load = @() }
+                    $labels.Add($label)
                 }
-                if (-not $ready) { Add-Line "$label : engine did not start (see $log)"; continue }
-                $loadSec = $loadSw.Elapsed.TotalSeconds
+                Write-Host "Testing $label ..." -ForegroundColor Cyan
+                $port = Get-FreePort
+                $log = Join-Path $OutDir "engine-$stamp-$port.log"
+                $engineArgs = @("-m", "`"$(Join-Path $modelsDir $model)`"", "--host", "127.0.0.1", "--port", "$port", "-c", "4096", "-np", "1", "--jinja", "--no-webui")
+                if ($threads -gt 0) { $engineArgs += @("-t", "$threads") }
+                if ($engine.Gpu) { $engineArgs += @("-ngl", "99") }
+                $proc = Start-Process -FilePath $engine.Exe -ArgumentList $engineArgs -WindowStyle Hidden -PassThru -RedirectStandardError $log -RedirectStandardOutput "$log.out"
+                $ready = $false
+                try {
+                    $base = "http://127.0.0.1:$port"
+                    $deadline = (Get-Date).AddMinutes(3); $loadSw = [Diagnostics.Stopwatch]::StartNew()
+                    while ((Get-Date) -lt $deadline -and -not $proc.HasExited) {
+                        try { $h = Invoke-RestMethod "$base/health" -TimeoutSec 2; if ($h.status -eq "ok") { $ready = $true; break } } catch { }
+                        Start-Sleep -Milliseconds 300
+                    }
+                    if (-not $ready) { Add-Line "$label : engine did not start (see $log)"; continue }
+                    $acc[$label].Load += $loadSw.Elapsed.TotalSeconds
 
-                $gen = @(); $pre = @(); $total = @(); $promptTok = @()
-                for ($i = 0; $i -le $Runs; $i++) {   # run 0 is a warm-up and is not counted
-                    $turn = $turns[$i % $turns.Count]
-                    $body = @{
-                        messages = @(@{ role = "system"; content = $system }, @{ role = "user"; content = "$userProfile`n`nCustomer: $turn" })
-                        max_tokens = 56; temperature = 0; ignore_eos = $true; cache_prompt = $false
-                        chat_template_kwargs = @{ enable_thinking = $false }
-                    } | ConvertTo-Json -Depth 6
-                    $cpuBefore = $proc.TotalProcessorTime.TotalSeconds
-                    $sw = [Diagnostics.Stopwatch]::StartNew()
-                    $r = Invoke-RestMethod "$base/v1/chat/completions" -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 300
-                    $wall = $sw.Elapsed.TotalMilliseconds
-                    $proc.Refresh()
-                    $cores = ($proc.TotalProcessorTime.TotalSeconds - $cpuBefore) / ($wall / 1000)
-                    $load = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
-                    if ($i -eq 0) { continue }
-                    $t = $r.timings
-                    $gen += [double]$t.predicted_per_second; $pre += [double]$t.prompt_per_second
-                    $total += $wall; $promptTok += [double]$t.prompt_n
-                    $rows.Add([pscustomobject]@{
-                        engine = $engine.Name; model = $model; threads = $(if ($threads -eq 0) { "auto" } else { $threads }); run = $i
-                        prompt_tokens = $t.prompt_n; prompt_tok_s = (Fmt $t.prompt_per_second "0.00"); output_tokens = $t.predicted_n
-                        gen_tok_s = (Fmt $t.predicted_per_second "0.00"); wall_ms = (Fmt $wall "0"); engine_cores_used = (Fmt $cores "0.00"); system_load_pct = $load
-                    })
-                    Write-Host ("  run {0}: {1} tok/s generate, {2} tok/s prompt, {3:0} ms total, {4} cores, load {5}%" -f $i, (Fmt $t.predicted_per_second), (Fmt $t.prompt_per_second), $wall, (Fmt $cores "0.0"), $load)
+                    for ($i = 0; $i -le $Runs; $i++) {   # run 0 is a warm-up and is not counted
+                        $turn = $turns[$i % $turns.Count]
+                        $body = @{
+                            messages = @(@{ role = "system"; content = $system }, @{ role = "user"; content = "$userProfile`n`nCustomer: $turn" })
+                            max_tokens = 56; temperature = 0; ignore_eos = $true; cache_prompt = $false
+                            chat_template_kwargs = @{ enable_thinking = $false }
+                        } | ConvertTo-Json -Depth 6
+                        $cpuBefore = $proc.TotalProcessorTime.TotalSeconds
+                        $sw = [Diagnostics.Stopwatch]::StartNew()
+                        $r = Invoke-RestMethod "$base/v1/chat/completions" -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 300
+                        $wall = $sw.Elapsed.TotalMilliseconds
+                        $proc.Refresh()
+                        $cores = ($proc.TotalProcessorTime.TotalSeconds - $cpuBefore) / ($wall / 1000)
+                        $load = Get-Load
+                        if ($i -eq 0) { continue }
+                        $t = $r.timings
+                        $acc[$label].Gen += [double]$t.predicted_per_second
+                        $acc[$label].Pre += [double]$t.prompt_per_second
+                        $acc[$label].Total += $wall
+                        $rows.Add([pscustomobject]@{
+                            round = $round; engine = $engine.Name; model = $model; threads = $(if ($threads -eq 0) { "auto" } else { $threads }); run = $i
+                            prompt_tokens = $t.prompt_n; prompt_tok_s = (Fmt $t.prompt_per_second "0.00"); output_tokens = $t.predicted_n
+                            gen_tok_s = (Fmt $t.predicted_per_second "0.00"); wall_ms = (Fmt $wall "0"); engine_cores_used = (Fmt $cores "0.00"); system_load_pct = $load
+                        })
+                        Write-Host ("  run {0}: {1} tok/s generate, {2} tok/s prompt, {3:0} ms total, {4} cores, load {5}%" -f $i, (Fmt $t.predicted_per_second), (Fmt $t.prompt_per_second), $wall, (Fmt $cores "0.0"), $load)
+                    }
                 }
-                $g = Get-Median $gen; $p = Get-Median $pre; $pt = Get-Median $promptTok
-                # F8 pressed right after the customer stops: in the app the system prompt and profile are already
-                # cached, so only the customer's turn (~60 tokens) is new; then ~56 tokens are generated.
-                $firstWordsMs = 60 / $p * 1000 + 8 / $g * 1000
-                $completeMs = 60 / $p * 1000 + 56 / $g * 1000
-                $summary.Add([pscustomobject]@{
-                    Label = $label; Engine = $engine.Name; Model = $model; Threads = $threads; Gen = $g; Pre = $p; PromptTok = $pt
-                    GenMin = ($gen | Measure-Object -Minimum).Minimum; GenMax = ($gen | Measure-Object -Maximum).Maximum
-                    FirstWords = $firstWordsMs; Complete = $completeMs; Load = $loadSec
-                })
-            }
-            finally {
-                if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
-                Remove-Item "$log.out" -ErrorAction SilentlyContinue
-                if ($ready) { Remove-Item $log -ErrorAction SilentlyContinue }   # keep the log only when the engine failed
+                finally {
+                    if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+                    Remove-Item "$log.out" -ErrorAction SilentlyContinue
+                    if ($ready) { Remove-Item $log -ErrorAction SilentlyContinue }   # keep the log only when the engine failed
+                }
             }
         }
     }
 }
 
+$summary = New-Object System.Collections.Generic.List[object]
+foreach ($label in $labels) {
+    $a = $acc[$label]
+    if ($a.Gen.Count -eq 0) { continue }
+    $g = Get-Median $a.Gen; $p = Get-Median $a.Pre
+    # F8 pressed right after the customer stops: in the app the system prompt and profile are already cached, so only
+    # the customer's turn (~60 tokens) is new; then ~56 tokens are generated.
+    $summary.Add([pscustomobject]@{
+        Label = $label; Engine = $a.Engine; Model = $a.Model; Threads = $a.Threads; Gen = $g; Pre = $p
+        GenMin = ($a.Gen | Measure-Object -Minimum).Minimum; GenMax = ($a.Gen | Measure-Object -Maximum).Maximum; N = $a.Gen.Count
+        FirstWords = 60 / $p * 1000 + 8 / $g * 1000; Complete = 60 / $p * 1000 + 56 / $g * 1000; Load = (Get-Median $a.Load)
+    })
+}
+
 # ---------- 3. Report ----------
 $rows | Export-Csv $csvPath -NoTypeInformation -Encoding UTF8
 Add-Line ""
-Add-Line "Results (median of $Runs runs; 56 output tokens per answer, like the app)"
+Add-Line "Results (median of $Runs runs x $Rounds rounds; 56 output tokens per answer, like the app)"
+Add-Line "Background CPU at the start of each round: $(($roundLoads | ForEach-Object { "$_%" }) -join ', ')"
 Add-Line ("-" * 72)
 foreach ($s in $summary) {
     Add-Line $s.Label
-    Add-Line ("  generation {0} tok/s (range {1}-{2}) | prompt {3} tok/s | model load {4} s" -f (Fmt $s.Gen), (Fmt $s.GenMin), (Fmt $s.GenMax), (Fmt $s.Pre "0"), (Fmt $s.Load))
+    Add-Line ("  generation {0} tok/s (range {1}-{2}, n={3}) | prompt {4} tok/s | model load {5} s" -f (Fmt $s.Gen), (Fmt $s.GenMin), (Fmt $s.GenMax), $s.N, (Fmt $s.Pre "0"), (Fmt $s.Load))
     Add-Line ("  estimated after F8 (customer just stopped): first words {0:0.0} s, complete answer {1:0.0} s" -f ($s.FirstWords / 1000), ($s.Complete / 1000))
 }
-if ($summary.Count -eq 0) { Add-Line "No configuration could be measured."; exit 1 }
+if ($summary.Count -eq 0) { Add-Line "No configuration could be measured."; $report | Set-Content $reportPath -Encoding UTF8; exit 1 }
 
-$best = $summary | Sort-Object Gen -Descending | Select-Object -First 1
+$bestCpu = $summary | Where-Object { $_.Engine -eq "CPU" } | Sort-Object Complete | Select-Object -First 1
+$bestGpu = $summary | Where-Object { $_.Engine -ne "CPU" } | Sort-Object Complete | Select-Object -First 1
+Add-Line ""
+Add-Line "CPU versus GPU"
+Add-Line ("-" * 72)
+$useGpu = $false
+if ($bestGpu -and $bestCpu) {
+    Add-Line ("CPU best: {0} tok/s generate, {1} tok/s prompt, complete answer {2:0.0} s" -f (Fmt $bestCpu.Gen), (Fmt $bestCpu.Pre "0"), ($bestCpu.Complete / 1000))
+    Add-Line ("GPU best: {0} tok/s generate, {1} tok/s prompt, complete answer {2:0.0} s" -f (Fmt $bestGpu.Gen), (Fmt $bestGpu.Pre "0"), ($bestGpu.Complete / 1000))
+    $useGpu = $bestGpu.Complete -le 0.9 * $bestCpu.Complete
+    if ($useGpu) { Add-Line "The GPU finished answers at least 10% faster here." }
+    else { Add-Line "The GPU was not at least 10% faster here: keep the CPU engine (GPU layers = 0)." }
+} else { Add-Line "Only the CPU engine was measured." }
+$best = if ($useGpu) { $bestGpu } else { $bestCpu }
+
 Add-Line ""
 Add-Line "Recommendation"
 Add-Line ("-" * 72)
@@ -218,7 +313,7 @@ if ($best.Gen -ge 25) {
     Add-Line "Mode: Maximum Speed. For English-only calls also set the language to 'en' (Zipformer speech)."
     Add-Line "Answers on this computer will usually still be streaming when you press F8 right after the customer stops."
 }
-if ($best.Engine -like "GPU*") { Add-Line "Use the GPU: Settings -> AI -> GPU layers = 99 (requires AIVoice Copilot 0.5.0 or later; 0.4.0 always uses the CPU engine)." }
+if ($useGpu) { Add-Line "Use the GPU: Settings -> AI -> GPU layers = 99 (AIVoice Copilot 0.5.0 or later; 0.4.0 always uses the CPU engine)." }
 elseif ($best.Threads -gt 0) {
     $auto = $summary | Where-Object { $_.Engine -eq $best.Engine -and $_.Model -eq $best.Model -and $_.Threads -eq 0 } | Select-Object -First 1
     if (-not $auto -or $best.Gen -ge 1.10 * $auto.Gen) { Add-Line "Threads: set Settings -> AI -> Engine threads = $($best.Threads)." }
@@ -226,8 +321,10 @@ elseif ($best.Threads -gt 0) {
 }
 Add-Line ""
 Add-Line "Notes"
-Add-Line "- These figures are for the answer model alone. During a call, speech recognition also uses 1-2 cores,"
-Add-Line "  so real answers are somewhat slower. Use the real-call validation guide to measure the full app."
+Add-Line "- These figures are for the answer model alone, at normal priority. During a call, speech recognition also uses"
+Add-Line "  1-2 cores, and AIVoice Copilot 0.5.0 runs the engine at below-normal priority by default so speech"
+Add-Line "  recognition is never starved. Real answers are therefore somewhat slower."
+Add-Line "  Use the real-call validation guide to measure the full app."
 Add-Line "- Estimates assume the app's prompt cache (system prompt and profile already processed when F8 is pressed)."
 Add-Line "- Raw numbers: $csvPath"
 $report | Set-Content $reportPath -Encoding UTF8
