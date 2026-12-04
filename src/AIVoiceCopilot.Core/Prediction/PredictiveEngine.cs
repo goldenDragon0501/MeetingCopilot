@@ -497,6 +497,8 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
     /// answer is in English. Measured in the 0.5 quality benchmark: 8 of 68 such turns. The second attempt is kept
     /// whatever its language, so the customer is never left without an answer.
     /// </summary>
+    private const string BudgetNotice = "Response said the customer's budget is enough before the scope is known; regenerating.";
+
     private bool IsWrongLanguage(string answer, string basis)
     {
         if (!string.IsNullOrWhiteSpace(_settings.ResponseLanguage) && !_settings.ResponseLanguage.Equals("auto", StringComparison.OrdinalIgnoreCase)) return false;
@@ -508,6 +510,11 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
         var started = Stopwatch.GetTimestamp();
         for (var attempt = 0; attempt < 2; attempt++)
         {
+            // The one retry is the answer that gets kept. When the customer mentioned a budget, tell it explicitly not
+            // to judge the budget, whichever guard caused the retry: a budget the customer spelled out in words
+            // ("vinte e cinco mil reais") is usually caught first by the price guard, as "25.000 reais".
+            if (attempt == 1 && EchoGuard.MentionsBudget(basis))
+                request = request with { UserPrompt = request.UserPrompt + EchoGuard.BudgetRetryNote };
             var parser = new StreamingResponseParser();
             var firstToken = true;
             var copyChecked = false;
@@ -564,6 +571,15 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
                             abandonReason = "Response quoted a price you never gave; regenerating.";
                             break;
                         }
+                        if (attempt == 0 && EchoGuard.PromisesBudgetIsEnough(parsedNow.Answer, basis, streaming: true))
+                        {
+                            _buffer.Update(draft, parsedNow with { Answer = string.Empty, FollowUp1 = string.Empty, FollowUp2 = string.Empty });
+                            Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "said the customer's budget is enough (while streaming)");
+                            abandonReason = BudgetNotice;
+                            break;
+                        }
+                        if (attempt > 0 && EchoGuard.PromisesBudgetIsEnough(parsedNow.Answer, basis, streaming: true))
+                            parsedNow = parsedNow with { Answer = EchoGuard.RemoveBudgetPromises(parsedNow.Answer, basis) };
                         _buffer.Update(draft, parsedNow);
                         RecordRevealText(draft, parsedNow.Answer.Length > 0);
                         if (!sentenceRecorded && (parsedNow.AnswerComplete || FirstSentenceEnd().IsMatch(parsedNow.Answer)))
@@ -598,6 +614,8 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
 
                 var parsed = parser.Finish();
                 parsed = parsed with { Answer = EchoGuard.StripGenericIntro(parsed.Answer) };
+                // The retry is kept whatever it says; if it still judges the customer's budget, that sentence goes.
+                if (attempt > 0) parsed = parsed with { Answer = EchoGuard.RemoveBudgetPromises(parsed.Answer, basis) };
                 if (parsed.IsValid && attempt == 0 && !draft.Token.IsCancellationRequested &&
                     EchoGuard.HasInventedAmount(parsed.Answer + " " + parsed.FollowUp1 + " " + parsed.FollowUp2, request.UserPrompt))
                 {
@@ -606,6 +624,16 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
                     _buffer.Update(draft, parsed with { Answer = string.Empty, FollowUp1 = string.Empty, FollowUp2 = string.Empty });
                     Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "quoted a price that is not in the profile");
                     Notice?.Invoke("Response quoted a price you never gave; regenerating.");
+                    continue;
+                }
+                if (parsed.IsValid && attempt == 0 && !draft.Token.IsCancellationRequested &&
+                    EchoGuard.PromisesBudgetIsEnough(parsed.Answer, basis))
+                {
+                    // Telling the customer their budget is enough commits the professional before the scope is known.
+                    // Regenerate once with an explicit note; the second answer is kept.
+                    _buffer.Update(draft, parsed with { Answer = string.Empty, FollowUp1 = string.Empty, FollowUp2 = string.Empty });
+                    Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, "said the customer's budget is enough");
+                    Notice?.Invoke(BudgetNotice);
                     continue;
                 }
                 if (parsed.IsValid && (EchoGuard.IsEcho(parsed.Answer, basis) || EchoGuard.IsExampleCopy(parsed.Answer, basis)))

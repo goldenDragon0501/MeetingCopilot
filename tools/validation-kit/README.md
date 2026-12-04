@@ -37,6 +37,12 @@ Options:
 | `-Turns 12` | 34 | Questions per mode (the first N; latency grows during a long conversation, so 34 is the reference). |
 | `-AppExe C:\path\AIVoiceCopilot.exe` | the installed app | Which app to measure. |
 | `-OutDir C:\path` | Desktop\AIVoiceCopilot-validation | Where the reports go. |
+| `-Model SmolLM3-Q4_K_M.gguf` | qwen2.5-1.5b-instruct-q4_0.gguf | Answer model to measure (from 0.5.1). |
+| `-Threads 6` | the app's setting | Engine threads; 0 = automatic (from 0.5.1). |
+| `-GpuLayers 99` | the app's setting | 0 = CPU, 99 = GPU (Vulkan) (from 0.5.1). |
+
+The [configuration utility](../configuration-utility/README.md) prints the exact `-Model`, `-Threads` and
+`-GpuLayers` it recommends.
 
 ## What happens
 

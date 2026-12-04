@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-04 · version 0.4.0 released (branch `main`), 0.5.0 development build (branch `dev/v0.5.0`)
+Last updated: 2026-12-04 · version 0.4.0 released (branch `main`); 0.5.0 and 0.5.1 test prereleases (branch `dev/v0.5.0`)
 
 This file separates measured results from estimates. Nothing here is claimed beyond what was run. All raw outputs
 are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is described in
@@ -8,6 +8,51 @@ are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is des
 
 **Cost: $0.** No paid API (OpenAI, Anthropic, Deepgram) was called for 0.4.0, and the stored credentials were not
 used. Every mode runs locally for free.
+
+## Version 0.5.1 (test prerelease, branch `dev/v0.5.0`; not production-ready)
+
+0.5.1 packages every 0.5 improvement through commit c9c7a09 (described under 0.5.0 below), plus the following.
+
+**No new speed benchmarks were run.** The development VPS was overloaded, and the next decisions will be based on the
+target computer (i5-10400, 32 GB, UHD 630): see [docs/TARGET-PC-SETUP.md](docs/TARGET-PC-SETUP.md).
+
+**Budget promises.** The 0.5 quality run had a Portuguese answer promising that the customer's 25,000 reais was
+enough. A quick functional check (the 6 budget questions, en/pt/es, twice, Qwen2.5 1.5B, prompt instruction only)
+showed the instruction alone is not enough: 5 of the 6 answers to "is it realistic / dá pra fazer?" still judged the
+budget:
+
+- "within a budget of five thousand dollars";
+- "com o orçamento de vinte e cinco mil reais, podemos desenvolver…";
+- "Sí, es realista";
+- "un buen margen".
+
+So 0.5.1 adds a guard:
+
+- **While streaming:** an answer that says the budget is enough is abandoned and regenerated once, with an explicit
+  note.
+- **If the retry still does it:** that sentence is removed, and a neutral "depends on the scope" sentence is used if
+  nothing else is left.
+- **Tests:** the exact answers above are unit tests (all caught), along with hedged and question forms that must
+  not be caught. Not measured end to end in the app.
+
+**Configuration utility** (`tools/configuration-utility`). It uses the app's real prompts, grammar and quality
+scoring to compare:
+
+- Qwen2.5 1.5B and SmolLM3 3B;
+- CPU thread counts;
+- the Vulkan engine.
+
+It then recommends a configuration, and `-Apply` writes it to the settings. Functional checks on the VPS:
+
+- **Full flow:** 1 thread setting, 1 round, 2 quality questions. Engine start, LiveBench runs, parsing, stage 2
+  table and recommendation all worked. The Vulkan path correctly reported no usable device.
+- **`-Apply` on a copy of a real settings file:** only the intended field changed, and a backup was written.
+
+These are not benchmark results.
+
+**Tests:** 221 automated tests pass (the 197 of 0.5.0 + 24 for the budget guard). One older speech-session
+timing test (`Falling_behind_skips_live_passes_but_keeps_the_final`) failed once while the VPS was loaded, then passed
+3 runs in a row.
 
 ## Version 0.5.0 (in development, branch `dev/v0.5.0`)
 

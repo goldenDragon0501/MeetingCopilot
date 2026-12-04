@@ -31,6 +31,10 @@ param(
     [string]$AppExe = (Join-Path $env:LOCALAPPDATA "Programs\AIVoiceCopilot\AIVoiceCopilot.exe"),
     [string]$OutDir = (Join-Path ([Environment]::GetFolderPath("Desktop")) "AIVoiceCopilot-validation"),
     [int]$TimeoutMinutes = 90,
+    # Optional: measure another configuration than Balanced (for example the one Compare-Configurations recommended).
+    [string]$Model = "qwen2.5-1.5b-instruct-q4_0.gguf",
+    [int]$Threads = -1,      # -1 = keep the app setting; 0 = automatic
+    [int]$GpuLayers = -1,    # -1 = keep the app setting; 0 = CPU; 99 = GPU (Vulkan)
     [switch]$Force
 )
 $ErrorActionPreference = "Stop"
@@ -54,8 +58,8 @@ if (-not (Test-Path $player)) { throw "The test player is missing: $player. Extr
 if ((Get-Process AIVoiceCopilot -ErrorAction SilentlyContinue) -and -not $Force) {
     Write-Host "AIVoice Copilot is running. Close it first (or add -Force)." -ForegroundColor Yellow; exit 2
 }
-$model = Join-Path $dataRoot "models\qwen2.5-1.5b-instruct-q4_0.gguf"
-if (-not (Test-Path $model)) { throw "The answer model is missing ($model). In AIVoice Copilot: Settings -> AI -> download Qwen2.5 1.5B Instruct." }
+$modelPath = Join-Path $dataRoot "models\$Model"
+if (-not (Test-Path $modelPath)) { throw "The answer model is missing ($modelPath). In AIVoice Copilot: Settings -> AI -> download it." }
 $speech = Get-ChildItem (Join-Path $dataRoot "models\sherpa") -Directory -Filter "*nemotron*" -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $speech -and ($Modes | Where-Object { $_ -ne "Text" })) {
     throw "The Nemotron speech model is missing. In AIVoice Copilot: Settings -> Speech -> download Nemotron 3.5 multilingual."
@@ -71,6 +75,7 @@ Add-Line ("=" * 72)
 Add-Line "CPU   : $($cpu.Name.Trim()) ($($cpu.NumberOfCores) cores, $($cpu.NumberOfLogicalProcessors) logical)"
 Add-Line "RAM   : $([math]::Round($cs.TotalPhysicalMemory / 1GB, 1)) GB"
 Add-Line "GPU   : $gpus"
+Add-Line "Configuration: model $Model, engine threads $(if ($Threads -lt 0) { 'as saved in the app' } elseif ($Threads -eq 0) { 'auto' } else { $Threads }), GPU layers $(if ($GpuLayers -lt 0) { 'as saved in the app' } else { $GpuLayers })"
 $load = (1..5 | ForEach-Object { (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average; Start-Sleep -Milliseconds 800 } | Measure-Object -Average).Average
 Add-Line "Background CPU before the test: $([math]::Round($load))%$(if ($load -gt 25) { '  (HIGH: close other programs for representative numbers)' })"
 Add-Line ""
@@ -108,7 +113,9 @@ $ids = (1..([math]::Min(34, [math]::Max(1, $Turns))) | ForEach-Object { "en{0:00
 foreach ($mode in $Modes) {
     $report = Join-Path $OutDir "$mode-$stamp.txt"
     Write-Host ""; Write-Host "Measuring $mode ($Turns questions; about $([math]::Ceiling($Turns * 0.6)) minutes or more)..." -ForegroundColor Cyan
-    $appArgs = @("--bench-callmode", $mode, "--player", "`"$player`"", "--data", "`"$data`"", "--out", "`"$report`"", "--ids", $ids)
+    $appArgs = @("--bench-callmode", $mode, "--player", "`"$player`"", "--data", "`"$data`"", "--out", "`"$report`"", "--ids", $ids, "--model", $Model)
+    if ($Threads -ge 0) { $appArgs += @("--threads", "$Threads") }
+    if ($GpuLayers -ge 0) { $appArgs += @("--gpu-layers", "$GpuLayers") }
     $p = Start-Process -FilePath $AppExe -ArgumentList $appArgs -PassThru
     if (-not $p.WaitForExit($TimeoutMinutes * 60 * 1000)) { Stop-Process -Id $p.Id -Force; Add-Line "$mode : stopped after $TimeoutMinutes minutes" }
     Get-Process AIVoiceCopilot.LiveBench -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue

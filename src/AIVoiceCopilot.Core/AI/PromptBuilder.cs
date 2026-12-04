@@ -182,6 +182,10 @@ public static class PromptBuilder
             sb.Append("Previous suggestion (do not repeat it): ").Append(input.PreviousAnswer.Trim()).Append('\n');
         if (input.DirectAnswer && input.Analysis.Intent != InquiryIntent.Greeting)
             sb.Append("Answer it directly first: give a recommendation, an explanation or a clear yes or no. Keep your questions for the two follow-ups.\n");
+        // 0.5.1: the 1.5B model promised that a customer's budget was enough without knowing the scope ("O orçamento de
+        // 25.000 reais também é suficiente"). EchoGuard.PromisesBudgetIsEnough backs this up.
+        if (input.Analysis.Intent != InquiryIntent.Greeting && EchoGuard.MentionsBudget(input.CurrentTurn))
+            sb.Append("They mentioned their budget: do not say whether it is enough, because the scope is not known yet. Say what the cost depends on.\n");
         if (input.Analysis.Intent == InquiryIntent.Greeting)
             sb.Append("The customer is greeting you: reply briefly and warmly, and ease into the conversation.\n");
         else if (includeVolatile && input.Analysis.EndOfTurnScore < 0.45)

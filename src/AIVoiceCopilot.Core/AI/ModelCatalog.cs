@@ -69,6 +69,10 @@ public static class ModelCatalog
         "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf",
         1_107_409_472, "Apache-2.0", "Measured on a 6-core CPU: similar speed and quality to Qwen2.5 1.5B (77–84% of expected concepts vs 77%).");
 
+    public static readonly ModelInfo SmolLm3 = new(ModelKind.Language, "SmolLM3-Q4_K_M.gguf",
+        "SmolLM3 3B (better Portuguese and Spanish, slower)",
+        "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF/resolve/main/SmolLM3-Q4_K_M.gguf",
+        1_915_305_312, "Apache-2.0", "0.5 benchmark (25 Portuguese and Spanish questions): 96% of expected concepts vs 77% for Qwen2.5 1.5B, but about 2× the time to a complete answer on a 6-core VPS. Measure it on your PC first (configuration utility).");
     public static readonly ModelInfo StrongLlm = new(ModelKind.Language, "Qwen3-4B-Q4_K_M.gguf",
         "Qwen3 4B (stronger reasoning)",
         "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf",
@@ -104,7 +108,7 @@ public static class ModelCatalog
     /// <summary>Model used by the Maximum Quality mode (chosen from the v0.4 benchmarks).</summary>
     public static ModelInfo QualityLlm => DefaultFastLlm; // Qwen3 1.7B was not better; Quality mode uses longer answers instead
 
-    public static IReadOnlyList<ModelInfo> LanguageModels { get; } = new[] { DefaultFastLlm, PreviousFastLlm, TinyLlm, Qwen3Small, StrongLlm };
+    public static IReadOnlyList<ModelInfo> LanguageModels { get; } = new[] { DefaultFastLlm, SmolLm3, PreviousFastLlm, TinyLlm, Qwen3Small, StrongLlm };
     public static IReadOnlyList<ModelInfo> Engines { get; } = new[] { EngineCpu, EngineVulkan };
 
     public static ModelInfo? Find(string fileName) =>

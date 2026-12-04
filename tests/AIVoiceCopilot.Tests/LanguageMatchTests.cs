@@ -130,6 +130,87 @@ public class LanguageMatchTests
     }
 
     [Theory]
+    // The 0.5 benchmark answer that motivated the guard.
+    [InlineData("Temos certeza que sim, podemos criar uma versão inicial do MVP com app e painel administrativo. O orçamento de 25.000 reais também é suficiente para começar.",
+        "Sendo sincero, nosso orçamento é apertado, uns vinte e cinco mil reais. Dá pra fazer um MVP com app e painel administrativo?", true)]
+    [InlineData("Sure, $5,000 should be plenty for a landing page like that.", "We have about $5,000 for the landing page.", true)]
+    [InlineData("That fits your budget nicely, we can start next week.", "Our budget is around 8k.", true)]
+    [InlineData("Con ese presupuesto alcanza para la primera versión.", "Tenemos un presupuesto de 3 mil dólares.", true)]
+    [InlineData("Dá pra fazer com esse valor, sim.", "Nosso orçamento é de dez mil reais.", true)]
+    // Answers Qwen2.5 1.5B gave on the VPS with the budget instruction in the prompt (0.5.1 check).
+    [InlineData("Sure, I can build an MVP with a mobile app and an admin panel for you within a budget of five thousand dollars.",
+        "Honestly our budget is tight, about five thousand dollars. Is an MVP with a mobile app and an admin panel realistic?", true)]
+    [InlineData("Sure, I can help with that. The cost will depend on the scope, but an MVP with a mobile app and an admin panel is realistic within your budget.",
+        "Honestly our budget is tight, about five thousand dollars. Is an MVP with a mobile app and an admin panel realistic?", true)]
+    [InlineData("Entendido, vamos discutir um orçamento ajustado para garantir que você tenha um MVP com app e painel administrativo, dentro do orçamento de vinte e cinco mil reais.",
+        "Sendo sincero, nosso orçamento é apertado, uns vinte e cinco mil reais. Dá pra fazer um MVP com app e painel administrativo?", true)]
+    [InlineData("Certamente, com o orçamento de vinte e cinco mil reais, podemos desenvolver um MVP que incluirá um aplicativo e um painel administrativo.",
+        "Sendo sincero, nosso orçamento é apertado, uns vinte e cinco mil reais. Dá pra fazer um MVP com app e painel administrativo?", true)]
+    [InlineData("Si, es realista. Dependemos de varios factores, como la complejidad del MVP.",
+        "Siendo sinceros, el presupuesto es ajustado, unos cinco mil dólares. ¿Es realista un MVP con app y panel de administración?", true)]
+    [InlineData("Sí, parece realista. Los cinco mil dólares son un buen margen para empezar con una aplicación.",
+        "Siendo sinceros, el presupuesto es ajustado, unos cinco mil dólares. ¿Es realista un MVP con app y panel de administración?", true)]
+    // Not claims: hedged, a question, or no budget mentioned by the customer.
+    [InlineData("With your budget in mind, the first step is to list the must-have screens.", "Our budget is about $5,000.", false)]
+    [InlineData("Whether that is enough depends on how many screens you need.", "Our budget is about $5,000.", false)]
+    [InlineData("O custo depende do número de telas e das integrações.", "Nosso orçamento é de dez mil reais.", false)]
+    [InlineData("Would that budget be enough for a second phase too?", "Our budget is about $5,000.", false)]
+    [InlineData("One server is enough for that traffic.", "Will one server handle a thousand users?", false)]
+    [InlineData("I'd want to understand the scope before saying it's enough.", "We have 20k for this.", false)]
+    public void Flags_answers_that_promise_the_budget_is_enough(string answer, string customer, bool promise) =>
+        Assert.Equal(promise, EchoGuard.PromisesBudgetIsEnough(answer, customer));
+
+    [Theory]
+    [InlineData("Si, es realista. Dependemos de varios factores, como la complejidad del MVP.",
+        "El presupuesto es de unos cinco mil dólares, ¿es realista?", "Dependemos de varios factores, como la complejidad del MVP.")]
+    [InlineData("O orçamento de 25.000 reais é suficiente.", "Nosso orçamento é de vinte e cinco mil reais.",
+        "Se esse orçamento atende depende do escopo, então eu queria entender primeiro as funcionalidades essenciais.")]
+    [InlineData("That should be plenty.", "We have about $5,000.",
+        "Whether that budget works depends on the scope, so I'd like to go through the must-have features first.")]
+    [InlineData("The cost depends on the number of screens.", "We have about $5,000.", "The cost depends on the number of screens.")]
+    public void The_kept_retry_loses_only_the_sentences_that_judge_the_budget(string answer, string customer, string expected) =>
+        Assert.Equal(expected, EchoGuard.RemoveBudgetPromises(answer, customer));
+
+    [Fact]
+    public void While_streaming_the_unfinished_sentence_is_not_judged() =>
+        Assert.False(EchoGuard.PromisesBudgetIsEnough("Sure. That should be enough", "Our budget is 5k.", streaming: true));
+
+    [Fact]
+    public void A_budget_turn_tells_the_model_not_to_judge_the_budget()
+    {
+        static string Build(string text) => PromptBuilder.BuildUserPrompt(new PromptInput(text, TurnAnalyzer.Analyze(text, 1000, true),
+            ResponseKind.Standard, null, null, "auto", "", Array.Empty<Core.Knowledge.KnowledgeHit>(), null));
+        Assert.Contains("do not say whether it is enough", Build("Nosso orçamento é de dez mil reais, dá pra fazer um app?"));
+        Assert.DoesNotContain("do not say whether it is enough", Build("How would you scale the API?"));
+    }
+
+    [Fact]
+    public async Task A_promise_that_the_budget_is_enough_is_regenerated_with_a_note()
+    {
+        var time = new ManualTimeProvider();
+        var buffer = new ResponseBuffer();
+        var prompts = new List<string>();
+        var provider = new MockAiProvider(r =>
+        {
+            lock (prompts) prompts.Add(r.UserPrompt);
+            return prompts.Count == 1
+                ? "Sim, dá pra fazer um MVP. O orçamento de 25.000 reais é suficiente para começar. - Quais telas são essenciais? - Vocês já têm o design?"
+                : "Dá pra começar por um MVP enxuto, e o custo depende das telas e integrações. - Quais telas são essenciais? - Vocês já têm o design?";
+        })
+        { TimeToFirstToken = TimeSpan.Zero, PerTokenDelay = TimeSpan.Zero };
+        await using var engine = new PredictiveEngine(new TranscriptStore(time), buffer, new Core.Memory.ConversationMemory(), () => provider,
+            new AiSettings { Provider = AiProviderKind.Mock }, new PredictionSettings(), new LatencyMetrics(), time, TimeSpan.Zero);
+
+        await engine.PostAsync(Updates.Final("Nosso orçamento é apertado, uns vinte e cinco mil reais. Dá pra fazer um MVP com app?", 0, 2));
+        await engine.FlushAsync();
+        Assert.True(await Updates.WaitUntil(() => buffer.State == BufferState.Ready));
+
+        Assert.Equal(2, prompts.Count);
+        Assert.EndsWith(EchoGuard.BudgetRetryNote, prompts[1]);
+        Assert.DoesNotContain("suficiente", buffer.Current!.Answer);
+    }
+
+    [Theory]
     [InlineData("Great question! GraphQL fits when clients need flexible queries.", "GraphQL fits when clients need flexible queries.")]
     [InlineData("Gracias por la pregunta, REST es más simple de cachear.", "REST es más simple de cachear.")]
     [InlineData("Ótima pergunta. Dá pra reduzir com multi-stage build.", "Dá pra reduzir com multi-stage build.")]

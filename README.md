@@ -147,6 +147,8 @@ Open **Settings** (gear icon):
    **Zipformer English** (300 MB, fastest, English only). **Whisper Base** (60 MB) is the fallback.
 2. **AI**: download **Qwen2.5 1.5B Instruct** (1.1 GB). The llama.cpp engine is already included.
    - Optional: **Qwen3 4B** for complex questions and F9.
+   - Optional: **SmolLM3 3B** (1.9 GB) for better Portuguese and Spanish answers. It is slower: run the
+     configuration utility first to see whether your computer answers fast enough with it.
    - Optional: the **GPU (Vulkan)** engine, then set *GPU layers* to 99 (used from 0.5.0 on). Run the hardware
      benchmark first: an integrated GPU is not always faster than the CPU.
    - *Engine priority*: BelowNormal (default) keeps speech recognition responsive. Choose Normal if other programs
@@ -200,6 +202,10 @@ AIVoiceCopilot.exe --selftest-speech question.wav C:\temp\stt.txt  # transcribe 
 - [docs/benchmarks/](docs/benchmarks/): raw benchmark outputs and how to reproduce them (`tools/AIVoiceCopilot.LiveBench`).
 - [tools/hardware-benchmark/](tools/hardware-benchmark/): measure your own computer and get a recommended mode
   (double-click `Run-Benchmark.cmd`; no developer tools needed).
+- [docs/TARGET-PC-SETUP.md](docs/TARGET-PC-SETUP.md): exact installation and measurement steps for the computer
+  the app will run on.
+- [tools/configuration-utility/](tools/configuration-utility/): compare Qwen2.5 1.5B and SmolLM3 3B, CPU thread
+  counts and the GPU (Vulkan) on your computer, and apply the best configuration.
 - [tools/validation-kit/](tools/validation-kit/): measure the whole installed app on your computer in every call
   mode with 34 spoken test questions (double-click `Run-Validation.cmd`).
 - [docs/REAL-CALL-VALIDATION.md](docs/REAL-CALL-VALIDATION.md): checklist for testing in real calls before relying

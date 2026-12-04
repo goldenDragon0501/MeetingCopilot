@@ -68,6 +68,10 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             s.Audio.CaptureMicrophone = false;
             s.Privacy.PersistSessions = false;
             if (Arg(args, "--engine-priority") is { } prio) s.Ai.EnginePriority = Enum.Parse<EnginePriority>(prio, ignoreCase: true);
+            // 0.5.1: measure the configuration the configuration utility recommended (model, threads, GPU layers).
+            if (Arg(args, "--model") is { Length: > 0 } modelFile) s.Ai.LocalFastModelFile = modelFile;
+            if (Arg(args, "--threads") is { } threads) s.Ai.EngineThreads = int.Parse(threads, CultureInfo.InvariantCulture);
+            if (Arg(args, "--gpu-layers") is { } layers) s.Ai.EngineGpuLayers = int.Parse(layers, CultureInfo.InvariantCulture);
             if (args.Contains("--legacy-memory")) session.Memory.AppendOnly = false; // 0.4 conversation layout (before/after)
             window.RefreshCallMode();
 
@@ -121,7 +125,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             var self = Process.GetCurrentProcess();
             var llama = FindEngineProcess(self);
 
-            Line($"Call-mode benchmark: {CallModes.Label(mode)} · speech {s.Transcription.StreamingModel} · model {s.Ai.LocalFastModelFile} · engine priority {s.Ai.EnginePriority} · conversation layout {(session.Memory.AppendOnly ? "append-only (0.5)" : "legacy (0.4)")} · F8 {reactionMs} ms after the customer stops · {clips.Count} turns ({DateTime.Now:yyyy-MM-dd HH:mm})");
+            Line($"Call-mode benchmark: {CallModes.Label(mode)} · speech {s.Transcription.StreamingModel} · model {s.Ai.LocalFastModelFile} · engine threads {(s.Ai.EngineThreads > 0 ? s.Ai.EngineThreads.ToString(CultureInfo.InvariantCulture) : "auto")} · GPU layers {s.Ai.EngineGpuLayers} · engine priority {s.Ai.EnginePriority} · conversation layout {(session.Memory.AppendOnly ? "append-only (0.5)" : "legacy (0.4)")} · F8 {reactionMs} ms after the customer stops · {clips.Count} turns ({DateTime.Now:yyyy-MM-dd HH:mm})");
             Line($"  capture: {(mode == CallMode.Text ? "none (text posted when the turn's speech ends)" : mode == CallMode.AudioOnly ? "playback device loopback" : "application loopback of the player")}; video: {(CallModes.ShowsVideo(mode) ? "player window linked (30 fps)" : "off")}");
             Line();
 

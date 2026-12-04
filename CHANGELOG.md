@@ -1,6 +1,39 @@
 # Changelog
 
-## Unreleased (0.5.0)
+## 0.5.1 (test prerelease, 2026-12-04; not production-ready)
+
+Everything up to commit c9c7a09, which came after the 0.5.0 package and is described in the 0.5.0 section below:
+
+- append-only conversation memory (prompt caching);
+- the engine message-loop fix;
+- the engine priority setting;
+- the answer-first rule;
+- the streaming price guard.
+
+New in 0.5.1:
+
+- **The customer's budget is no longer judged.** "O orçamento de 25.000 reais também é suficiente" promised that a
+  budget was enough before anyone knew the scope.
+  - **Prompt:** a turn that mentions a budget tells the model not to judge it and to say what the cost depends on.
+  - **Guard:** an answer that still says the budget is enough is abandoned while streaming, then regenerated once with
+    an explicit note.
+  - **Why a guard is needed:** in a quick check, Qwen2.5 1.5B still judged the budget in 5 of 6 budget answers
+    despite the instruction ("within a budget of five thousand dollars", "Sí, es realista").
+  - **Last resort:** if the retry still does it, the sentence is removed. If nothing else is left, a neutral sentence
+    in the customer's language says it depends on the scope.
+  - **Languages:** English, Portuguese and Spanish phrasings are covered. Questions and hedged clauses ("it depends
+    on…") are not treated as promises.
+- **SmolLM3 3B** can be downloaded in Settings → AI. It answered Portuguese and Spanish best (96% of expected
+  concepts), but measure its speed on your PC first. The default stays Qwen2.5 1.5B.
+- **Configuration utility** (`tools/configuration-utility`): compares Qwen2.5 1.5B and SmolLM3 3B with several CPU
+  thread counts and the Vulkan GPU engine. It uses the app's real prompts, measures speed and quality, and
+  recommends a configuration. `-Apply` writes it to the settings, with a backup.
+- **Validation kit:** `-Model`, `-Threads` and `-GpuLayers` measure the whole app in the configuration the utility
+  recommended. The benchmark report header shows the threads and GPU layers.
+- **Guide:** [docs/TARGET-PC-SETUP.md](docs/TARGET-PC-SETUP.md) gives exact installation and measurement steps for the
+  target computer.
+
+## 0.5.0 (development prerelease, 2026-12-04; not production-ready)
 
 ### Added
 
