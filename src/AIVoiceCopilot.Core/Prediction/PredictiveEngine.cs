@@ -484,7 +484,10 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
         _metrics.Increment(MetricNames.Generations);
 
         Timeline.Record(draft.TurnId, TimelineEvent.DraftStarted, draft.Id, $"{analysis.WordCount} words, {request.MaxOutputTokens} max tokens{(reveal ? ", on F8" : "")}");
-        _ = Task.Run(() => RunGenerationAsync(draft, request, basis));
+        // 0.5.2: the answers already suggested in this call (the conversation log shows them to the model, which reused
+        // them for unrelated turns); the guard removes sentences copied from them.
+        var earlier = _memory.Turns.Select(t => t.SuggestedAnswer).Where(a => !string.IsNullOrWhiteSpace(a)).Select(a => a!).TakeLast(6).ToArray();
+        _ = Task.Run(() => RunGenerationAsync(draft, request, basis, earlier));
         return draft;
     }
 
@@ -505,9 +508,10 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
         return LanguageGuess.Detect(basis) is "pt" or "es" && LanguageGuess.Detect(answer) == "en";
     }
 
-    private async Task RunGenerationAsync(ResponseDraft draft, AiRequest request, string basis)
+    private async Task RunGenerationAsync(ResponseDraft draft, AiRequest request, string basis, IReadOnlyList<string>? earlier = null)
     {
         var started = Stopwatch.GetTimestamp();
+        var perspectiveRetry = false;
         for (var attempt = 0; attempt < 2; attempt++)
         {
             // The one retry is the answer that gets kept. When the customer mentioned a budget, tell it explicitly not
@@ -515,6 +519,9 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
             // ("vinte e cinco mil reais") is usually caught first by the price guard, as "25.000 reais".
             if (attempt == 1 && EchoGuard.MentionsBudget(basis))
                 request = request with { UserPrompt = request.UserPrompt + EchoGuard.BudgetRetryNote };
+            if (attempt == 1 && perspectiveRetry)
+                request = request with { UserPrompt = request.UserPrompt + EchoGuard.PerspectiveRetryNote };
+            var perspectiveRecorded = false;
             var parser = new StreamingResponseParser();
             var firstToken = true;
             var copyChecked = false;
@@ -538,6 +545,16 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
                         }
                         var parsedNow = parser.Append(ev.Text);
                         parsedNow = parsedNow with { Answer = EchoGuard.StripGenericIntro(parsedNow.Answer) };
+                        // 0.5.2: nothing reaches the live panel or the F8 buffer before this check. Sentences that repeat
+                        // the customer or speak as the customer are dropped; an unfinished sentence that may still become
+                        // one is held back until it can be judged.
+                        var view = EchoGuard.ValidateAnswer(parsedNow.Answer, basis, final: parsedNow.AnswerComplete, earlier);
+                        if (view.Rejected && !perspectiveRecorded)
+                        {
+                            perspectiveRecorded = true;
+                            Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, $"removed a sentence that {view.Reason} (while streaming)");
+                        }
+                        parsedNow = parsedNow with { Answer = view.Visible, FollowUp1 = KeepFollowUp(parsedNow.FollowUp1, basis), FollowUp2 = KeepFollowUp(parsedNow.FollowUp2, basis) };
                         if (!copyChecked && parsedNow.Answer.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 8)
                         {
                             // Catch a copied format example, or an English answer to a Portuguese or Spanish turn, while it
@@ -641,14 +658,32 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
                     // The model repeated the customer's words, or copied the prompt's format example, instead of
                     // answering: not a usable answer.
                     var why = EchoGuard.IsEcho(parsed.Answer, basis) ? "echoed the customer" : "copied the format example";
+                    perspectiveRetry |= why == "echoed the customer";
                     parsed = parsed with { Answer = string.Empty };
                     Timeline.Record(draft.TurnId, TimelineEvent.DraftCancelled, draft.Id, why);
                 }
+                // 0.5.2: the same sentence check as while streaming, on the finished answer. Removing a restated sentence
+                // keeps the rest; only an answer with almost nothing of its own left is regenerated (once), so a
+                // single repeated clause never costs a second request.
+                var finalView = EchoGuard.ValidateAnswer(parsed.Answer, basis, final: true, earlier);
+                if (finalView.Rejected)
+                {
+                    parsed = parsed with { Answer = finalView.Visible };
+                    if (attempt == 0 && WordCount(finalView.Visible) < 5) { perspectiveRetry = true; parsed = parsed with { Answer = string.Empty }; }
+                }
+                parsed = parsed with { FollowUp1 = KeepFollowUp(parsed.FollowUp1, basis), FollowUp2 = KeepFollowUp(parsed.FollowUp2, basis) };
                 if (!parsed.IsValid && attempt == 0 && !draft.Token.IsCancellationRequested)
                 {
-                    Notice?.Invoke("Response was not usable (format or echo); retrying once.");
+                    _buffer.Update(draft, parsed with { Answer = string.Empty, FollowUp1 = string.Empty, FollowUp2 = string.Empty });
+                    Notice?.Invoke(perspectiveRetry
+                        ? "Response repeated the customer instead of replying; regenerating once."
+                        : "Response was not usable (format or echo); retrying once.");
                     continue;
                 }
+                // The kept retry still only repeated the customer but its two questions are fine: a neutral
+                // acknowledgement, so the follow-ups are never shown without an answer.
+                if (attempt > 0 && string.IsNullOrWhiteSpace(parsed.Answer) && parsed.HasExactlyTwoFollowUps)
+                    parsed = parsed with { Answer = EchoGuard.NeutralAcknowledgement(basis) };
                 _metrics.RecordSince(MetricNames.AiComplete, started);
                 _buffer.Complete(draft, parsed);
                 Timeline.Record(draft.TurnId, parsed.IsValid ? TimelineEvent.DraftCompleted : TimelineEvent.DraftCancelled, draft.Id, parsed.IsValid ? null : "invalid response");
@@ -676,6 +711,13 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
             }
         }
     }
+
+    private static int WordCount(string s) => s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+
+    /// <summary>A follow-up question that only copies the customer's words is no question of the professional's.</summary>
+    private static string? KeepFollowUp(string? question, string basis) =>
+        question is not null && EchoGuard.IsEchoSentence(question.TrimEnd('?') + ".", basis) &&
+        EchoGuard.IsEcho(question, basis) ? null : question;
 
     private void RecordFailure(string basis)
     {

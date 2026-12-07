@@ -17,7 +17,7 @@ namespace AIVoiceCopilot.App.Services;
 
 /// <summary>
 /// Developer benchmark of the four call modes in the real app:
-/// <c>AIVoiceCopilot.exe --bench-callmode &lt;VideoCall|VoiceCall|AudioOnly|Text&gt; --player &lt;LiveBench.exe&gt; --data &lt;dir&gt; --out &lt;file&gt; [--ids en01,en02] [--reaction 1000]</c>.
+/// <c>AIVoiceCopilot.exe --bench-callmode &lt;VideoCall|VoiceCall|AudioOnly|Text&gt; --player &lt;LiveBench.exe&gt; --data &lt;dir&gt; --out &lt;file&gt; [--ids en01,en02] [--reaction 1000] [--screenshots &lt;dir&gt;]</c>.
 /// <para>
 /// The LiveBench player plays the spoken customer turns through the playback device; the app follows them exactly as
 /// in a call (real capture, speech recognition, drafting and UI; in Video Call mode it also shows the player's animated
@@ -57,6 +57,9 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             var mode = Enum.Parse<CallMode>(Arg(args, "--bench-callmode")!, ignoreCase: true);
             var dataDir = Arg(args, "--data")!;
             var reactionMs = int.Parse(Arg(args, "--reaction") ?? "1000", CultureInfo.InvariantCulture);
+            var shotDir = Arg(args, "--screenshots");
+            if (shotDir is not null) Directory.CreateDirectory(shotDir);
+            Task Shot(string name) => SnapshotRunner.SaveWindowAsync(window, Path.Combine(shotDir!, name + ".png"));
             var ids = Arg(args, "--ids")?.Split(',').Select(i => "tts-en-scn-" + i.Trim()).ToHashSet();
 
             var s = session.Settings;
@@ -165,6 +168,10 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             static double Ms(long from, long to) => (to - from) * 1000.0 / Stopwatch.Frequency;
             int prepared = 0, streaming = 0, generatedOnF8 = 0, complete = 0, valid = 0, outdated = 0, transcriptComplete = 0, drafts = 0;
             var states = new Dictionary<string, int>();
+            // 0.5.2: every text the panels received, checked again: none may repeat or speak as the customer.
+            int liveRejected = 0, revealedRejected = 0, liveUpdates = 0;
+            session.Buffer.LiveChanged += d => { if (d is { Answer.Length: > 0 }) { Interlocked.Increment(ref liveUpdates); if (EchoGuard.ValidateAnswer(d.Answer, d.BasisText, final: false).Rejected) Interlocked.Increment(ref liveRejected); } };
+            session.Buffer.RevealedChanged += d => { if (d is { Answer.Length: > 0 } && EchoGuard.ValidateAnswer(d.Answer, d.BasisText, final: d.IsComplete).Rejected) Interlocked.Increment(ref revealedRejected); };
             long lastFinalTs = 0;
             session.Store.Changed += c => { if (c.Kind == TranscriptChangeKind.Finalized && c.Segment?.Speaker == Speaker.Customer) Interlocked.Exchange(ref lastFinalTs, Stopwatch.GetTimestamp()); };
             engine.Notice += n => Line($"   engine notice: {n}");
@@ -180,12 +187,27 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
                 await Expect("ONSET " + id);
                 var onset = Stopwatch.GetTimestamp();
                 Interlocked.Exchange(ref onsetTs, onset);
-                await Expect("SPEECHEND " + id);
+                // 0.5.2: optional screenshots (the window renders itself; no screen capture): the live response while
+                // the customer is still speaking, the hidden final response before F8 and the revealed one after it.
+                var speechEndTask = Expect("SPEECHEND " + id);
+                var shotWhileSpeaking = false;
+                while (!speechEndTask.IsCompleted)
+                {
+                    if (shotDir is not null && !shotWhileSpeaking && vm.HasLive && Interlocked.Read(ref liveTs) != 0)
+                    {
+                        shotWhileSpeaking = true;
+                        await Task.Delay(1500); // a little more of the streamed answer
+                        if (!speechEndTask.IsCompleted) { Line($"   while speaking: final panel visible={vm.HasResponse} · {window.DescribeScroll()} · live text='{vm.LiveText}'"); await Shot(id + "-1-live-while-speaking"); }
+                    }
+                    await Task.WhenAny(speechEndTask, Task.Delay(100));
+                }
+                await speechEndTask;
                 var speechEnd = Stopwatch.GetTimestamp();
                 var reference = references.GetValueOrDefault(id, "");
                 if (mode == CallMode.Text) session.PostCustomerText(reference);
 
                 await Task.Delay(reactionMs);
+                if (shotDir is not null) { Line($"   before F8: final panel visible={vm.HasResponse} · live text='{vm.LiveText}'"); await Shot(id + "-2-before-f8"); }
                 var heardAtF8 = engine.CurrentTurnText();
                 var turnId = engine.TurnId;
                 var f8 = Stopwatch.GetTimestamp();
@@ -194,6 +216,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
                 var done = await WaitAsync(() => session.Buffer.Revealed is { } r && r.TurnId == turnId && (r.IsComplete || r.State == BufferState.Failed), 90_000);
                 var f8ToDone = Stopwatch.GetElapsedTime(f8).TotalMilliseconds;
                 await Expect("DONE " + id);
+                if (shotDir is not null) { await Task.Delay(300); Line($"   after F8: {window.DescribeScroll()}"); await Shot(id + "-3-after-f8"); }
 
                 var shown = session.Buffer.Revealed;
                 // The published answer can look complete (answer and both questions parsed) a moment before the stream ends
@@ -265,6 +288,7 @@ internal sealed class CallModeBenchRunner(MainWindow window, MainViewModel vm, S
             Line($"  F8 → complete with both follow-ups      {Format(f8Complete)} ({complete}/{n} completed)");
             Line($"  state at F8                             {string.Join(", ", states.Select(kv => $"{kv.Key} {kv.Value}"))}");
             Line($"  prepared (Ready) {prepared} · streaming {streaming} · generated on F8 {generatedOnF8} · drafts {drafts} ({(double)drafts / Math.Max(1, n):F1} per turn)");
+            Line($"  live updates that repeated or spoke as the customer: {liveRejected} of {liveUpdates} · revealed: {revealedRejected}");
             Line($"  customer's last words in the transcript at F8   {transcriptComplete}/{n}");
             Line($"  valid published answers (answer + 2 questions)  {valid}/{n} · published answers built on an incomplete transcript (meaning changed later) {outdated}");
             Line($"  CPU (average cores over {sec:F0} s): app {(Cpu(self) - cpu0.Item1).TotalSeconds / sec:F2} · model engine {(Cpu(llama) - cpu0.Item2).TotalSeconds / sec:F2} · whole machine {(MachineBusy() - cpu0.Item3).TotalSeconds / sec:F2} of {Environment.ProcessorCount}");

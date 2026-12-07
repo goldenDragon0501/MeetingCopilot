@@ -169,6 +169,7 @@ public partial class MainWindow : Window
         {
             _beforeExpand = (LeftCol.Width, RightCol.Width);
             LeftCol.Width = new GridLength(0);
+            RightCol.MinWidth = 0; // 0.5.2: normally 230, so the Clear button can never be dragged out of view
             RightCol.Width = new GridLength(0);
             LeftSplitCol.Width = RightSplitCol.Width = new GridLength(0);
             VideoColumn.Visibility = TranscriptPanel.Visibility = Visibility.Collapsed;
@@ -177,6 +178,7 @@ public partial class MainWindow : Window
         {
             LeftCol.Width = saved.Left;
             RightCol.Width = saved.Right;
+            RightCol.MinWidth = 230;
             LeftSplitCol.Width = RightSplitCol.Width = new GridLength(12);
             VideoColumn.Visibility = TranscriptPanel.Visibility = Visibility.Visible;
         }
@@ -335,6 +337,15 @@ public partial class MainWindow : Window
             _transcriptScroll ??= FindChild<ScrollViewer>(TranscriptList);
             _transcriptScroll?.ScrollToEnd();
         }, DispatcherPriority.Background);
+    }
+
+    /// <summary>Verification runs (0.5.2): whether each panel shows its newest text, and whether it needed scrolling.</summary>
+    internal string DescribeScroll()
+    {
+        static string At(ScrollViewer? s) => s is null ? "n/a"
+            : $"{(s.ScrollableHeight <= 0 ? "fits" : s.VerticalOffset >= s.ScrollableHeight - 1 ? "at end" : "NOT at end")} ({s.ExtentHeight:0}/{s.ViewportHeight:0} px)";
+        _transcriptScroll ??= FindChild<ScrollViewer>(TranscriptList);
+        return $"transcript {At(_transcriptScroll)} · live response {At(LiveScroll)} · final response {At(ResponseScroll)}";
     }
 
     private void OnTranscriptScrolled(object sender, ScrollChangedEventArgs e)

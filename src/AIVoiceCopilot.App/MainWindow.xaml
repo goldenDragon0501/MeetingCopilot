@@ -266,7 +266,7 @@
                 <ColumnDefinition x:Name="LeftSplitCol" Width="12"/>
                 <ColumnDefinition x:Name="CenterCol" Width="40*" MinWidth="320"/>
                 <ColumnDefinition x:Name="RightSplitCol" Width="12"/>
-                <ColumnDefinition x:Name="RightCol" Width="30*" MinWidth="0"/>
+                <ColumnDefinition x:Name="RightCol" Width="30*" MinWidth="230"/>
             </Grid.ColumnDefinitions>
 
             <!-- == LEFT: customer video, your video (compact) and follow-up questions == -->
@@ -665,11 +665,19 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
+                    <!-- 0.5.2: the buttons have their own column, so a narrow or zoomed transcript column shortens the
+                         title instead of covering or pushing out the Clear button. -->
                     <Grid Margin="14,0,8,0">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="&#xE8D2;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}"/>
-                            <TextBlock Text="Customer Transcript" Style="{StaticResource PanelTitle}" Margin="8,0,8,0"/>
-                            <Ellipse Width="7" Height="7" VerticalAlignment="Center" ToolTip="Listening">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="24"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel VerticalAlignment="Center" ClipToBounds="True" LastChildFill="True">
+                            <TextBlock DockPanel.Dock="Left" Text="&#xE8D2;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Style="{StaticResource PanelTitle}" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" ToolTip="Customer Transcript">
+                                <Run Text="Customer Transcript"/>
+                                <InlineUIContainer BaselineAlignment="Center">
+                            <Ellipse Width="7" Height="7" Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="Listening">
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">
                                         <Setter Property="Fill" Value="{StaticResource Text2Brush}"/>
@@ -681,8 +689,10 @@
                                     </Style>
                                 </Ellipse.Style>
                             </Ellipse>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                </InlineUIContainer>
+                            </TextBlock>
+                        </DockPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Style="{StaticResource IconButton}" Content="A−" FontFamily="{StaticResource UiFont}" FontSize="11.5" Command="{Binding TranscriptFontDownCommand}" ToolTip="Smaller transcript text"/>
                             <Button Style="{StaticResource IconButton}" Content="A+" FontFamily="{StaticResource UiFont}" FontSize="13.5" Command="{Binding TranscriptFontUpCommand}" ToolTip="Larger transcript text"/>
                             <Button x:Name="ClearConversationButton" Style="{StaticResource GhostButton}" Command="{Binding ClearConversationCommand}" Padding="9,4" Margin="6,0,0,0"

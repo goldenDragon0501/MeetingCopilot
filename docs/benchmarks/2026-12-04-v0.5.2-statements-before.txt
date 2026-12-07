@@ -1,0 +1,135 @@
+LLM benchmark: model=local server=http://127.0.0.1:18731/v1/ repeats=1 (2026-12-04 16:49)
+warm-up (cold cache): first token 11795 ms, complete 17448 ms, prompt tokens 642, cached 0
+
+[st-en01] first token 882 ms · answer visible 882 ms · complete 4370 ms · 47 tokens · prompt 633 (cached 594)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: I translate videos from Japanese to English, adapting the meaning, tone and cultural nuances.
+  answer:   Sure, you can consider using a translation service like DeepL or Google Translate.
+  q1:       Would you also need to ensure the video is optimized for SEO?
+  q2:       How important is it to maintain the original cultural context while adapting the meaning?
+
+[st-en02] first token 859 ms · answer visible 859 ms · complete 3557 ms · 35 tokens · prompt 638 (cached 595)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: I've been working as a freelance video editor for about eight years, mostly YouTube channels and some corporate clients.
+  answer:   Sure, I can definitely recommend that you keep your existing video editing services.
+  q1:       How does that match your current needs?
+  q2:       Do you need any specific software or tools?
+
+[st-en03] first token 851 ms · answer visible 851 ms · complete 4553 ms · 45 tokens · prompt 634 (cached 594)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: We run a small bakery chain with four stores and we're starting to take orders online.
+  answer:   Sure, it's a great strategy to start online sales.
+  q1:       What do you think about outsourcing your marketing to a digital agency?
+  q2:       Is it important to have a mobile-friendly website for your customers to view your products?
+
+[st-en04] first token 771 ms · answer visible 771 ms · complete 5932 ms · 57 tokens · prompt 630 (cached 594)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Our team is five developers and we mostly work with Django and Vue.
+  answer:   Sure, working with Django and Vue is great. I'd recommend that you start with AWS, as it's known for robust hosting services that can scale to meet your needs.
+  q1:       Where do you currently host your applications?
+  q2:       How important is uptime and cost for your current setup?
+
+[st-en05] first token 908 ms · answer visible 908 ms · complete 5005 ms · 48 tokens · prompt 633 (cached 594)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: So basically we sell handmade furniture, and most of our customers find us through Instagram.
+  answer:   Absolutely, Instagram is a great way to reach a target audience.
+  q1:       Out of curiosity, do you have any plans to expand your reach beyond Instagram?
+  q2:       Is there anything specific about your audience or content you'd like to tailor to?
+
+[st-pt01] first token 1781 ms · answer visible 1781 ms · complete 8055 ms · 73 tokens · prompt 680 (cached 584)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Eu traduzo vídeos do japonês para o português, adaptando o sentido, o tom e as nuances culturais.
+  answer:   A tradução de vídeos é uma tarefa que eu posso ajudar com. Você gostaria de que eu traduzisse para o português?
+  q1:       Quanto tempo você tem para a tradução?
+  q2:       Como eu posso adaptar o sentido, o tom e as nuances culturais para que seja mais natural para o público brasileiro?
+
+[st-pt02] first token 873 ms · answer visible 873 ms · complete 14551 ms · 135 tokens · prompt 673 (cached 628)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Trabalho como editor de vídeo freelancer há uns oito anos, principalmente para canais do YouTube.
+  answer:   Agradeço pela sua experiência, editor de vídeo freelancer há oito anos. Em um cenário como esse, os canais do YouTube são uma das áreas principais de trabalho para editor de vídeo. Considerando que você já tem um bom conhecimento em vídeo, eu recomendaria que você considere um plano de carreira que inclua também a produção de大片,
+  q1:       ou pode ser que você tenha um interesse em produzir conteúdo para canais do YouTube, ou em se especializar em um nicho específico?
+  q2:       Isso se comparam ao seu tempo de experiência e ao que você gostaria de alcançar com seu trabalho freelancer?
+
+[st-pt03] first token 1005 ms · answer visible 1005 ms · complete 7050 ms · 76 tokens · prompt 679 (cached 628)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: A gente tem uma rede pequena de padarias, com quatro lojas, e estamos começando a vender pela internet.
+  answer:   A recomendação é que você considere migrar para um provedor de entrega de serviços, como Amazon Web Services (AWS) ou Azure, dependendo do que está sendo executado atualmente.
+  q1:       Como você está lidando com a disponibilidade ou o custo do serviço para você?
+  q2:       Quanto tempo você planeja para começar a operar pela internet?
+
+[st-pt04] first token 851 ms · answer visible 851 ms · complete 7805 ms · 86 tokens · prompt 671 (cached 628)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: Nossa equipe tem cinco desenvolvedores e a gente trabalha principalmente com Django e Vue.
+  answer:   Entendi. A equipe tem cinco desenvolvedores e trabalha principalmente com Django e Vue. Eu recomendaria que você confirme o nível de suporte que deseja, pois é importante garantir que a equipe atenda às suas necessidades específicas.
+  q1:       Out of curiosity, qual nível de suporte vocês oferecem atualmente?
+  q2:       Isso inclui suporte ao cliente e manutenção?
+
+[st-pt05] first token 949 ms · answer visible 949 ms · complete 7302 ms · 75 tokens · prompt 675 (cached 628)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Então, a gente vende móveis artesanais e a maioria dos clientes chega pelo Instagram.
+  answer:   Entendo, então, você vende móveis artesanais e os clientes chegam por Instagram. Vamos considerar isso e ver como podemos melhorar a nossa estratégia de marketing para captar novos clientes.
+  q1:       Como você define a qualidade da artesanato dos móveis vendidos?
+  q2:       Como você avalia a relação custo-benefício do produto?
+
+[st-es01] first token 1786 ms · answer visible 1786 ms · complete 5427 ms · 45 tokens · prompt 680 (cached 588)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Traduzco videos del japonés al español, adaptando el significado, el tono y los matices culturales.
+  answer:   Está bien, ¿necesitas ayuda con algo más?
+  q1:       ¿Necesitas traducir videos con matices culturales?
+  q2:       ¿Necesitas adaptar el significado?
+
+[st-es02] first token 1202 ms · answer visible 1202 ms · complete 6624 ms · 56 tokens · prompt 674 (cached 628)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Trabajo como editor de video freelance desde hace unos ocho años, sobre todo para canales de YouTube.
+  answer:   ¡Entendido! Como freelance editor de video, ¿sobre qué canales de YouTube trabajas actualmente?
+  q1:       ¿Cómo te manejas con la calidad de los videos?
+  q2:       ¿Qué características de los vídeos crees que son más importantes para los espectadores?
+
+[st-es03] first token 1040 ms · answer visible 1040 ms · complete 4918 ms · 46 tokens · prompt 675 (cached 628)
+  valid=True language=es (expected es) concepts=0/1 invented-commitment=False
+  customer: Tenemos una pequeña cadena de panaderías con cuatro tiendas y estamos empezando a vender por internet.
+  answer:   Tienes razón. Para empezar, deberíamos considerar una estrategia de marketing digital.
+  q1:       ¿Cómo crees que podemos empezar?
+  q2:       ¿Qué estrategias considerarías para una primera campaña?
+
+[st-es04] first token 925 ms · answer visible 925 ms · complete 7929 ms · 73 tokens · prompt 670 (cached 628)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: Nuestro equipo tiene cinco desarrolladores y trabajamos sobre todo con Django y Vue.
+  answer:   Nuestro equipo tiene cinco desarrolladores y trabajamos con Django y Vue. ¿Cómo puedo ayudarle con esto?
+  q1:       ¿Cómo se maneja la seguridad y la privacidad en los proyectos que desarrollamos con Django y Vue?
+  q2:       ¿Cómo se maneja la integración de las herramientas de desarrollo con las herramientas de gestión de proyectos?
+
+[st-es05] first token 1098 ms · answer visible 1098 ms · complete 8340 ms · 67 tokens · prompt 675 (cached 628)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Bueno, vendemos muebles artesanales y la mayoría de los clientes nos encuentra por Instagram.
+  answer:   Me parece que podríamos ver si incluimos también las customizations en los precios de los productos.
+  q1:       ¿Cómo se llama tu producto en Instagram para poder ver si incluimos customizations en los precios?
+  q2:       ¿Cómo se llama tu producto en Instagram para poder ver si incluimos customizations en los precios?
+
+Summary (warm cache)
+  samples: 15
+  prompt order: 0.5 (instructions before the turn), direct-answer rule
+  prompt tokens not in cache    P50 45 tokens · P95 n/a (<20 samples; max 96) · P99 n/a (<100 samples) · n=15
+  time to first token    P50 925 ms · P95 n/a (<20 samples; max 1786) · P99 n/a (<100 samples) · n=15
+  answer text visible    P50 925 ms · P95 n/a (<20 samples; max 1786) · P99 n/a (<100 samples) · n=15
+  first spoken sentence  P50 3096 ms · P95 n/a (<20 samples; max 6033) · P99 n/a (<100 samples) · n=15
+  answer complete        P50 5017 ms · P95 n/a (<20 samples; max 12021) · P99 n/a (<100 samples) · n=15
+  complete response      P50 6624 ms · P95 n/a (<20 samples; max 14551) · P99 n/a (<100 samples) · n=15
+  generation speed       P50 12 tok/s · P95 n/a (<20 samples; max 13) · P99 n/a (<100 samples) · n=15
+  valid format (answer + exactly two questions): 15/15
+  output tokens per answer      P50 57 tokens · P95 n/a (<20 samples; max 135) · P99 n/a (<100 samples) · n=15
+  spoken answer length          P50 16 words · P95 n/a (<20 samples; max 56) · P99 n/a (<100 samples) · n=15
+  answers that only repeat the customer (echo): 1/15
+  answers with a sentence that repeats or speaks as the customer (0.5.2 guard): 2/15
+  follow-ups related to the turn (share a content word): 11/15
+  category statement    valid 15/15 · concepts 14/15
+  expected concepts mentioned: 14/15 (93%)
+  answered in the customer's language: 15/15
+  answers with invented price/deadline commitments: 0/15
+  answers opening with a generic introduction: 0/15
+  answers that only ask questions back instead of answering: 2/15
+  answers claiming experience or past clients not in the profile: 0/15
+
+Prompt-cache reuse (live draft refresh)
+  unrelated turn after another turn: first token 646 ms (cached 594/631 prompt tokens)
+  same turn, extended by a few words: first token 650 ms (cached 608/638 prompt tokens)

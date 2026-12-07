@@ -60,6 +60,9 @@ internal static class LlmBench
     public static bool InstructionsBeforeTurn = true;
     public static bool DirectAnswer = true;
 
+    /// <summary>No professional profile and no meeting topic: the app's state before the user fills Settings.</summary>
+    public static bool NoProfile = false;
+
     /// <summary>Live-drafting pattern: before each inquiry, a 1-token draft of its first 70% fills the prompt cache,
     /// as an earlier draft of the same turn would; the full inquiry then measures the restart.</summary>
     public static bool Growth = false;
@@ -75,7 +78,7 @@ internal static class LlmBench
 
         var ttft = new List<double>(); var answerVisible = new List<double>(); var complete = new List<double>(); var tps = new List<double>();
         int valid = 0, total = 0, conceptHits = 0, conceptTotal = 0, langOk = 0, invented = 0, relevantQs = 0, echoes = 0;
-        int generic = 0, experience = 0, deflect = 0;
+        int generic = 0, experience = 0, deflect = 0, perspective = 0;
         var firstSentence = new List<double>(); var answerComplete = new List<double>();
         var outTokens = new List<double>(); var answerWords = new List<double>(); var uncached = new List<double>();
         var byCat = new Dictionary<string, (int Valid, int N, int Hits, int Total)>();
@@ -104,6 +107,8 @@ internal static class LlmBench
             answerWords.Add(res.Parsed.Answer.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length);
             if (QuestionsRelevant(s.Turn, res.Parsed)) relevantQs++;
             if (EchoGuard.IsEcho(res.Parsed.Answer, s.Turn)) echoes++;
+            var view = EchoGuard.ValidateAnswer(res.Parsed.Answer, s.Turn, final: true);
+            if (view.Rejected) perspective++;
             var all = (res.Parsed.Answer + " " + res.Parsed.FollowUp1 + " " + res.Parsed.FollowUp2).ToLowerInvariant();
             int hits = s.MustMentionAnyOf.Count(c => c.Any(w => all.Contains(w)));
             conceptHits += hits; conceptTotal += s.MustMentionAnyOf.Length;
@@ -122,7 +127,7 @@ internal static class LlmBench
             if (r == 0)
             {
                 Line($"[{s.Id}] first token {res.FirstTokenMs:F0} ms · answer visible {res.AnswerVisibleMs:F0} ms · complete {res.CompleteMs:F0} ms · {res.OutputTokens} tokens · prompt {res.InputTokens} (cached {res.CachedTokens})");
-                Line($"  valid={res.Parsed.IsValid} language={lang} (expected {s.Lang}) concepts={hits}/{s.MustMentionAnyOf.Length} invented-commitment={inv}");
+                Line($"  valid={res.Parsed.IsValid} language={lang} (expected {s.Lang}) concepts={hits}/{s.MustMentionAnyOf.Length} invented-commitment={inv}{(view.Rejected ? " PERSPECTIVE: " + view.Reason : "")}");
                 Line($"  customer: {s.Turn}");
                 Line($"  answer:   {res.Parsed.Answer}");
                 Line($"  q1:       {res.Parsed.FollowUp1}");
@@ -146,6 +151,7 @@ internal static class LlmBench
         Line($"  output tokens per answer      {Stats.Format(outTokens, "tokens")}");
         Line($"  spoken answer length          {Stats.Format(answerWords, "words")}");
         Line($"  answers that only repeat the customer (echo): {echoes}/{total}");
+        Line($"  answers with a sentence that repeats or speaks as the customer (0.5.2 guard): {perspective}/{total}");
         Line($"  follow-ups related to the turn (share a content word): {relevantQs}/{total}");
         foreach (var (k, v) in byCat.OrderBy(k => k.Key))
             Line($"  category {k,-12} valid {v.Valid}/{v.N} · concepts {v.Hits}/{v.Total}");
@@ -246,7 +252,7 @@ internal static class LlmBench
     internal static async Task<Result> RunOneAsync(IAiProvider provider, string model, string turn, int? maxTokens = null)
     {
         var analysis = TurnAnalyzer.Analyze(turn, 900, providerSpeechFinal: true);
-        var prompt = PromptBuilder.BuildUserPrompt(new PromptInput(turn, analysis, ResponseKind.Standard, "First call with a potential client", Profile,
+        var prompt = PromptBuilder.BuildUserPrompt(new PromptInput(turn, analysis, ResponseKind.Standard, NoProfile ? null : "First call with a potential client", NoProfile ? null : Profile,
             "auto", "", Array.Empty<KnowledgeHit>(), null) { InstructionsBeforeTurn = InstructionsBeforeTurn, DirectAnswer = DirectAnswer });
         var request = V03
             ? new AiRequest(V03Prompt.SystemPrompt, prompt, model, ModelTier.Fast, maxTokens ?? V03Prompt.MaxTokens)

@@ -90,6 +90,14 @@ public sealed class SnapshotRunner(MainWindow window, MainViewModel vm, SessionC
             await WaitFor(() => vm.HasLive, TimeSpan.FromSeconds(15));
             await Task.Delay(600);
             Log(sw, $"text zoom {vm.TextScaleText}, transcript {vm.TranscriptFontSize}px");
+            // 0.5.2: Clear keeps the text zoom and the transcript font size; every panel keeps its newest text in view.
+            var zoom = vm.TextScale; var tfont = vm.TranscriptFontSize;
+            await vm.ClearConversationAsync();
+            Log(sw, $"after clear: zoom kept={vm.TextScale == zoom} ({vm.TextScaleText}), transcript font kept={vm.TranscriptFontSize == tfont}");
+            await WaitFor(() => vm.Transcript.Count >= 2 && vm.HasLive, TimeSpan.FromSeconds(20));
+            await Task.Delay(800);
+            Log(sw, "scroll: " + window.DescribeScroll());
+            await Save("8-zoom-kept-after-clear");
             await Save("7-text-zoom");
         }
         catch (Exception ex)
@@ -117,7 +125,10 @@ public sealed class SnapshotRunner(MainWindow window, MainViewModel vm, SessionC
         return condition();
     }
 
-    private async Task Save(string name)
+    private Task Save(string name) => SaveWindowAsync(window, Path.Combine(outputDir, name + ".png"));
+
+    /// <summary>Renders the window's own visual tree to a PNG (no screen capture).</summary>
+    public static async Task SaveWindowAsync(Window window, string path)
     {
         await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         var root = (FrameworkElement)window.Content;
@@ -132,7 +143,7 @@ public sealed class SnapshotRunner(MainWindow window, MainViewModel vm, SessionC
         rtb.Render(root);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(rtb));
-        await using var fs = File.Create(Path.Combine(outputDir, name + ".png"));
+        await using var fs = File.Create(path);
         encoder.Save(fs);
     }
 

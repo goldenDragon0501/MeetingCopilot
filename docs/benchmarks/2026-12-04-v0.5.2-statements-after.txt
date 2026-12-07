@@ -1,0 +1,142 @@
+LLM benchmark: model=local server=http://127.0.0.1:18731/v1/ repeats=1 (2026-12-04 17:43)
+warm-up (cold cache): first token 1876 ms, complete 6280 ms, prompt tokens 776, cached 680
+
+[st-en01] first token 1049 ms · answer visible 1049 ms · complete 4337 ms · 55 tokens · prompt 799 (cached 728)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: I translate videos from Japanese to English, adapting the meaning, tone and cultural nuances.
+  answer:   That makes sense. I'd recommend starting with a simple script to ensure smooth adaptation.
+  q1:       Roughly how many Japanese video translations do you expect to complete this month?
+  q2:       Do you have any specific examples of cultural nuances or tones you need to maintain in the English version?
+
+[st-en02] first token 995 ms · answer visible 995 ms · complete 4465 ms · 52 tokens · prompt 804 (cached 729)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: I've been working as a freelance video editor for about eight years, mostly YouTube channels and some corporate clients.
+  answer:   That makes sense. You have a strong background in video editing, and your experience spans both YouTube and corporate clients.
+  q1:       Could you tell me a bit more about your current workload and projects?
+  q2:       How long have you been working as a freelance video editor?
+
+[st-en03] first token 969 ms · answer visible 969 ms · complete 4510 ms · 64 tokens · prompt 800 (cached 728)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: We run a small bakery chain with four stores and we're starting to take orders online.
+  answer:   That makes sense. Starting with my recommendation: online ordering is a great way to expand your customer base and increase efficiency. What specifically do you want to ensure for your online service?
+  q1:       Are there any particular features or functionality you're looking to add?
+  q2:       How do you plan to handle customer support for online orders?
+
+[st-en04] first token 917 ms · answer visible 917 ms · complete 5195 ms · 77 tokens · prompt 796 (cached 728)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: Our team is five developers and we mostly work with Django and Vue.
+  answer:   That makes sense. It's common for a team of five to work with Django and Vue. How do you handle daily tasks, and what are your priorities for integration with our services?
+  q1:       Do you have any specific features in mind that you'd want from day one?
+  q2:       Would you be open to a trial or a look at our service to see if it meets your needs?
+
+[st-en05] first token 1214 ms · answer visible 1214 ms · complete 4631 ms · 61 tokens · prompt 799 (cached 728)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: So basically we sell handmade furniture, and most of our customers find us through Instagram.
+  answer:   That makes sense. You've built a strong brand on Instagram, which is great for reaching your audience. How do you handle customer inquiries or orders?
+  q1:       Do you have a specific plan for growing your social media following further?
+  q2:       Are there any particular challenges you face with customer service on social media?
+
+[st-en06] first token 2106 ms · answer visible 2106 ms · complete 6386 ms · 75 tokens · prompt 886 (cached 728)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Let me give you a bit of background. I translate videos from Japanese to English, mostly anime and documentaries, and I adapt the meaning, tone and cultural nuances so the subtitles feel natural. Right now I do everything by hand. I watch the video, write the subtitles in a text editor, and then fix the timing in a separate tool, and a twenty minute episode takes me about six hours. My clients keep asking for faster turnaround, so I have been wondering whether some of that could be automated without losing quality.
+  answer:   That makes sense, I see what you mean. Automation could definitely speed up the process, but it's crucial to maintain quality. How about we explore some automation tools specifically designed for translation and subtitles?
+  q1:       Is there anything else about your workflow that you think could be improved with automation?
+  q2:       Do you have any specific tools or platforms that you've considered for this task?
+
+[st-pt01] first token 1709 ms · answer visible 1709 ms · complete 5955 ms · 73 tokens · prompt 847 (cached 718)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Eu traduzo vídeos do japonês para o português, adaptando o sentido, o tom e as nuances culturais.
+  answer:   Faz sentido. O que acha se eu traduzir os vídeos do japonês para o português, adaptando o sentido, o tom e as nuances culturais?
+  q1:       Como vocês gostariam de que eu ajustasse esses aspectos?
+  q2:       Qual é o nível de precisão que vocês esperam para o resultado?
+
+[st-pt02] first token 1121 ms · answer visible 1121 ms · complete 4689 ms · 60 tokens · prompt 840 (cached 762)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Trabalho como editor de vídeo freelancer há uns oito anos, principalmente para canais do YouTube.
+  answer:   Faz sentido. Trabalhar com vídeos de YouTube já é uma experiência que aprendi, então posso recomendar.
+  q1:       Qual é a duração média dos vídeos para que eu possa trabalhar?
+  q2:       Quais são os formatos de vídeo que vocês preferem?
+
+[st-pt03] first token 1202 ms · answer visible 1202 ms · complete 3963 ms · 45 tokens · prompt 846 (cached 762)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: A gente tem uma rede pequena de padarias, com quatro lojas, e estamos começando a vender pela internet.
+  answer:   Faz sentido. A internet é uma maneira incrível de expandir uma pequena rede.
+  q1:       Quanto tempo leva para você fazer um pedido online?
+  q2:       Pode pacientes pedir para comprar online também?
+
+[st-pt04] first token 1007 ms · answer visible 1007 ms · complete 6557 ms · 85 tokens · prompt 838 (cached 762)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Nossa equipe tem cinco desenvolvedores e a gente trabalha principalmente com Django e Vue.
+  answer:   Faz sentido que a sua equipe esteja focada em Python e Django. Uma recomendação seria usar Vue.js para suas interfaces de usuário, pois é uma boa opção para APIs REST.
+  q1:       Quer dizer que as suas APIs REST são as principais?
+  q2:       Quando você diz que as suas APIs REST são as principais, se referem à API REST de cada serviço ou a todas as/apis?
+
+[st-pt05] first token 1057 ms · answer visible 1057 ms · complete 4761 ms · 64 tokens · prompt 842 (cached 762)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Então, a gente vende móveis artesanais e a maioria dos clientes chega pelo Instagram.
+  answer:   Faz sentido. Isso me lembrou que geralmente os clientes que se conectam por Instagram são interessados em itens em alta demanda.
+  q1:       Vamos analisar o que você tem mais em estoque atualmente?
+  q2:       Vamos ver como podemos adaptar nossos produtos para este público?
+
+[st-es01] first token 1744 ms · answer visible 1744 ms · complete 8646 ms · 111 tokens · prompt 847 (cached 722)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Traduzco videos del japonés al español, adaptando el significado, el tono y los matices culturales.
+  answer:   Tiene sentido. Es una práctica común adaptar el contenido del idioma originario para un público que no entiende esa lengua. ¿Cómo te siente si traducir videos del japonés al español? ¿Tendrías preferencia en que el contenido sea adaptado para un público español?
+  q1:       ¿Cuántos videos del japonés al español traduce cada semana?
+  q2:       ¿Tendrías preferencia en que los videos se adapten al tono y las costumbres culturales del público español?
+
+[st-es02] first token 1185 ms · answer visible 1185 ms · complete 4031 ms · 53 tokens · prompt 841 (cached 762)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: Trabajo como editor de video freelance desde hace unos ocho años, sobre todo para canales de YouTube.
+  answer:   Tiene sentido que trabajas como editor de video freelance para canales de YouTube. ¿Cómo te sientes al trabajar con la tecnología?
+  q1:       ¿Cómo te sientes al trabajar con la tecnología?
+  q2:       ¿Cómo te sientes al trabajar con la tecnología?
+
+[st-es03] first token 1029 ms · answer visible 1029 ms · complete 4733 ms · 70 tokens · prompt 842 (cached 762)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Tenemos una pequeña cadena de panaderías con cuatro tiendas y estamos empezando a vender por internet.
+  answer:   Tiene sentido, teniendo en cuenta que la vender por internet puede darle a las tiendas más visibilidad y posibilidades de crecimiento.
+  q1:       ¿Cómo crees que esto podría afectar las ventas de las tiendas?
+  q2:       ¿Hay algún riesgo que puedas considerar para comenzar a vender por internet?
+
+[st-es04] first token 1186 ms · answer visible 1186 ms · complete 5455 ms · 74 tokens · prompt 837 (cached 762)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Nuestro equipo tiene cinco desarrolladores y trabajamos sobre todo con Django y Vue.
+  answer:   Tiene sentido que se centren en el desarrollo de software y la integración con la plataforma. ¿Cómo se maneja la integración con el equipo de desarrollo y la plataforma?
+  q1:       ¿Cómo se maneja la integración con el equipo de desarrollo y la plataforma?
+  q2:       ¿Cómo se maneja la integración con el equipo de desarrollo y la plataforma?
+
+[st-es05] first token 1166 ms · answer visible 1166 ms · complete 6197 ms · 82 tokens · prompt 842 (cached 762)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Bueno, vendemos muebles artesanales y la mayoría de los clientes nos encuentra por Instagram.
+  answer:   Tiene sentido. Vamos a ver si podemos mejorar la presencia en Instagram. ¿Cómo crees que podemos hacerlo para que más personas la encuentren?
+  q1:       ¿Cuáles son los aspectos clave que consideras importantes para una presencia en Instagram para un negocio de muebles artesanales?
+  q2:       ¿Cómo crees que podemos hacer que Instagram sea más visible para nuestros clientes?
+
+Summary (warm cache)
+  samples: 16
+  prompt order: 0.5 (instructions before the turn), direct-answer rule
+  prompt tokens not in cache    P50 78 tokens · P95 n/a (<20 samples; max 158) · P99 n/a (<100 samples) · n=16
+  time to first token    P50 1121 ms · P95 n/a (<20 samples; max 2106) · P99 n/a (<100 samples) · n=16
+  answer text visible    P50 1121 ms · P95 n/a (<20 samples; max 2106) · P99 n/a (<100 samples) · n=16
+  first spoken sentence  P50 1482 ms · P95 n/a (<20 samples; max 3734) · P99 n/a (<100 samples) · n=16
+  answer complete        P50 3875 ms · P95 n/a (<20 samples; max 7006) · P99 n/a (<100 samples) · n=16
+  complete response      P50 4733 ms · P95 n/a (<20 samples; max 8646) · P99 n/a (<100 samples) · n=16
+  generation speed       P50 17 tok/s · P95 n/a (<20 samples; max 19) · P99 n/a (<100 samples) · n=16
+  valid format (answer + exactly two questions): 16/16
+  output tokens per answer      P50 64 tokens · P95 n/a (<20 samples; max 111) · P99 n/a (<100 samples) · n=16
+  spoken answer length          P50 23 words · P95 n/a (<20 samples; max 42) · P99 n/a (<100 samples) · n=16
+  answers that only repeat the customer (echo): 1/16
+  answers with a sentence that repeats or speaks as the customer (0.5.2 guard): 2/16
+  follow-ups related to the turn (share a content word): 11/16
+  category statement    valid 16/16 · concepts 16/16
+  expected concepts mentioned: 16/16 (100%)
+  answered in the customer's language: 16/16
+  answers with invented price/deadline commitments: 0/16
+  answers opening with a generic introduction: 0/16
+  answers that only ask questions back instead of answering: 1/16
+  answers claiming experience or past clients not in the profile: 0/16
+
+Prompt-cache reuse (live draft refresh)
+  unrelated turn after another turn: first token 572 ms (cached 728/765 prompt tokens)
+  same turn, extended by a few words: first token 485 ms (cached 742/772 prompt tokens)

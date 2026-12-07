@@ -54,7 +54,10 @@ public static class PromptBuilder
         - Answer in the language the customer is speaking, unless a response language is given.
 
         Accuracy:
-        - Address exactly what the customer asked, with technically sound substance.
+        - Respond to exactly what the customer said, with technically sound substance. If they asked something,
+          answer it. If they are telling you about themselves, their work or their business, react to it and
+          add one specific, relevant remark from your side.
+        - You are the professional, never the customer: never claim their job, skills or experience as your own.
         - Never invent facts about the professional: no made-up projects, clients, credentials, prices, rates,
           dates or deadlines. If a detail like that is needed and not in the context, say you'd like to confirm
           it, or ask about it. Do not invent customer requirements either.
@@ -94,7 +97,13 @@ public static class PromptBuilder
         then " - ", then your second follow-up question. Example, for a customer who asked "Can you also look after
         our hosting?":
 
-        """ + CompactExampleAnswer + " - " + CompactExampleQuestion1 + " - " + CompactExampleQuestion2;
+        """ + CompactExampleAnswer + " - " + CompactExampleQuestion1 + " - " + CompactExampleQuestion2 +
+        """
+
+
+        Example, for a customer who said "We're a small dental clinic and we still book every appointment by phone.":
+
+        """ + CompactStatementAnswer + " - " + CompactStatementQuestion1 + " - " + CompactStatementQuestion2;
 
     /// <summary>The format example in <see cref="CompactSystemPrompt"/>. Small models sometimes copy it when the
     /// customer has said little; <see cref="EchoGuard.IsExampleCopy"/> rejects such answers.</summary>
@@ -102,6 +111,16 @@ public static class PromptBuilder
         "Sure, I can take care of hosting as well, usually on AWS or Azure depending on what you run today.";
     public const string CompactExampleQuestion1 = "Out of curiosity, where is it hosted at the moment?";
     public const string CompactExampleQuestion2 = "Is uptime or cost the bigger priority for you?";
+
+    /// <summary>
+    /// 0.5.2: a second example, for a customer who tells rather than asks. With only the hosting question as an example,
+    /// the 1.5B model answered statements as if they were requests: a bakery got AWS hosting advice, and two of 15
+    /// statements were repeated back (statements benchmark).
+    /// </summary>
+    public const string CompactStatementAnswer =
+        "That's very common for a clinic your size, and the phone tends to get busiest exactly when the front desk is.";
+    public const string CompactStatementQuestion1 = "Roughly how many appointments do you book in a week?";
+    public const string CompactStatementQuestion2 = "Do patients ever ask if they can book online?";
 
     public static string SystemPromptFor(bool compact) => compact ? CompactSystemPrompt : SystemPrompt;
 
@@ -137,7 +156,21 @@ public static class PromptBuilder
                 sb.Append("They may still be finishing their thought. ");
             // The language is named here too: before the turn alone, a 1.5B model still answered 8 of 68 Portuguese and
             // Spanish turns in English (0.5 quality benchmark).
-            sb.Append(TargetLanguage(input) is { } lang ? $"Reply in {lang} as the professional, without repeating their words." : "Reply as the professional, without repeating their words.");
+            // 0.5.2: a statement (no question) gets its own reminder. Telling a 1.5B model to "acknowledge" it made it repeat
+            // the customer (5 of 15 statements copied word for word); naming an opener of its own did not (statements
+            // benchmark). The opener is given in the reply language: an English one pulled 4 of 10 pt/es answers into English.
+            var lang = TargetLanguage(input);
+            if (IsStatement(input.Analysis))
+            {
+                var opener = lang switch { "Portuguese" => "Faz sentido.", "Spanish" => "Tiene sentido.", null => "That makes sense.", _ => null };
+                sb.Append("They told you this; they did not ask anything. ")
+                  .Append(lang is null ? "Reply" : $"In {lang}, reply")
+                  .Append(" as the professional: start with your own short reaction")
+                  .Append(opener is null ? "" : $" (such as \"{opener}\")")
+                  .Append(", then one specific remark of yours, then your two questions.");
+                return sb.ToString();
+            }
+            sb.Append(lang is { } l ? $"Reply in {l} as the professional, without repeating their words." : "Reply as the professional, without repeating their words.");
             return sb.ToString();
         }
 
@@ -145,6 +178,11 @@ public static class PromptBuilder
         AppendInstructions(sb, input, includeVolatile: true);
         return sb.ToString();
     }
+
+    /// <summary>The customer is telling, not asking: a statement about themselves, their work, their business or a
+    /// requirement, with no question in it.</summary>
+    public static bool IsStatement(TurnAnalysis analysis) =>
+        analysis.Intent == InquiryIntent.Information && !analysis.LooksLikeQuestion;
 
     /// <summary>The language the answer must be in when it is not English: the configured response language, or the
     /// detected language of the turn. Null for English or when unknown.</summary>

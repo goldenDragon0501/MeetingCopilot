@@ -20,10 +20,12 @@ switch (mode)
         LlmBench.InstructionsBeforeTurn = Arg(args, "--order") != "v04";
         LlmBench.Growth = args.Contains("--growth");
         LlmBench.DirectAnswer = !args.Contains("--no-direct-rule"); // on by default since 0.5 (102-inquiry benchmark)
+        LlmBench.NoProfile = args.Contains("--no-profile");
         report = await LlmBench.RunAsync(Arg(args, "--url") ?? "http://127.0.0.1:18731/v1/", Arg(args, "--model") ?? "local",
             int.Parse(Arg(args, "--repeats") ?? "2"), Arg(args, "--pid") is { } pid ? int.Parse(pid) : null,
             Arg(args, "--ids") is { } ids ? LlmScenarios.All.Where(x => ids.Split(',').Contains(x.Id)).ToArray()
-                : Arg(args, "--set") == "full" ? LlmScenarios.All : null);
+                : Arg(args, "--set") == "full" ? LlmScenarios.All
+                : Arg(args, "--set") == "statements" ? LlmScenarios.Statements : null);
         break;
     case "play":
         return await PlayerMode.RunAsync(Arg(args, "--data")!, Arg(args, "--prefix") ?? "tts-en-scn-", args.Contains("--video"), args.Contains("--silent"));
@@ -127,6 +129,25 @@ switch (mode)
                     ? $"{x.Id}|{string.Join(";", x.MustMentionAnyOf.Select(c => string.Join("/", c)))}"
                     : $"{x.Id}|{x.Turn}"),
             new System.Text.UTF8Encoding(false));
+        return 0;
+    case "rescore-guard":
+        // 0.5.2: re-checks the answers of llm reports ("customer:" / "answer:" lines) with the current sentence guard, so
+        // runs made before a guard change can be compared with the same rule.
+        foreach (var file in args.Skip(1).Where(a => !a.StartsWith("--")))
+        {
+            var lines = File.ReadAllLines(file);
+            int n = 0, rejected = 0;
+            for (var i = 0; i + 1 < lines.Length; i++)
+            {
+                if (!lines[i].TrimStart().StartsWith("customer:") || !lines[i + 1].TrimStart().StartsWith("answer:")) continue;
+                var turn = lines[i].Split("customer:", 2)[1].Trim();
+                var answer = lines[i + 1].Split("answer:", 2)[1].Trim();
+                n++;
+                var v = AIVoiceCopilot.Core.AI.EchoGuard.ValidateAnswer(answer, turn, final: true);
+                if (v.Rejected) { rejected++; Console.WriteLine($"  {v.Reason}: {answer}"); }
+            }
+            Console.WriteLine($"{Path.GetFileName(file)}: answers with a sentence the guard removes {rejected}/{n}");
+        }
         return 0;
     case "score-e2e":
         // Scores end-to-end answers ("[tts-en-scn-<id>]" blocks) against the scenario concepts.

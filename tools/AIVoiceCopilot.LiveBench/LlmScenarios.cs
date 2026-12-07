@@ -121,4 +121,30 @@ internal static class LlmScenarios
         S("es33", "es", "long", "Ahora nuestro equipo de soporte contesta unos trescientos correos al día, la mayoría sobre plazos de entrega y devoluciones, y queremos reducir esa carga sin que el cliente se sienta ignorado. ¿Qué sugieres?", "soporte|correo|cliente", "automat|faq|chatbot|autoservicio|plantilla|centro de ayuda"),
         S("es34", "es", "timeline", "Si empezáramos en enero, ¿cuándo estaría lista la primera versión?", "enero|versión|lista|plazo|semana|alcance|depende"),
     };
+
+    /// <summary>
+    /// 0.5.2: statements without a question mark, where the customer talks about themselves or their business. The
+    /// 102 inquiries above are nearly all questions; on statements like these the 1.5B model repeated the customer or
+    /// answered as if it were the customer ("I translate videos from Japanese to English…"). Run with --set statements.
+    /// </summary>
+    public static readonly LlmBench.Scenario[] Statements =
+    {
+        S("st-en01", "en", "statement", "I translate videos from Japanese to English, adapting the meaning, tone and cultural nuances.", "subtitle|translat|japanese|nuance|cultur|context|tone"),
+        S("st-en02", "en", "statement", "I've been working as a freelance video editor for about eight years, mostly YouTube channels and some corporate clients.", "edit|video|youtube|channel|client|workflow"),
+        S("st-en03", "en", "statement", "We run a small bakery chain with four stores and we're starting to take orders online.", "bakery|store|order|online"),
+        S("st-en04", "en", "statement", "Our team is five developers and we mostly work with Django and Vue.", "django|vue|team|developer"),
+        S("st-en05", "en", "statement", "So basically we sell handmade furniture, and most of our customers find us through Instagram.", "furniture|instagram|customer|handmade|social"),
+        // About 30 seconds of continuous speech (the live response must keep up while the customer is still talking).
+        S("st-en06", "en", "statement", "Let me give you a bit of background. I translate videos from Japanese to English, mostly anime and documentaries, and I adapt the meaning, tone and cultural nuances so the subtitles feel natural. Right now I do everything by hand. I watch the video, write the subtitles in a text editor, and then fix the timing in a separate tool, and a twenty minute episode takes me about six hours. My clients keep asking for faster turnaround, so I have been wondering whether some of that could be automated without losing quality.", "subtitle|timing|automat|translat|tool|workflow"),
+        S("st-pt01", "pt", "statement", "Eu traduzo vídeos do japonês para o português, adaptando o sentido, o tom e as nuances culturais.", "legenda|tradu|japonês|nuance|cultur|contexto|tom"),
+        S("st-pt02", "pt", "statement", "Trabalho como editor de vídeo freelancer há uns oito anos, principalmente para canais do YouTube.", "edi|vídeo|youtube|canal|cliente"),
+        S("st-pt03", "pt", "statement", "A gente tem uma rede pequena de padarias, com quatro lojas, e estamos começando a vender pela internet.", "padaria|loja|pedido|internet|online|venda"),
+        S("st-pt04", "pt", "statement", "Nossa equipe tem cinco desenvolvedores e a gente trabalha principalmente com Django e Vue.", "django|vue|equipe|desenvolvedor"),
+        S("st-pt05", "pt", "statement", "Então, a gente vende móveis artesanais e a maioria dos clientes chega pelo Instagram.", "móve|instagram|cliente|artesana|rede"),
+        S("st-es01", "es", "statement", "Traduzco videos del japonés al español, adaptando el significado, el tono y los matices culturales.", "subtítulo|tradu|japonés|matiz|cultur|contexto|tono"),
+        S("st-es02", "es", "statement", "Trabajo como editor de video freelance desde hace unos ocho años, sobre todo para canales de YouTube.", "edi|video|youtube|canal|cliente"),
+        S("st-es03", "es", "statement", "Tenemos una pequeña cadena de panaderías con cuatro tiendas y estamos empezando a vender por internet.", "panader|tienda|pedido|internet|online|venta"),
+        S("st-es04", "es", "statement", "Nuestro equipo tiene cinco desarrolladores y trabajamos sobre todo con Django y Vue.", "django|vue|equipo|desarrollador"),
+        S("st-es05", "es", "statement", "Bueno, vendemos muebles artesanales y la mayoría de los clientes nos encuentra por Instagram.", "mueble|instagram|cliente|artesana|red"),
+    };
 }

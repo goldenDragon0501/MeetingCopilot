@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-04 · version 0.4.0 released (branch `main`); 0.5.0 and 0.5.1 test prereleases (branch `dev/v0.5.0`)
+Last updated: 2026-12-04 · version 0.4.0 released (branch `main`); 0.5.0 and 0.5.1 test prereleases, 0.5.2 in development (branch `dev/v0.5.0`)
 
 This file separates measured results from estimates. Nothing here is claimed beyond what was run. All raw outputs
 are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is described in
@@ -8,6 +8,42 @@ are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is des
 
 **Cost: $0.** No paid API (OpenAI, Anthropic, Deepgram) was called for 0.4.0, and the stored credentials were not
 used. Every mode runs locally for free.
+
+## Version 0.5.2 (development, branch `dev/v0.5.0`; not released, not production-ready)
+
+Correction of responses that repeated the customer. Details and measurements: CHANGELOG 0.5.2.
+
+Real app, Voice Call, real capture and speech recognition, Qwen2.5 1.5B, 6 spoken English statements including a
+30-second monologue about subtitle translation, no profile, F8 1 s after the customer stopped. This server (6 shared
+cores, 5.65 busy during the run), not the target PC
+(`docs/benchmarks/2026-12-04-v0.5.2-voicecall-statements.txt`, screenshots in `docs/screenshots/v0.5.2/`):
+
+| Measure | Result |
+|---|---|
+| Live updates that repeated or spoke as the customer | 0 of 419 (revealed: 0) |
+| Final response shown before F8 | never (6/6 hidden) |
+| Published answers with an answer and exactly two follow-ups | 6/6 |
+| Customer speech end → first live AI text | P50 5.4 s, P90 5.8 s (max 14.5 s) |
+| Live text while the customer was still speaking | 0/6 turns |
+| F8 → first visible answer text | P50 4.3 s, P90 4.7 s (max 13.3 s, a regenerated answer) |
+| F8 → complete answer with both follow-ups | P50 8.7 s, P90 12.9 s |
+
+The 1–3 s target for the first live response is **not met** on this server. Speech recognition (about 2 cores) and the
+model (about 2.4 cores) share 6 cores that other software also uses, and the engine cannot cancel a request while it
+reads the prompt, so a restarted draft waits for the previous one. A 6-second hold on restarts was tried and reverted
+(no live text during speech either, and more outdated drafts at F8). Measure on the target PC before changing more.
+
+Remaining limitations:
+
+- Answers to statements are relevant but often shallow ("That makes sense." plus a question); one of six was only
+  "That makes sense.". That is the 1.5B model; SmolLM3 3B answered Portuguese and Spanish better in 0.5.1's comparison.
+- Follow-up questions can drift back to an earlier topic of the call (a video editor was asked how many videos they
+  translate). The guard checks the spoken answer, not the topic of the follow-ups.
+- The guard removes sentences; it cannot make a weak answer better. When nothing useful is left it regenerates once
+  (about 4–17 s more on this server).
+- Portuguese and Spanish statements were tested as text only (no Portuguese or Spanish voices on this server).
+- In the bench runner, the call-mode list in the header shows "Video call" while the session runs as Voice call (the
+  runner sets the mode directly); the app's own selection is not affected.
 
 ## Version 0.5.1 (test prerelease, branch `dev/v0.5.0`; not production-ready)
 

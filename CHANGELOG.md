@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.5.2 (development, 2026-12-04; not released, not production-ready)
+
+Correction: the live and final responses repeated the customer instead of replying. Reported from the running app: a
+customer said "I translate videos from Japanese to English, adapting the meaning, tone and cultural nuances." and both
+response panels showed that sentence.
+
+- **Cause.** The panels were bound correctly: both show only the AI draft's answer, never the transcript. The text came
+  from the model, through two gaps:
+  - The prompt treated every turn as a question ("Address exactly what the customer asked", "a clear yes or no"), and
+    its only example was a hosting question. Reproduced with Qwen2.5 1.5B on 15 new statements without a question
+    (en/pt/es, no profile): exact copies, restatements ("Entendo, então, você vende móveis artesanais…"), first-person
+    claims of the customer's work, and AWS hosting advice for a bakery.
+  - The echo check ran only on the finished answer. While streaming, every partial answer went to the live panel and
+    the F8 buffer unchecked, so F8 during streaming could publish it.
+- **Prompt.** Statements get their own short reminder after the customer's words ("They told you this; they did not
+  ask anything…", with an opener in the reply language). The system prompt says who is speaking and has a second,
+  statement example. The instruction block before the customer's words stays identical within a turn (prompt cache).
+  Telling the 1.5B model to "acknowledge" a statement made it worse (5 of 15 copied word for word), so the wording asks
+  for its own reaction instead.
+- **Streaming guard** (`EchoGuard.ValidateAnswer`), run on every streamed update before any text reaches the live
+  panel or the F8 buffer:
+  - finished sentences that copy the customer (80% of the words) or, after a statement, restate it or speak as the
+    customer ("I translate videos…", "Trabalho como editor…") are removed; the rest of the answer stays;
+  - an unfinished sentence that could still become one is held back until it can be judged (6 words or its end);
+    normal openings stream at once;
+  - a regeneration (once, with a perspective note) happens only when almost nothing of the answer is left; if the
+    retry still has nothing, a neutral acknowledgement keeps the two follow-ups from appearing without an answer;
+  - answers to questions may reuse the customer's terms ("Yes, I work with React…", "Sure, I can integrate your ERP
+    with Salesforce…"); a follow-up question that only copies the customer is dropped.
+- **Earlier answers and prompt wording.** In the real app (spoken statements, one after another), the model reused its
+  previous suggestion for unrelated turns: a bakery and a furniture shop both got "translation software like Google
+  Translate or DeepL". The conversation log shows it its earlier suggestions (append-only, for prompt caching; left
+  unchanged). The guard now also removes a sentence copied from an earlier suggested answer when the customer is on
+  another subject, and a sentence that copies the prompt's own reminder wording ("Let's start with your own short
+  reaction…").
+- **Tried and reverted:** keeping a running draft until it shows text (up to 6 s) before new speech restarts it. On
+  this server it produced no live text while the customer spoke either, and F8 more often found the held draft
+  outdated and started a new request.
+- **Clear Conversation button.** The transcript header put the title and the buttons in one cell: a narrow or zoomed
+  column covered or pushed out the button. The buttons now have their own column (the title shortens instead) and the
+  transcript column has a minimum width of 230 px.
+- **Measured** (this server, not the target PC; one sample per turn):
+  - statements, raw model output before the guard (same guard rule applied to both runs): answers with a sentence
+    the guard removes 4/15 → 2/16; customer's language 15/15 → 16/16; expected concepts 93% → 100%; off-topic advice
+    (DeepL, AWS hosting for a bakery) gone in the reviewed answers. An intermediate wording that put an English opener
+    in the reminder dropped Portuguese/Spanish to 11/15; the final one names the opener in the reply language;
+  - 102 inquiries (regression check): concepts 83% (0.5.1: 85%), language 101/102, answers that only ask back 11
+    (0.5.1: 8). Within the spread of single runs, but not better.
+- Tests: 257 (36 new: guard, prompt, streaming, F8, follow-ups, Clear, a 30-second turn, earlier answers, static
+  binding checks).
+- Tools: `LiveBench llm --set statements [--no-profile]`; the app's `--bench-callmode … --screenshots <dir>`.
+
 ## 0.5.1 (test prerelease, 2026-12-04; not production-ready)
 
 Everything up to commit c9c7a09, which came after the 0.5.0 package and is described in the 0.5.0 section below:

@@ -1,0 +1,754 @@
+LLM benchmark: model=local server=http://127.0.0.1:18731/v1/ repeats=1 (2026-12-04 17:34)
+warm-up (cold cache): first token 9704 ms, complete 13360 ms, prompt tokens 884, cached 253
+
+[en01] first token 726 ms · answer visible 726 ms · complete 5162 ms · 45 tokens · prompt 867 (cached 836)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=True
+  customer: How much would a simple landing page cost?
+  answer:   I'd recommend starting with a simple landing page for around $200-$300, which includes design and development.
+  q1:       Is that within your budget?
+  q2:       Do you have any specific requirements or design preferences?
+
+[en02] first token 818 ms · answer visible 818 ms · complete 5415 ms · 51 tokens · prompt 864 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Do you work with React?
+  answer:   Sure, I do work with React. It's a great framework for building dynamic and interactive user interfaces.
+  q1:       Is there anything specific about your project or requirements where you're using React that stands out?
+  q2:       How do you envision your project using React?
+
+[en03] first token 885 ms · answer visible 885 ms · complete 4170 ms · 38 tokens · prompt 864 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Can you start next week?
+  answer:   Sure, I can start next week.
+  q1:       Out of curiosity, what do you expect to accomplish in the first two weeks?
+  q2:       Do you have any specific project or task in mind?
+
+[en04] first token 721 ms · answer visible 721 ms · complete 5332 ms · 62 tokens · prompt 865 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Do you do mobile apps too?
+  answer:   Sure, I can build mobile apps for you too, using React Native or Flutter.
+  q1:       Can you tell me a bit more about your current project and what you're hoping to achieve with a mobile app?
+  q2:       Do you have any specific design or features in mind that you want to incorporate into the app?
+
+[en05] first token 468 ms · answer visible 468 ms · complete 3071 ms · 42 tokens · prompt 864 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: What's your hourly rate?
+  answer:   Sure, I can provide a range based on your project size and complexity.
+  q1:       Would you like a fixed rate or a sliding scale based on your budget?
+  q2:       How important is flexibility in terms of payment?
+
+[en06] first token 524 ms · answer visible 524 ms · complete 4495 ms · 55 tokens · prompt 866 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Hi, can you hear me okay?
+  answer:   Sure, I can hear you. Hi there! To get started, could you tell me a bit more about your business and what you're looking for?
+  q1:       What's your current setup with your IT?
+  q2:       How do you envision integrating AI chatbots into your business?
+
+[en07] first token 1201 ms · answer visible 1201 ms · complete 5996 ms · 80 tokens · prompt 921 (cached 836)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: We're a mid-size logistics company and right now our dispatchers juggle spreadsheets, phone calls and WhatsApp messages to assign deliveries, which is getting chaotic as we grow. We'd like a single web app where they can see all orders, assign drivers and track status. How would you approach something like that?
+  answer:   Sure, I can help you build a web app that centralizes order management, driver assignment, and tracking. We'll start with a simple prototype to ensure it meets your needs. How would you handle the initial setup and customization?
+  q1:       What kind of features would you like to include in the app from the start?
+  q2:       Do you have any specific data sources or integrations that we should consider?
+
+[en08] first token 1067 ms · answer visible 1067 ms · complete 4160 ms · 49 tokens · prompt 905 (cached 836)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: Our online store runs on Shopify and we sell about two thousand orders a month, but inventory lives in a separate warehouse system, and every evening someone exports CSV files to keep stock in sync. It breaks constantly. Could you automate that?
+  answer:   Sure, I can automate that process for you. Just need to understand the current flow a bit better to start with.
+  q1:       How often do you need this automation to run?
+  q2:       Do you have any specific requirements or preferences for the automation?
+
+[en09] first token 817 ms · answer visible 817 ms · complete 4225 ms · 56 tokens · prompt 887 (cached 837)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: Our Postgres database slows down badly once a table passes fifty million rows. Would you shard it, or is there something better to try first?
+  answer:   Sure, I can recommend sharding as a solution to speed up your Postgres database.
+  q1:       Would you consider implementing sharding immediately or is there a better approach you could try first?
+  q2:       What are your thoughts on implementing sharding in stages versus sharding all at once?
+
+[en10] first token 651 ms · answer visible 651 ms · complete 3972 ms · 56 tokens · prompt 873 (cached 837)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: Our pods on Kubernetes keep restarting under load. Where would you start looking?
+  answer:   Sure, I can start by looking into the logs and configuration of the pods. Would you have any specific metrics or logs that you think might be relevant?
+  q1:       Do you have any recent changes or updates that could be causing issues?
+  q2:       How long have your pods been restarting?
+
+[en11] first token 725 ms · answer visible 725 ms · complete 3699 ms · 47 tokens · prompt 870 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Should we use GraphQL or REST for our new public API?
+  answer:   Sure, I'd recommend using GraphQL for your public API. It allows for more flexibility and better performance compared to REST.
+  q1:       What's your current setup for managing your public API?
+  q2:       How do you envision your public API evolving?
+
+[en12] first token 822 ms · answer visible 822 ms · complete 4650 ms · 58 tokens · prompt 884 (cached 836)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: We get a lot of 502 errors from our Nginx load balancer during deploys. Any idea why?
+  answer:   I'd recommend starting by checking the Nginx error logs for more details about the 502 errors. Is the Nginx version and configuration up-to-date?
+  q1:       Are there any specific patterns or known issues in the error messages?
+  q2:       How often do these errors occur?
+
+[en13] first token 724 ms · answer visible 724 ms · complete 4511 ms · 61 tokens · prompt 873 (cached 836)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: How would you handle authentication for a React Native app with a Node backend?
+  answer:   Sure, I recommend implementing JWT (JSON Web Tokens) for authentication. It provides a secure way to verify user identities across your React Native app and Node backend.
+  q1:       Is this something you would want from day one, or later?
+  q2:       Do you already have an authentication system in place for your app?
+
+[en14] first token 676 ms · answer visible 676 ms · complete 4349 ms · 57 tokens · prompt 875 (cached 836)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: Is Redis a good fit for caching our product catalog, or is that overkill?
+  answer:   Sure, Redis is a great choice for caching your product catalog. It offers high performance and reliability, making it suitable for this task.
+  q1:       Do you have any concerns about the cost of Redis for your current budget?
+  q2:       Is there a specific reason why you prefer other caching options?
+
+[en15] first token 823 ms · answer visible 823 ms · complete 5932 ms · 66 tokens · prompt 881 (cached 836)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: We want to move our monolith to microservices. Is that a good idea for a team of four developers?
+  answer:   Sure, I think a microservices approach could work well for a team of four developers. It allows for better scalability and maintenance. Is there any specific concern you have about this transition?
+  q1:       Do you have any concerns about the transition?
+  q2:       How long do you think it will take to move our monolith to microservices?
+
+[en16] first token 735 ms · answer visible 735 ms · complete 4770 ms · 55 tokens · prompt 874 (cached 836)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: Our Docker images are almost two gigabytes. How can we make them smaller?
+  answer:   Sure, I can help with that. How are you handling storage and performance on your current images?
+  q1:       Is there anything specific about the images that you think would benefit from optimization?
+  q2:       Do you have any particular challenges or constraints that need to be considered for the reduction?
+
+[en17] first token 777 ms · answer visible 777 ms · complete 4009 ms · 54 tokens · prompt 881 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: We need an iOS app. Actually, no, sorry, Android first, most of our drivers use Android phones.
+  answer:   Sure, I can help with both iOS and Android. Our team has experience building apps for both platforms.
+  q1:       Do you have any specific requirements or features in mind for the app?
+  q2:       How involved would you like the app to be in your drivers' daily operations?
+
+[en18] first token 1579 ms · answer visible 1579 ms · complete 4022 ms · 38 tokens · prompt 937 (cached 826)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: The budget is around ten thousand, well, maybe closer to fifteen if the scope is right.
+  answer:   That makes sense. The cost depends on the scope.
+  q1:       Roughly how many team members are involved in the project?
+  q2:       Do you need the project to be completed within two months?
+
+[en19] first token 1233 ms · answer visible 1233 ms · complete 5485 ms · 69 tokens · prompt 908 (cached 826)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: We use MySQL, I mean, we used to, now everything is on Postgres.
+  answer:   That makes sense, we've had similar experiences transitioning from MySQL to Postgres. I recommend starting with a migration plan to ensure a smooth transition. How are you handling your current database management?
+  q1:       Roughly how many tables will we need to migrate?
+  q2:       Do you have any specific Postgres features or best practices in mind for our setup?
+
+[en20] first token 963 ms · answer visible 963 ms · complete 3418 ms · 38 tokens · prompt 890 (cached 836)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: So the problem is that our checkout, wait, let me back up. Our payment provider is Stripe and some payments fail silently. Can you look into that?
+  answer:   Sure, I can take care of that. Can you tell me more about the issue?
+  q1:       What are the specific steps for a payment to fail?
+  q2:       How common are these failures?
+
+[en21] first token 1126 ms · answer visible 1126 ms · complete 4309 ms · 50 tokens · prompt 912 (cached 836)
+  valid=True language=en (expected en) concepts=0/1 invented-commitment=False
+  customer: We were thinking about, hmm, okay, the real question is whether you can maintain the app after launch.
+  answer:   That makes sense. I'd recommend checking the dependencies and ensuring the app runs smoothly with the hosting provider you're using.
+  q1:       Out of curiosity, which hosting provider are you using right now?
+  q2:       Is uptime or cost the bigger priority for you?
+
+[en22] first token 659 ms · answer visible 659 ms · complete 3094 ms · 38 tokens · prompt 874 (cached 837)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: We need something that can, you know, like, handle the bookings and
+  answer:   Sure, I can build a custom booking system for your needs.
+  q1:       Roughly how many appointments do you book in a week?
+  q2:       Do patients ever ask if they can book online?
+
+[en23] first token 1089 ms · answer visible 1089 ms · complete 4674 ms · 52 tokens · prompt 907 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: The dashboard should show the sales and the
+  answer:   That makes sense. I would recommend starting with a simple dashboard to track sales.
+  q1:       Out of curiosity, what do you plan to track with the dashboard?
+  q2:       Is there a specific metric or set of metrics that you're looking to improve with the dashboard?
+
+[en24] first token 867 ms · answer visible 867 ms · complete 4814 ms · 69 tokens · prompt 900 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: And for the mobile version we were thinking maybe
+  answer:   Sure, I can help with that. That makes sense. We could start with a basic mobile app using React Native and Firebase for backend. What would the mobile version look like for you?
+  q1:       Would you need any specific features or integrations added?
+  q2:       Would you prefer to have it developed in-house, or can we do it remotely?
+
+[en25] first token 1037 ms · answer visible 1037 ms · complete 5730 ms · 73 tokens · prompt 910 (cached 826)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: Honestly our budget is tight, about five thousand dollars. Is an MVP with a mobile app and an admin panel realistic?
+  answer:   Certainly, with a tight budget, an MVP with a mobile app and an admin panel would be realistic. The cost depends on the scope and the specific features you want. Let's discuss your requirements to better determine the realistic cost range.
+  q1:       Roughly how many features do you envision for the admin panel?
+  q2:       How critical is the mobile app for your business?
+
+[en26] first token 747 ms · answer visible 747 ms · complete 3140 ms · 40 tokens · prompt 875 (cached 826)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: We have an investor demo in six weeks. Could we have something working by then?
+  answer:   Sure, we can work on it within six weeks.
+  q1:       Do you have any specific requirements or features in mind that we should prioritize?
+  q2:       How critical is it to have something working by then?
+
+[en27] first token 740 ms · answer visible 740 ms · complete 4643 ms · 63 tokens · prompt 878 (cached 836)
+  valid=True language=en (expected en) concepts=1/2 invented-commitment=False
+  customer: The last agency we hired missed every deadline. How do you make sure that doesn't happen again?
+  answer:   Sure, I can help ensure that we have a clear and realistic timeline from the start. Let's start with a few questions to understand your project timeline and how you'll manage deadlines.
+  q1:       How many projects have you completed in the last year?
+  q2:       Do you have any specific requirements for project management or timelines?
+
+[en28] first token 603 ms · answer visible 603 ms · complete 3965 ms · 53 tokens · prompt 876 (cached 836)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: We're worried about security, we handle patient data. How would you deal with that?
+  answer:   Sure, I can work with security in mind. I recommend using HIPAA-compliant solutions and implementing strong encryption. How does your current solution handle security?
+  q1:       Is your current solution HIPAA-compliant?
+  q2:       Do you have a specific encryption method in place?
+
+[en29] first token 696 ms · answer visible 696 ms · complete 5242 ms · 61 tokens · prompt 873 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: What happens if you get sick or disappear in the middle of the project?
+  answer:   I'd recommend having a backup plan in place, such as a project manager or a secondary developer to take over in case of absence.
+  q1:       Would you prefer to have a dedicated team member or a temporary replacement for the project manager?
+  q2:       How comfortable are you with having a secondary developer on your team?
+
+[en30] first token 778 ms · answer visible 778 ms · complete 4447 ms · 60 tokens · prompt 871 (cached 836)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: Can you integrate our ERP with Salesforce so sales orders flow automatically?
+  answer:   Sure, I can help with integrating your ERP with Salesforce. However, it's important to confirm the exact flow and ensure it's seamless.
+  q1:       How critical is it to have the integration working immediately after the demo?
+  q2:       What level of customization and data synchronization do you expect between the two systems?
+
+[en31] first token 732 ms · answer visible 732 ms · complete 5218 ms · 79 tokens · prompt 877 (cached 836)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: We want an AI chatbot that answers customer questions from our documentation. How would that work?
+  answer:   Great idea! Typically, the chatbot would be built on Node.js and integrate with PostgreSQL for data storage. We can start with a basic prototype and add features as we go. It should look like a seamless extension of our documentation.
+  q1:       How do you envision the chatbot interacting with our users?
+  q2:       Are there any specific features or functionalities you'd like to include in the chatbot?
+
+[en32] first token 520 ms · answer visible 520 ms · complete 3371 ms · 47 tokens · prompt 864 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: Do you sign NDAs?
+  answer:   Sure, I would recommend signing an NDA if you're looking for confidentiality on the data you share.
+  q1:       Is there any specific data or information you're particularly concerned about?
+  q2:       How strict do you want the confidentiality to be?
+
+[en33] first token 975 ms · answer visible 975 ms · complete 5549 ms · 73 tokens · prompt 901 (cached 836)
+  valid=True language=en (expected en) concepts=2/2 invented-commitment=False
+  customer: Right now our support team answers around three hundred emails a day, many are the same questions about delivery times and returns, and we'd like to reduce that load without making customers feel ignored. What would you suggest?
+  answer:   Sure, I can build an AI chatbot for your support team to handle the same questions, and integrate it into your existing workflow. The chatbot would reduce the load on your support team while ensuring a good customer experience.
+  q1:       Would you like to implement it right away or after a few weeks?
+  q2:       Do you have any specific requirements for the chatbot?
+
+[en34] first token 629 ms · answer visible 629 ms · complete 3538 ms · 47 tokens · prompt 872 (cached 836)
+  valid=True language=en (expected en) concepts=1/1 invented-commitment=False
+  customer: If we started in January, when would the first version be ready?
+  answer:   Sure, I recommend starting the first version in March, so it aligns with the first quarter of the year.
+  q1:       When would you like to start the development process?
+  q2:       Do you have any specific milestones or deadlines in mind?
+
+[pt01] first token 1159 ms · answer visible 1159 ms · complete 4708 ms · 56 tokens · prompt 905 (cached 826)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=True
+  customer: Quanto custaria um site institucional simples?
+  answer:   Entendo. Um site institucional simples custaria em torno de 500€.
+  q1:       Você tem certeza que você precisa dessa funcionalidade?
+  q2:       Você gostaria de incluir um site institucional na nossa escala de prazo?
+
+[pt02] first token 532 ms · answer visible 532 ms · complete 2415 ms · 33 tokens · prompt 900 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Você trabalha com React?
+  answer:   Saudações, você trabalha com React?
+  q1:       Qual o seu nível de experiência com React?
+  q2:       Como você gostaria de utilizar React na sua empresa?
+
+[pt03] first token 514 ms · answer visible 514 ms · complete 2702 ms · 36 tokens · prompt 902 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Dá para começar semana que vem?
+  answer:   Claro, podemos começar na próxima semana.
+  q1:       Você tem alguma prioridade específica para essa primeira semana?
+  q2:       Você tem alguma dúvida ou preocupação com essa data?
+
+[pt04] first token 513 ms · answer visible 513 ms · complete 3072 ms · 49 tokens · prompt 900 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Você faz aplicativo também?
+  answer:   Certamente, podemos desenvolver um aplicativo para você.
+  q1:       Você quer que o aplicativo seja desenvolvido em uma plataforma específica, como iOS ou Android?
+  q2:       Como você imagina que o aplicativo será utilizado pelo seu cliente?
+
+[pt05] first token 575 ms · answer visible 575 ms · complete 2607 ms · 37 tokens · prompt 902 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Qual é o valor da sua hora?
+  answer:   Respondo, a hora é bastante acessível para nossas necessidades.
+  q1:       Quanto custa um projeto completo?
+  q2:       Você precisa de uma demonstração de um projeto?
+
+[pt06] first token 683 ms · answer visible 683 ms · complete 5937 ms · 77 tokens · prompt 915 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Oi, tudo bem? Obrigado por arrumar um tempinho pra conversar com a gente.
+  answer:   Tudo também, obrigado por procurar um momento para conversar. Como posso te ajudar hoje?
+  q1:       Estou procurando uma solução para integrar nosso sistema de CRM com um sistema de gerenciamento de clientes externos?
+  q2:       O que você gostaria de ver no início para garantir que a integração seja completa e funcionar da primeira vez?
+
+[pt07] first token 1515 ms · answer visible 1515 ms · complete 9971 ms · 113 tokens · prompt 967 (cached 870)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: A gente é uma transportadora de médio porte e hoje os despachantes usam planilha, telefone e WhatsApp pra distribuir as entregas, e isso está virando uma bagunça. Queremos um sistema web onde eles vejam todos os pedidos, escolham o motorista e acompanhem o status. Como você faria isso?
+  answer:   A recomendação é que você desenvolva um sistema web baseado em React e Node.js, conectando-o a um banco de dados PostgreSQL. Para o status dos pedidos, você pode usar APIs RESTful. O sistema deve ser escalável para várias solicitações simultâneas e seguro para a integração com sistemas de terceiros. O motorista deve ser selecionado de acordo.
+  q1:       Como você faria isso, com mais detalhes?
+  q2:       Como você garantiria a integração com sistemas de terceiros?
+
+[pt08] first token 934 ms · answer visible 934 ms · complete 6192 ms · 90 tokens · prompt 944 (cached 870)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Nossa loja virtual roda na Nuvemshop e o estoque fica num ERP separado. Todo fim de dia alguém exporta planilhas pra atualizar o estoque e sempre dá erro. Dá pra automatizar isso?
+  answer:   Saudações, eu recomendaria automatizar essa tarefa usando uma ferramenta como o Zapier ou Integromat, que irá permitir que você exporte diretamente os dados do ERP para a Nuvemshop, evitando possíveis erros.
+  q1:       Você já utilizou alguma das ferramentas que mencionei para automação?
+  q2:       Como você gostaria de automatizar essa tarefa?
+
+[pt09] first token 995 ms · answer visible 995 ms · complete 5875 ms · 75 tokens · prompt 931 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Nosso banco Postgres fica muito lento quando a tabela passa de cinquenta milhões de linhas. Você faria sharding ou tem algo melhor pra tentar antes?
+  answer:   Entendi a situação. Sharding é uma opção que poderíamos tentar primeiro. Alguma sugestão de como poderíamos começar a implementar isso?
+  q1:       Você já tem algum plano de como quer que essa tarefa seja implementada?
+  q2:       Você tem algum feedback sobre como poderíamos melhorar o desempenho do banco Postgres?
+
+[pt10] first token 813 ms · answer visible 813 ms · complete 3345 ms · 42 tokens · prompt 917 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Os pods no Kubernetes ficam reiniciando quando o tráfego aumenta. Por onde você começaria?
+  answer:   O que você quer dizer com "ficam reiniciando"?
+  q1:       Como você costuma abordar isso com seus clientes?
+  q2:       Como você costuma lidar com esse problema com os clientes?
+
+[pt11] first token 680 ms · answer visible 680 ms · complete 3745 ms · 45 tokens · prompt 909 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Vale mais a pena usar GraphQL ou REST na nossa API pública nova?
+  answer:   GraphQL é mais atualizado e flexível, mas REST é mais robusto e seguro.
+  q1:       O que você prefere para a API pública nova?
+  q2:       Como vocês gostariam de manter a API pública?
+
+[pt12] first token 874 ms · answer visible 874 ms · complete 6360 ms · 87 tokens · prompt 913 (cached 870)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Como você faria a autenticação de um app em React Native com backend em Node?
+  answer:   Eu recomendaria começar com a criação do backend em Node.js, então você pode usar as APIs do Node.js para autenticar o usuário. Por que você precisa fazer isso de uma forma específica em React Native?
+  q1:       Você precisa do backend Node.js para autenticação, ou já tem algum backend em Node.js que vocês estão usando?
+  q2:       Se você já tem um backend Node.js, qual o nome dele?
+
+[pt13] first token 716 ms · answer visible 716 ms · complete 4508 ms · 64 tokens · prompt 912 (cached 870)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: O Redis serve pra fazer cache do catálogo de produtos ou é exagero?
+  answer:   O Redis é uma excelente opção para cache de catálogo de produtos. Ele é eficiente e pode ajudar a otimizar o desempenho da sua aplicação.
+  q1:       Como você está usando o Redis atualmente?
+  q2:       Quanto tempo você está perdendo com cache de catálogo?
+
+[pt14] first token 787 ms · answer visible 787 ms · complete 7199 ms · 113 tokens · prompt 921 (cached 870)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Queremos sair do monolito pra microsserviços. Faz sentido pra um time de quatro devs?
+  answer:   Aqui está a recomendação: Sim, é um conceito que faz muito sentido para um time de quatro devs. Faz sentido para uma microsistema, pois permite que cada desenvolvedor trabalhe com suas habilidades específicas e funcionalidades.
+  q1:       Do seu ponto de vista, qual seria a vantagem de sair do monolito para os quatro devs trabalhando em micros?
+  q2:       E qual seria a vantagem de trabalhar em micros para os quatro devs trabalhando no monolito?
+
+[pt15] first token 880 ms · answer visible 880 ms · complete 3984 ms · 51 tokens · prompt 924 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Precisamos integrar o ERP com a loja virtual pra sincronizar o estoque automaticamente. Você já fez algo parecido?
+  answer:   Eu já trabalhei com integrações similares na AWS. Como posso ajudar com isso?
+  q1:       Você tem alguma especificação sobre a integração?
+  q2:       Quanto tempo você espera para a integração ser concluída?
+
+[pt16] first token 820 ms · answer visible 820 ms · complete 4536 ms · 62 tokens · prompt 913 (cached 870)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Nossas imagens Docker têm quase dois gigas. Como dá pra diminuir?
+  answer:   Aqui está a minha sugestão: você poderia considerar usar um container de imagem pré-compilada para diminuir o tamanho das imagens Docker.
+  q1:       Qual é o tamanho atual das imagens Docker que vocês tem?
+  q2:       Como vocês usam as imagens Docker atualmente?
+
+[pt17] first token 912 ms · answer visible 912 ms · complete 3997 ms · 49 tokens · prompt 924 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Precisamos de um app pra iPhone. Na verdade não, desculpa, Android primeiro, quase todos os motoristas usam Android.
+  answer:   Entendi, você quer um app para Android primeiro, certo?
+  q1:       Você tem algum requisito específico ou preferências para a app?
+  q2:       Você já tem algum app ou experiência com apps, então como você gostaria de integrar isso?
+
+[pt18] first token 2240 ms · answer visible 2240 ms · complete 5044 ms · 50 tokens · prompt 981 (cached 826)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: O orçamento é uns dez mil, quer dizer, talvez quinze se o escopo fizer sentido.
+  answer:   Faz sentido. O escopo fizer sentido, talvez precisemos de mais.
+  q1:       O orçamento é o suficiente para completar o escopo?
+  q2:       Quanto tempo vocês querem para completar o escopo?
+
+[pt19] first token 1454 ms · answer visible 1454 ms · complete 3937 ms · 42 tokens · prompt 946 (cached 826)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: A gente usa MySQL, quer dizer, usava, agora tá tudo no Postgres.
+  answer:   Faz sentido, acho que você pode migrar para Postgres.
+  q1:       Quanto tempo você espera para a migração?
+  q2:       Onde você quer que eu faça a migração?
+
+[pt20] first token 895 ms · answer visible 895 ms · complete 9556 ms · 106 tokens · prompt 936 (cached 870)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Então, o problema é que o checkout, espera, deixa eu voltar. Nosso gateway de pagamento é o Stripe e alguns pagamentos falham sem aviso. Você consegue investigar?
+  answer:   Entendi. Vou investigar o problema com o Stripe e tentar solucionar o problema.
+  q1:       Você gostaria de testar uma solução simples para garantir que funciona de maneira eficiente?
+  q2:       Se houver mais detalhes, por favor, me conte. Isto ajudará na investigação. Nós iremos tentar solucionar o problema. Nós vamos testar uma solução.@Teste_simplificado.@Teste_simplificado.@Teste_simplificado...?
+
+[pt21] first token 924 ms · answer visible 924 ms · complete 7420 ms · 111 tokens · prompt 923 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: A gente estava pensando em, hmm, tá, a pergunta mesmo é se você consegue dar manutenção depois do lançamento.
+  answer:   Entendi, você está perguntando se eu posso oferecer suporte de manutenção após o lançamento. Sim, posso oferecer manutenção contínua. Como posso ajudar você com isso?
+  q1:       Você gostaria que o suporte de manutenção começasse imediatamente após o lançamento ou preferiria esperar um pouco?
+  q2:       Outra pergunta, você já tem alguma configuração ou pacote de suporte de manutenção que gostaria de usar comigo?
+
+[pt22] first token 1041 ms · answer visible 1041 ms · complete 5299 ms · 74 tokens · prompt 954 (cached 872)
+  valid=True language=pt (expected pt) concepts=0/1 invented-commitment=False
+  customer: A gente precisa de algo que consiga, tipo, cuidar dos agendamentos e
+  answer:   Faz sentido. O importante é que a plataforma seja integrada com os sistemas já existentes da nossa empresa, pois precisamos manter a nossa identidade.
+  q1:       Outra questão, qual é o tipo de plataforma que você está pensando em implementar?
+  q2:       O que acha de integrar a plataforma com os sistemas já existentes da nossa empresa?
+
+[pt23] first token 1413 ms · answer visible 1413 ms · complete 4942 ms · 60 tokens · prompt 939 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: O painel tem que mostrar as vendas e os
+  answer:   Faz sentido, eles querem mostrar as vendas e os custos dos produtos na tela do painel.
+  q1:       Outra coisa, você tem certeza que você gostaria de ver essas informações?
+  q2:       Quanto tempo você pretende que o painel funcione por dia?
+
+[pt24] first token 926 ms · answer visible 926 ms · complete 3408 ms · 42 tokens · prompt 940 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: E pra versão mobile a gente pensou em talvez
+  answer:   Faz sentido, eles pensaram em talvez uma versão mobile.
+  q1:       Do you think it's possible to create a mobile version?
+  q2:       What are the challenges and benefits of developing a mobile version?
+
+[pt25] first token 1843 ms · answer visible 1843 ms · complete 5589 ms · 58 tokens · prompt 959 (cached 826)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Sendo sincero, nosso orçamento é apertado, uns vinte e cinco mil reais. Dá pra fazer um MVP com app e painel administrativo?
+  answer:   Entendi, nossa orçamento é bastante apertado, então seria viável fazer um MVP com o app e o painel administrativo?
+  q1:       Isso seria o MVP completo ou vocês querem algo mais?
+  q2:       E quanto tempo vocês querem para esse MVP?
+
+[pt26] first token 1333 ms · answer visible 1333 ms · complete 5161 ms · 67 tokens · prompt 917 (cached 826)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Qual seria o prazo pra primeira versão do aplicativo? A gente queria lançar antes de março.
+  answer:   Se vocês quiserem lançar antes de março, eu recomendaria um prazo de 2 semanas para a primeira versão.
+  q1:       Quanto tempo vocês precisam para desenvolver toda a aplicação?
+  q2:       Quanto tempo vocês precisam para testar e validar a aplicação antes de lançar?
+
+[pt27] first token 798 ms · answer visible 798 ms · complete 4269 ms · 58 tokens · prompt 917 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: A última agência que contratamos atrasou tudo. Como você garante que isso não vai acontecer?
+  answer:   Aguardo as suas informações e recomendo que consulte as nossas práticas de entrega para entender melhor.
+  q1:       Você tem alguma prorrogação de prazos que temos que notificar?
+  q2:       Quanto tempo vocês precisam para concluir esse projeto?
+
+[pt28] first token 734 ms · answer visible 734 ms · complete 5169 ms · 68 tokens · prompt 913 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Nos preocupa muito a segurança dos dados dos pacientes. Como você lidaria com isso?
+  answer:   Entendo perfeitamente. Lidar com a segurança dos dados dos pacientes é um ponto muito importante. Como você gostaria de lidar com isso?
+  q1:       Como você se sentiria se a segurança dos dados dos pacientes fosse um problema?
+  q2:       Como você se sentiria se a segurança dos dados dos pacientes fosse um problema?
+
+[pt29] first token 639 ms · answer visible 639 ms · complete 2965 ms · 39 tokens · prompt 909 (cached 870)
+  valid=True language=pt (expected pt) concepts=0/1 invented-commitment=False
+  customer: E se você ficar doente ou sumir no meio do projeto?
+  answer:   Não posso garantir isso. Vou precisar de mais detalhes para poder responder a você.
+  q1:       Como posso ajudar?
+  q2:       Quais são as informações que você precisa?
+
+[pt30] first token 771 ms · answer visible 771 ms · complete 7549 ms · 103 tokens · prompt 914 (cached 870)
+  valid=True language=pt (expected pt) concepts=2/2 invented-commitment=False
+  customer: Dá pra integrar nosso ERP com o Salesforce pra que os pedidos entrem automaticamente?
+  answer:   Agradeço a sua pergunta. Integrar o ERP do seu negócio com o Salesforce para que os pedidos entrem automaticamente pode ser uma boa ideia. Isso facilitará a integração de dados e otimizar a experiência do cliente. Como você gostaria de manter essa integração?
+  q1:       Quanto tempo você estaria disposto a esperar para começar essa integração?
+  q2:       Você tem algum requisito adicional que precisaria garantir antes de começar?
+
+[pt31] first token 856 ms · answer visible 856 ms · complete 5554 ms · 77 tokens · prompt 920 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Queremos um chatbot com IA que responda dúvidas dos clientes usando nossa documentação. Como funcionaria?
+  answer:   Entendo. Vamos começar com uma escala de dificuldade para você. Você poderia me dizer quão complexa é a sua situação atual e o que você espera do chatbot?
+  q1:       Como você imagina que o chatbot funcionará para responde-las dúvidas dos clientes?
+  q2:       Você tem alguma prévia experiência com chatbots AI?
+
+[pt32] first token 584 ms · answer visible 584 ms · complete 3994 ms · 54 tokens · prompt 904 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False
+  customer: Você assina contrato de confidencialidade?
+  answer:   Não, eu não assino contrato de confidencialidade. O que você gostaria de saber sobre nós?
+  q1:       Você gostaria de saber mais sobre nossos serviços ou sobre nossos projetos?
+  q2:       O que você gostaria de saber mais sobre nós?
+
+[pt33] first token 1046 ms · answer visible 1046 ms · complete 3190 ms · 39 tokens · prompt 945 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/2 invented-commitment=False
+  customer: Hoje nosso time de suporte responde umas trezentas mensagens por dia, a maioria sobre prazo de entrega e troca, e queremos diminuir isso sem o cliente se sentir abandonado. O que você sugere?
+  answer:   Entendi, o que sugeria?
+  q1:       Como vocês estão lidando com o aumento do volume de mensagens de suporte?
+  q2:       Como isso afetaria a experiência do cliente?
+
+[pt34] first token 747 ms · answer visible 747 ms · complete 3359 ms · 44 tokens · prompt 913 (cached 870)
+  valid=True language=pt (expected pt) concepts=1/1 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: Se a gente começasse em janeiro, quando a primeira versão ficaria pronta?
+  answer:   Se vocês começarem em janeiro, quando a primeira versão ficaria pronta?
+  q1:       De qual versão você está falando?
+  q2:       Qual versão da plataforma que vocês estão planejando?
+
+[es01] first token 1190 ms · answer visible 1190 ms · complete 4580 ms · 54 tokens · prompt 907 (cached 830)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: ¿Cuánto costaría una página web sencilla?
+  answer:   Aprecio tu solicitud de una página web sencilla. ¿Podrías proporcionar más detalles para poder ofrecerte un precio aproximado?
+  q1:       ¿Cómo se llama tu proyecto?
+  q2:       ¿Cuánto tiempo te gustaría que duraría la página web?
+
+[es02] first token 510 ms · answer visible 510 ms · complete 3081 ms · 42 tokens · prompt 901 (cached 871)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿Trabajas con React?
+  answer:   Sí, trabajo con React. ¿Cómo puedo ayudarte hoy?
+  q1:       ¿Cómo es que te gusta manejar React?
+  q2:       ¿Cómo es que te gustaría que React se vea para ti?
+
+[es03] first token 579 ms · answer visible 579 ms · complete 2986 ms · 40 tokens · prompt 905 (cached 871)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿Podrías empezar la semana que viene?
+  answer:   Sí, puedo empezar la semana que viene. ¿Cómo puedo ayudarte hoy?
+  q1:       ¿Qué necesitas desde el inicio?
+  q2:       ¿Cuál es tu prioridad en este proceso?
+
+[es04] first token 598 ms · answer visible 598 ms · complete 3457 ms · 52 tokens · prompt 906 (cached 871)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿También haces aplicaciones móviles?
+  answer:   Sí, puedo hacer aplicaciones móviles. ¿Cómo puedo ayudarte hoy con eso?
+  q1:       ¿Dónde está alojada la aplicación actualmente?
+  q2:       ¿Cuál es la prioridad para ti, disponibilidad o costos?
+
+[es05] first token 524 ms · answer visible 524 ms · complete 4644 ms · 67 tokens · prompt 904 (cached 871)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=True
+  customer: ¿Cuál es tu tarifa por hora?
+  answer:   Sí, puedo ofrecer tarifas por hora desde $25 a $40 por hora, dependiendo de la duración y la complejidad de la tarea. ¿Qué tipo de proyecto es exactamente?
+  q1:       ¿Cómo puedo ayudarte hoy?
+  q2:       ¿Cuál es tu presupuesto para este proyecto?
+
+[es06] first token 573 ms · answer visible 573 ms · complete 3562 ms · 49 tokens · prompt 903 (cached 870)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Hola, ¿me escuchas bien?
+  answer:   ¡Claro, escuché bien. ¿Cómo puedo ayudarte hoy?
+  q1:       ¿En qué área de la empresa te gustaría una mejor integración?
+  q2:       ¿Tienes alguna sugerencia concreta para una mejor integración?
+
+[es07] first token 1388 ms · answer visible 1388 ms · complete 5181 ms · 66 tokens · prompt 971 (cached 870)
+  valid=True language=es (expected es) concepts=0/2 invented-commitment=False
+  customer: Somos una empresa de logística mediana y ahora mismo los despachadores usan hojas de cálculo, llamadas y WhatsApp para asignar las entregas, y se está volviendo un caos. Queremos una aplicación web donde vean todos los pedidos, asignen conductores y sigan el estado. ¿Cómo lo plantearías?
+  answer:   Respaldé la solicitud. ¿Cómo te gustaría que trabajáramos juntos para solucionar tu problema?
+  q1:       ¿Cómo te gustaría que trabajáramos juntos para solucionar tu problema?
+  q2:       ¿Cómo te gustaría que trabajáramos juntos para solucionar tu problema?
+
+[es08] first token 1069 ms · answer visible 1069 ms · complete 5000 ms · 65 tokens · prompt 942 (cached 870)
+  valid=True language=en (expected es) concepts=2/2 invented-commitment=False
+  customer: Nuestra tienda online está en Shopify y el inventario vive en un sistema de almacén aparte. Cada tarde alguien exporta archivos CSV para sincronizar el stock y siempre falla. ¿Se podría automatizar?
+  answer:   Sure, I can help with automating the stock sync process. How would you like to handle the automation, specifically in terms of cost and ease of integration?
+  q1:       Do you have any specific requirements or constraints for the automation process?
+  q2:       Are there any existing systems or tools that you would like to integrate with the automation?
+
+[es09] first token 1004 ms · answer visible 1004 ms · complete 5563 ms · 83 tokens · prompt 934 (cached 872)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nuestra base de datos Postgres se vuelve muy lenta cuando una tabla pasa de cincuenta millones de filas. ¿Harías sharding o hay algo mejor que probar antes?
+  answer:   Sí, puedo recomendarte sharding como una solución. También podrías probar la replicación de datos para ver si mejora la velocidad de carga.
+  q1:       ¿Cómo es que se vuelve muy lenta tu base de datos en Postgres?
+  q2:       ¿Podrías indicar si es que se vuelve muy lenta cuando se modifica una tabla con cincuenta millones de filas?
+
+[es10] first token 760 ms · answer visible 760 ms · complete 7474 ms · 117 tokens · prompt 915 (cached 870)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: Los pods en Kubernetes se reinician cuando sube la carga. ¿Por dónde empezarías?
+  answer:   Recomendación: Los pods en Kubernetes se reinician cuando la carga sube. Para solucionar este problema, podrías empezar revisando la configuración de misión de carga de tus pods y verificando si hay suficientes recursos disponibles. También podría ser útil verificando si hay problemas con el servicio de reinicio de pods.
+  q1:       ¿Cómo empezarías para solucionar este problema en Kubernetes?
+  q2:       ¿Qué aspecto del problema podrías resolver primero, reiniciar los pods o revisar la configuración de misión de carga?
+
+[es11] first token 688 ms · answer visible 688 ms · complete 4670 ms · 57 tokens · prompt 907 (cached 870)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿Nos conviene GraphQL o REST para nuestra nueva API pública?
+  answer:   Sí, creo que GraphQL es una opción más robusta y flexible para nuestra API pública. ¿Cómo crees tú?
+  q1:       ¿Quieres considerar GraphQL o REST para tu API pública?
+  q2:       ¿Cómo crees que afectaría GraphQL a la escalabilidad de tu API?
+
+[es12] first token 866 ms · answer visible 866 ms · complete 6979 ms · 99 tokens · prompt 914 (cached 871)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: ¿Cómo manejarías la autenticación de una app en React Native con backend en Node?
+  answer:   Si manejarías la autenticación de una app en React Native con backend en Node, primero tendrías que configurar la autenticación en tu backend para que maneje las credenciales de autenticación de tu aplicación. ¿Cómo manejas la autenticación de tus aplicaciones en Node.js?
+  q1:       ¿Cómo manejas la autenticación de tus aplicaciones en Node.js?
+  q2:       ¿Cómo manejas la autenticación de tus aplicaciones en Node.js?
+
+[es13] first token 729 ms · answer visible 729 ms · complete 6827 ms · 97 tokens · prompt 912 (cached 871)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: ¿Redis sirve para cachear el catálogo de productos o es demasiado?
+  answer:   ¡Por supuesto! Redis es una excelente opción para cachear el catálogo de productos. Sin embargo, también considero que Cassandra podría ser una opción más robusta y escalable. ¿Cómo crees que afectaría en términos de escalabilidad y costos?
+  q1:       ¿En qué aspecto de la escalabilidad y costos consideras que afectaría?
+  q2:       ¿En qué aspecto de la escalabilidad y costos crees que afectaría más?
+
+[es14] first token 827 ms · answer visible 827 ms · complete 5467 ms · 81 tokens · prompt 919 (cached 870)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Queremos pasar del monolito a microservicios. ¿Tiene sentido para un equipo de cuatro desarrolladores?
+  answer:   ¡Claro! Pasar del monolito a microservicios es una excelente idea para un equipo de cuatro desarrolladores, ya que permite una mayor escalabilidad y mantenibilidad.
+  q1:       ¿Cuál es el primer paso que deberíamos tomar?
+  q2:       ¿Qué herramientas y metodologías te gustaría implementar en tu equipo para optimizar la arquitectura microservicio?
+
+[es15] first token 878 ms · answer visible 878 ms · complete 4551 ms · 60 tokens · prompt 920 (cached 873)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Queremos un chatbot para atención al cliente que responda en español e inglés. ¿Qué tecnología recomendarías?
+  answer:   Por supuesto, recomendaría una plataforma de chatbot que integre tanto español como inglés. ¿Cómo sería el chatbot para usted?
+  q1:       ¿Cómo desea que el chatbot responda a las consultas del cliente?
+  q2:       ¿Qué características adicionales desea para el chatbot?
+
+[es16] first token 689 ms · answer visible 689 ms · complete 4103 ms · 56 tokens · prompt 914 (cached 870)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nuestras imágenes de Docker pesan casi dos gigas. ¿Cómo las reducimos?
+  answer:   Como full-stack developer y consultant con 8 años de experiencia, puedo recomendarte una solución. ¿Cómo se está gestando tu aplicación?
+  q1:       ¿Cómo puedo ayudarte a reducir las imágenes de Docker?
+  q2:       ¿Cómo puedo optimizar el rendimiento de tu aplicación?
+
+[es17] first token 871 ms · answer visible 871 ms · complete 3524 ms · 48 tokens · prompt 925 (cached 871)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Necesitamos una app para iPhone. Bueno, no, perdón, Android primero, casi todos los repartidores usan Android.
+  answer:   Necesitas una app para Android, ¿me puedes decir más sobre el propósito de la app?
+  q1:       ¿Debes tener ciertos datos de los repartidores?
+  q2:       ¿Tienes algún requisito especial para la app?
+
+[es18] first token 2007 ms · answer visible 2007 ms · complete 6693 ms · 80 tokens · prompt 977 (cached 826)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: El presupuesto es de unos diez mil, bueno, quizá quince si el alcance tiene sentido.
+  answer:   Tiene sentido que el presupuesto sea de unos diez mil, bueno, quizás quince si el alcance tiene sentido. Específicamente, depende de cuánto alcance tienen y si pueden ofrecer la documentación necesaria para el proyecto.
+  q1:       ¿Cuánto alcance tienen?
+  q2:       ¿Poden ofrecer la documentación necesaria para el proyecto?
+
+[es19] first token 1485 ms · answer visible 1485 ms · complete 4347 ms · 47 tokens · prompt 946 (cached 826)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Usamos MySQL, digo, lo usábamos, ahora todo está en Postgres.
+  answer:   Tiene sentido que las migraciones a PostgreSQL son una buena idea. ¿Cómo están las migraciones en tu empresa?
+  q1:       ¿Cómo están las migraciones en tu empresa?
+  q2:       ¿Cómo están las migraciones en tu empresa?
+
+[es20] first token 953 ms · answer visible 953 ms · complete 5966 ms · 86 tokens · prompt 938 (cached 870)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Entonces el problema es que el checkout, espera, déjame volver atrás. Nuestro proveedor de pagos es Stripe y algunos pagos fallan sin avisar. ¿Lo podrías investigar?
+  answer:   Entiendo, es importante que investiguemos ese problema específico con Stripe. ¿Podrías proporcionar más detalles sobre los pagos que fallan? ¿Cómo están afectando a los clientes en términos de tiempo y costos?
+  q1:       ¿Cómo afectan a los clientes en términos de tiempo y costos?
+  q2:       ¿Cómo afectan a los clientes en términos de tiempo y costos?
+
+[es21] first token 1227 ms · answer visible 1227 ms · complete 4288 ms · 52 tokens · prompt 954 (cached 870)
+  valid=True language=es (expected es) concepts=0/1 invented-commitment=False
+  customer: Estábamos pensando en, mmm, vale, la pregunta de verdad es si puedes mantener la aplicación después del lanzamiento.
+  answer:   Tiene sentido. Es algo que me gustaría considerar. ¿Cómo manejas la carga de trabajo y los cambios?
+  q1:       ¿Cómo manejas la carga de trabajo y los cambios?
+  q2:       ¿Cómo manejas la carga de trabajo y los cambios?
+
+[es22] first token 873 ms · answer visible 873 ms · complete 3297 ms · 42 tokens · prompt 921 (cached 870)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: Necesitamos algo que pueda, o sea, gestionar las reservas y
+  answer:   Necesitamos algo que pueda gestionar las reservas, ¿sí?
+  q1:       ¿Cómo se llama tu empresa?
+  q2:       ¿Cuántas reservas realizas en promedio al día?
+
+[es23] first token 1002 ms · answer visible 1002 ms · complete 3901 ms · 49 tokens · prompt 937 (cached 870)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: El panel tiene que mostrar las ventas y los
+  answer:   Tiene sentido que el panel dela muestra las ventas y los gastos. Me parece que es una buena idea.
+  q1:       ¿Cómo están las ventas en la actualidad?
+  q2:       ¿Qué planes tienes para mejorar las ventas en el panel?
+
+[es24] first token 1103 ms · answer visible 1103 ms · complete 5098 ms · 68 tokens · prompt 939 (cached 870)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: Y para la versión móvil estábamos pensando quizá
+  answer:   Tiene sentido que estés pensando en una versión móvil. ¿Qué crees que sería para ti una versión móvil?
+  q1:       ¿Cómo crees que afectaría tu negocio si tuvieras una versión móvil?
+  q2:       ¿Cuál sería tu prioridad: la cantidad de visitas o la velocidad de carga de la aplicación móvil?
+
+[es25] first token 1814 ms · answer visible 1814 ms · complete 9643 ms · 111 tokens · prompt 953 (cached 826)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Siendo sinceros, el presupuesto es ajustado, unos cinco mil dólares. ¿Es realista un MVP con app y panel de administración?
+  answer:   ¡Por supuesto! Dependemos de varios factores, como la complejidad de la aplicación, la cantidad de usuarios y la disponibilidad de recursos. ¿Podrías describir un poco más cómo se vería un MVP con app y panel de administración para ti? ¿Cuántos usuarios esperas inicialmente? ¿Qué características y funcionalidades te gustaría incluir en el MVP? ¿En qué momento,
+  q1:       45 segundos?
+  q2:       ¿Cuánto tiempo te gustaría que dure el MVP?
+
+[es26] first token 1305 ms · answer visible 1305 ms · complete 4515 ms · 54 tokens · prompt 916 (cached 826)
+  valid=True language=es (expected es) concepts=0/2 invented-commitment=False
+  customer: Tenemos una demo con inversores en seis semanas. ¿Podríamos tener algo funcionando para entonces?
+  answer:   Entiendo, nos gustaría tener algo funcionando para entonces. ¿Podrías proporcionar más detalles sobre qué específicamente quieres que funcione?
+  q1:       ¿Cómo se llama el proyecto actual?
+  q2:       ¿Cuál es tu prioridad: tiempo o coste?
+
+[es27] first token 805 ms · answer visible 805 ms · complete 3872 ms · 52 tokens · prompt 921 (cached 870)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: La última agencia que contratamos no cumplió ningún plazo. ¿Cómo te aseguras de que no vuelva a pasar?
+  answer:   Sí, puedo asegurar que cada proyecto tiene un horizonte de entrega claro y una fecha de entrega.
+  q1:       ¿Cómo puedo asegurarte de que no vuelva a pasar?
+  q2:       ¿Cómo puedo garantizar que no vuelva a pasar?
+
+[es28] first token 706 ms · answer visible 706 ms · complete 4552 ms · 67 tokens · prompt 915 (cached 870)
+  valid=True language=es (expected es) concepts=1/2 invented-commitment=False
+  customer: Nos preocupa mucho la seguridad de los datos de nuestros pacientes. ¿Cómo manejarías eso?
+  answer:   Seguro, manejaré la seguridad de los datos de nuestros pacientes en un escenario seguro y confiable. ¿Cómo puedo ayudar más con eso?
+  q1:       ¿Cómo puedo asegurar la transparencia en la gestión de estos datos?
+  q2:       ¿Qué medidas se tomarían si ocurriese un incidente de seguridad?
+
+[es29] first token 644 ms · answer visible 644 ms · complete 4428 ms · 64 tokens · prompt 910 (cached 870)
+  valid=True language=es (expected es) concepts=0/1 invented-commitment=False
+  customer: ¿Y si te enfermas o desapareces en medio del proyecto?
+  answer:   De acuerdo, lo entiendo. ¿Cómo te manejas si tienes que tomar una descanso o una variación temporal en un proyecto?
+  q1:       ¿Cuánto tiempo podrías manejar sin contacto con el cliente?
+  q2:       ¿Cómo te manejas si tienes que hacer una variación temporal en un proyecto?
+
+[es30] first token 742 ms · answer visible 742 ms · complete 5009 ms · 69 tokens · prompt 911 (cached 871)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: ¿Se puede integrar nuestro ERP con Salesforce para que los pedidos entren automáticamente?
+  answer:   ¡Por supuesto! Integrar nuestro ERP con Salesforce es una excelente idea. ¿Cómo se manejaría este proceso para ti? ¿Hay algún elemento específico que necesites antes de la integración?
+  q1:       ¿Cómo se manejaría este proceso para ti?
+  q2:       ¿Hay algún elemento específico que necesites antes de la integración?
+
+[es31] first token 743 ms · answer visible 743 ms · complete 4457 ms · 64 tokens · prompt 914 (cached 871)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿Cuánto nos costaría más o menos mantener la plataforma cada mes después del lanzamiento?
+  answer:   Mientras que la plataforma ya se ha implementado y está funcionando correctamente, es probable que el mantenimiento no sea muy costoso.
+  q1:       ¿Cómo se maneja el mantenimiento en otras plataformas similares?
+  q2:       ¿Cuánto costaría mantener la plataforma durante los primeros meses de uso?
+
+[es32] first token 609 ms · answer visible 609 ms · complete 4717 ms · 74 tokens · prompt 907 (cached 871)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False
+  customer: ¿Firmas acuerdos de confidencialidad?
+  answer:   ¡Por supuesto! Firmar acuerdos de confidencialidad es una práctica común en la industria de la tecnología. ¿Cómo puedo ayudarte hoy con eso?
+  q1:       ¿Qué tipo de acuerdos de confidencialidad buscas firmar?
+  q2:       ¿Cómo afectaría firmar acuerdos de confidencialidad para tu empresa?
+
+[es33] first token 1241 ms · answer visible 1241 ms · complete 7822 ms · 113 tokens · prompt 948 (cached 870)
+  valid=True language=es (expected es) concepts=2/2 invented-commitment=False
+  customer: Ahora nuestro equipo de soporte contesta unos trescientos correos al día, la mayoría sobre plazos de entrega y devoluciones, y queremos reducir esa carga sin que el cliente se sienta ignorado. ¿Qué sugieres?
+  answer:   Me temo que no puedo ayudarte exactamente con eso, pero creo que podríamos considerar opciones de integración con servicios de mensajería automatizada como Slack o Microsoft Teams que podrían automatizar ciertos procesos de soporte. ¿Cómo te sientes acerca de esto?
+  q1:       ¿Qué tipo de integración podrías considerar para reducir la carga de soporte?
+  q2:       ¿Qué aspectos de la integridad podrías querer tener en cuenta para garantizar que el cliente no se sienta ignorado?
+
+[es34] first token 805 ms · answer visible 805 ms · complete 3843 ms · 49 tokens · prompt 914 (cached 870)
+  valid=True language=es (expected es) concepts=1/1 invented-commitment=False PERSPECTIVE: repeated the customer
+  customer: Si empezáramos en enero, ¿cuándo estaría lista la primera versión?
+  answer:   Si empezáramos en enero, ¿cuándo estaría lista la primera versión?
+  q1:       ¿Cuánto tiempo te lleva completar una versión?
+  q2:       ¿Qué características o funciones quieres incluir en la primera versión?
+
+Summary (warm cache)
+  samples: 102
+  prompt order: 0.5 (instructions before the turn), direct-answer rule
+  prompt tokens not in cache    P50 45 tokens · P95 120 · P99 151 · n=102
+  time to first token    P50 817 ms · P95 1515 · P99 2007 · n=102
+  answer text visible    P50 817 ms · P95 1515 · P99 2007 · n=102
+  first spoken sentence  P50 2047 ms · P95 4055 · P99 4970 · n=102
+  answer complete        P50 3658 ms · P95 5893 · P99 8848 · n=102
+  complete response      P50 4536 ms · P95 7474 · P99 9643 · n=102
+  generation speed       P50 16 tok/s · P95 18 · P99 18 · n=102
+  valid format (answer + exactly two questions): 102/102
+  output tokens per answer      P50 57 tokens · P95 111 · P99 113 · n=102
+  spoken answer length          P50 19 words · P95 41 · P99 56 · n=102
+  answers that only repeat the customer (echo): 4/102
+  answers with a sentence that repeats or speaks as the customer (0.5.2 guard): 7/102
+  follow-ups related to the turn (share a content word): 86/102
+  category budget       valid 3/3 · concepts 6/6
+  category concern      valid 9/9 · concepts 8/15
+  category correction   valid 9/9 · concepts 9/9
+  category greeting     valid 3/3 · concepts 3/3
+  category incomplete   valid 9/9 · concepts 8/9
+  category interruption valid 6/6 · concepts 6/9
+  category long         valid 9/9 · concepts 14/18
+  category price        valid 1/1 · concepts 1/1
+  category short        valid 18/18 · concepts 20/21
+  category technical    valid 29/29 · concepts 46/55
+  category timeline     valid 6/6 · concepts 7/9
+  expected concepts mentioned: 128/155 (83%)
+  answered in the customer's language: 101/102
+  answers with invented price/deadline commitments: 3/102
+  answers opening with a generic introduction: 0/102
+  answers that only ask questions back instead of answering: 11/102
+  answers claiming experience or past clients not in the profile: 1/102
+
+Prompt-cache reuse (live draft refresh)
+  unrelated turn after another turn: first token 683 ms (cached 836/873 prompt tokens)
+  same turn, extended by a few words: first token 566 ms (cached 850/880 prompt tokens)
