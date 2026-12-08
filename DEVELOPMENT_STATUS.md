@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-04 · version 0.4.0 released (branch `main`); 0.5.0 and 0.5.1 test prereleases, 0.5.2 in development (branch `dev/v0.5.0`)
+Last updated: 2026-12-08 · version 0.4.0 released (branch `main`); 0.5.0 and 0.5.1 test prereleases; 0.5.2–0.5.3 in development, **paused, incomplete** (branch `dev/v0.5.0`)
 
 This file separates measured results from estimates. Nothing here is claimed beyond what was run. All raw outputs
 are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is described in
@@ -8,6 +8,54 @@ are in `docs/benchmarks/` (files named `2026-12-02-v0.4-*`). The hardware is des
 
 **Cost: $0.** No paid API (OpenAI, Anthropic, Deepgram) was called for 0.4.0, and the stored credentials were not
 used. Every mode runs locally for free.
+
+## Paused 2026-12-08: where the work stands (INCOMPLETE)
+
+Work is paused at the user's request. Branch `dev/v0.5.0`; `main` untouched; nothing released. Resume from here.
+
+### Completed (committed on `dev/v0.5.0`)
+
+- **0.5.2, echo correction** (`cd04b03`): live and final responses no longer repeat the customer. A streaming guard
+  checks every live update (`EchoGuard.ValidateAnswer`), the prompt handles statements, earlier answers are not
+  reused, and the Clear button has its own column. Details: the 0.5.2 section below and in `CHANGELOG.md`.
+- **0.5.3, rolling live drafts** (`93806d6`): live answers while the customer is still speaking
+  (`PredictionSettings.RollingLiveDrafts`, `PredictiveEngine.MarkCustomerVoice`). Measured: 30-second monologue,
+  live answer 25 s before the end; statements shorter than ~8 s still get no live answer before they stop on the VPS.
+- **0.5.3 standalone single-file executable** (`0c9c8db`), design and full report in `docs/STANDALONE.md`:
+  - `build\publish-standalone.ps1` builds `artifacts\AIVoiceCopilot-0.5.3-standalone\AIVoiceCopilot.exe`
+    (2,055,625,460 bytes, SHA-256 `f3b4ece8f428986a02da261e4038d0d505b9f83da58561125700e0819182ecd7`; not in git).
+  - It embeds the .NET runtime, speech libraries, the llama.cpp CPU and Vulkan engines and the default models
+    (Qwen2.5 1.5B Q4_0, Nemotron, Zipformer, Whisper Base). `EmbeddedPayload` unpacks them on first launch into
+    `%LOCALAPPDATA%\AIVoiceCopilot\builtin\<id>` behind a progress window.
+  - Tested on the VPS with the developer's models, engines and settings hidden, no .NET on the path and internet
+    requests blocked: spoken Voice Call session, F8, two follow-ups, Clear, settings after restart all passed, with
+    no non-loopback connection.
+- Tests: 271 passing (`dotnet test tests/AIVoiceCopilot.Tests`).
+
+### Outstanding
+
+1. **Clean-PC test of the standalone exe (not done; required before calling it self-contained).** Copy only
+   `AIVoiceCopilot.exe` to a Windows 10/11 PC that never had the app, .NET or the models (ideally the i5-10400 target),
+   disconnect the network, and run checks 1–17 in `docs/STANDALONE.md`.
+2. **Microphone input**: untested (the VPS has no microphone).
+3. **Intel UHD 630 / Vulkan**: untested (no GPU on the VPS). Set Settings → AI → GPU layers > 0 on the target PC.
+4. **Latency on the target PC**: the 1–3 s target is not met on the VPS (F8 → complete answer P50 9.9 s on a quiet
+   run, 14.6 s under load). Measure on the i5-10400, CPU and Vulkan.
+5. **First launch UX**: ~17 s with no window while Windows Defender scans the new 2 GB file (cannot be shown by the
+   app). Code signing would reduce SmartScreen warnings; not done.
+6. **Answer depth** with the 1.5B model is shallow for statements (e.g. "That makes sense."), and follow-ups can drift
+   to an earlier topic. Not addressed.
+7. **Portuguese and Spanish** spoken tests: text-only so far (no pt/es voices on the VPS).
+8. The standalone exe was last launched from `artifacts\` on 2026-12-08 and the launch was interrupted; its
+   incomplete unpack folder was removed. The next launch unpacks again (normal first-launch behaviour).
+
+### How to resume
+
+- Build: `powershell -ExecutionPolicy Bypass -File build\publish-standalone.ps1` (needs the default models in
+  `%LOCALAPPDATA%\AIVoiceCopilot\models`, the Vulkan engine in `…\engine\llama-vulkan`, .NET 10 SDK; ~70 s).
+- Real-app benchmark: `AIVoiceCopilot.exe --bench-callmode VoiceCall --player <LiveBench.exe> --data <clips> --out <file> --screenshots <dir>`
+  (clips: `%LOCALAPPDATA%\AIVoiceCopilot\validation-statements\data`).
+- Self-render check (Clear, zoom, F8 visibility): `AIVoiceCopilot.exe --snapshot <dir>`.
 
 ## Version 0.5.2 (development, branch `dev/v0.5.0`; not released, not production-ready)
 
