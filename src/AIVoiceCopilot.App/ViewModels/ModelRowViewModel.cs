@@ -31,7 +31,7 @@ public sealed class ModelRowViewModel : ObservableObject
 
     public string StatusText => IsDownloading ? $"Downloading… {Progress:P0}"
         : Error is not null ? Error
-        : IsInstalled ? "Installed" : "Not downloaded";
+        : IsInstalled ? (ModelStore.IsBundled(Info.FileName) ? "Built in" : "Installed") : "Not downloaded";
 
     public ICommand DownloadCommand { get; }
     public ICommand CancelCommand { get; }

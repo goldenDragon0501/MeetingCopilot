@@ -24,28 +24,56 @@ public static class ModelStore
     public static string ModelsFolder => Path.Combine(Root, "models");
     public static string EngineFolder => Path.Combine(Root, "engine");
 
-    public static string PathFor(string fileName) => Path.Combine(ModelsFolder, fileName);
+    /// <summary>
+    /// 0.5.3 standalone build: models embedded in the single executable. .NET unpacks the bundle once into its own
+    /// folder and <see cref="AppContext.BaseDirectory"/> points there, so the built-in models sit in <c>models\</c> beside
+    /// the app. They are used first, are never downloaded and are never deleted (they belong to the executable). In a
+    /// development build the folder does not exist and everything resolves to <see cref="ModelsFolder"/> as before.
+    /// </summary>
+    public static string BundledModelsFolder { get; set; } = Path.Combine(AppContext.BaseDirectory, "models");
+
+    /// <summary>Built-in engines (standalone build): <c>engine\</c> (CPU) and <c>engine-vulkan\</c> (GPU) beside the app.</summary>
+    public static string BundledEngineFolder { get; set; } = AppContext.BaseDirectory;
+
+    /// <summary>The model file to use: the built-in copy when the executable carries it, otherwise the user's models folder.</summary>
+    public static string PathFor(string fileName)
+    {
+        var bundled = Path.Combine(BundledModelsFolder, fileName);
+        return File.Exists(bundled) ? bundled : UserPathFor(fileName);
+    }
+
+    /// <summary>Where a downloaded model lives (downloads and deletes only ever touch this folder).</summary>
+    public static string UserPathFor(string fileName) => Path.Combine(ModelsFolder, fileName);
+
+    public static bool IsBundled(string? fileName) =>
+        !string.IsNullOrWhiteSpace(fileName) && (File.Exists(Path.Combine(BundledModelsFolder, fileName)) ||
+                                                 File.Exists(Path.Combine(BundledModelsFolder, "sherpa", fileName, "tokens.txt")));
 
     public static bool Exists(string? fileName) =>
         !string.IsNullOrWhiteSpace(fileName) && File.Exists(PathFor(fileName)) && new FileInfo(PathFor(fileName)).Length > 1024;
 
-    /// <summary>Model files present in the models folder with the given extension (".bin" for Whisper, ".gguf" for language models).</summary>
-    public static IReadOnlyList<string> InstalledFiles(string extension)
-    {
-        if (!Directory.Exists(ModelsFolder)) return Array.Empty<string>();
-        return Directory.EnumerateFiles(ModelsFolder, "*" + extension).Select(Path.GetFileName).OfType<string>()
-            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
-    }
+    /// <summary>Model files (built-in and downloaded) with the given extension (".bin" for Whisper, ".gguf" for language models).</summary>
+    public static IReadOnlyList<string> InstalledFiles(string extension) =>
+        new[] { BundledModelsFolder, ModelsFolder }.Where(Directory.Exists)
+            .SelectMany(d => Directory.EnumerateFiles(d, "*" + extension)).Select(Path.GetFileName).OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>Streaming speech models (built-in and downloaded), by folder name.</summary>
+    public static IReadOnlyList<string> InstalledStreamingModels() =>
+        new[] { Path.Combine(BundledModelsFolder, "sherpa"), SherpaFolder }.Where(Directory.Exists)
+            .SelectMany(Directory.GetDirectories).Select(Path.GetFileName).OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     /// <summary>
-    /// The llama.cpp server program. With <paramref name="preferGpu"/> (GPU layers &gt; 0) a downloaded Vulkan build wins;
-    /// otherwise the CPU build bundled next to the app, then any downloaded build.
+    /// The llama.cpp server program. With <paramref name="preferGpu"/> (GPU layers &gt; 0) a Vulkan build wins;
+    /// otherwise the CPU build bundled with the app, then any downloaded build.
     /// </summary>
     public static string? FindEngine(bool preferGpu = false)
     {
         var candidates = new List<string>
         {
-            Path.Combine(AppContext.BaseDirectory, "engine", "llama-server.exe"),
+            Path.Combine(BundledEngineFolder, "engine", "llama-server.exe"),
+            Path.Combine(BundledEngineFolder, "engine-vulkan", "llama-server.exe"),
             Path.Combine(EngineFolder, ModelCatalog.EngineVulkan.FileName, "llama-server.exe"),
             Path.Combine(EngineFolder, ModelCatalog.EngineCpu.FileName, "llama-server.exe"),
         };
@@ -73,12 +101,19 @@ public static class ModelStore
 
     public static string SherpaFolder => Path.Combine(ModelsFolder, "sherpa");
 
-    /// <summary>Folder of an extracted streaming speech model.</summary>
-    public static string StreamingModelPath(string name) => Path.Combine(SherpaFolder, name);
+    /// <summary>Folder of an extracted streaming speech model: the built-in one when present, otherwise the downloaded one.</summary>
+    public static string StreamingModelPath(string name)
+    {
+        var bundled = Path.Combine(BundledModelsFolder, "sherpa", name);
+        return File.Exists(Path.Combine(bundled, "tokens.txt")) ? bundled : UserStreamingModelPath(name);
+    }
+
+    public static string UserStreamingModelPath(string name) => Path.Combine(SherpaFolder, name);
 
     public static bool IsInstalled(ModelInfo info) => info.Kind switch
     {
-        ModelKind.Engine => File.Exists(Path.Combine(EngineFolder, info.FileName, "llama-server.exe")),
+        ModelKind.Engine => File.Exists(Path.Combine(EngineFolder, info.FileName, "llama-server.exe")) ||
+                            File.Exists(Path.Combine(BundledEngineFolder, info == ModelCatalog.EngineVulkan ? "engine-vulkan" : "engine", "llama-server.exe")),
         ModelKind.StreamingSpeech => File.Exists(Path.Combine(StreamingModelPath(info.FileName), "tokens.txt")),
         _ => Exists(info.FileName),
     };
@@ -91,7 +126,7 @@ public static class ModelStore
         {
             ModelKind.Engine => Path.Combine(EngineFolder, info.FileName + ".zip"),
             ModelKind.StreamingSpeech => Path.Combine(SherpaFolder, info.FileName + ".tar.bz2"),
-            _ => PathFor(info.FileName),
+            _ => UserPathFor(info.FileName),
         };
         var partial = target + ".part";
 
@@ -123,7 +158,7 @@ public static class ModelStore
         if (info.Kind == ModelKind.StreamingSpeech)
         {
             // .tar.bz2: bzip2 (SharpZipLib, MIT) + tar (System.Formats.Tar). The archive holds one top-level folder.
-            var dir = StreamingModelPath(info.FileName);
+            var dir = UserStreamingModelPath(info.FileName);
             if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
             await using (var archive = File.OpenRead(target))
             await using (var bz = new ICSharpCode.SharpZipLib.BZip2.BZip2InputStream(archive))
@@ -154,7 +189,7 @@ public static class ModelStore
     {
         if (info.Kind == ModelKind.StreamingSpeech)
         {
-            var dir = StreamingModelPath(info.FileName);
+            var dir = UserStreamingModelPath(info.FileName);
             if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
             return;
         }
@@ -163,9 +198,9 @@ public static class ModelStore
             var dir = Path.Combine(EngineFolder, info.FileName);
             if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
         }
-        else if (File.Exists(PathFor(info.FileName)))
+        else if (File.Exists(UserPathFor(info.FileName)))
         {
-            File.Delete(PathFor(info.FileName));
+            File.Delete(UserPathFor(info.FileName));
         }
     }
 }

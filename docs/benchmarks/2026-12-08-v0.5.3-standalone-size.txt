@@ -1,0 +1,14 @@
+﻿AIVoiceCopilot.exe 0.5.3 standalone - size breakdown (bytes)
+  .NET bundle: app, .NET runtime, native speech libraries (compressed)       82,630,713
+  llama.cpp engine, CPU build (engine\)                                       49,818,992
+  llama.cpp engine, Vulkan GPU build (engine-vulkan\)                         91,575,155
+  language model: Qwen2.5 1.5B Instruct Q4_0                              1,066,227,232
+  speech model: Nemotron 3.5 streaming int8                                 682,215,685
+  speech model: Zipformer English int8                                       73,252,129
+  speech model: Whisper Base q5_1 (fallback)                                 59,707,625
+  license notices                                                                 5,757
+  payload index and trailer                                                      11,081
+  minus identical files stored once (shared engine libraries)              -49,818,909
+  total                                                                   2,055,625,460
+  payload id 0.5.3-8e0271d2f7e4, 67 files
+SHA-256 f3b4ece8f428986a02da261e4038d0d505b9f83da58561125700e0819182ecd7

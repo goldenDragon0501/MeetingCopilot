@@ -363,7 +363,7 @@ public class ConversationPerspectiveTests
     [InlineData(false)]
     public async Task While_the_customer_keeps_talking_a_live_answer_to_what_was_said_so_far_is_written_and_refreshed(bool rolling)
     {
-        var provider = new SlowPrefillProvider(prefillMs: 150, perWordMs: 10);
+        var provider = new SlowPrefillProvider(prefillMs: 500, perWordMs: 10); // prompt reading far longer than a 130 ms step
         await using var h = new Harness(provider, new PredictionSettings { RollingLiveDrafts = rolling });
         // Continuous speech that adds a new fact (a number) every 400 ms, so each step changes the meaning; never a
         // final or a pause. The engine's 100 ms tick is driven by hand.

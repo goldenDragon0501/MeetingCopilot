@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.3 standalone executable (development, 2026-12-08; not released, not production-ready)
+
+One `AIVoiceCopilot.exe` (2,055,625,460 bytes) with the .NET runtime, native speech libraries, the llama.cpp CPU and
+Vulkan engines and the default models (Qwen2.5 1.5B Q4_0, Nemotron 3.5 streaming, Zipformer English, Whisper Base)
+inside: no install, no downloads, no internet. Details, size breakdown and test results: `docs/STANDALONE.md`.
+
+- `build\publish-standalone.ps1`: .NET single-file bundle (app, runtime, native libraries; compressed, 83 MB) plus an
+  uncompressed payload appended to the exe (engines and models, SHA-256 per file, identical files stored once).
+- `EmbeddedPayload`: on first launch the payload is copied into `%LOCALAPPDATA%\AIVoiceCopilot\builtin\<id>` behind a
+  progress window, every file verified; later launches reuse it. `ModelStore` uses built-in files first, shows them
+  as "Built in" in Settings, and never downloads or deletes them.
+- Measured alternatives: all files in the .NET bundle compressed gave a 47.8 s first launch with no window; uncompressed,
+  the .NET bundler silently wrote a 0-byte exe (over its 2 GB limit). The script now fails on both.
+- Tested on the development VPS with its models, engines and settings hidden, no .NET on the path and internet requests
+  blocked: the spoken Voice Call session, F8, two follow-ups, Clear, settings after restart all worked, with no
+  non-loopback connection. Not tested: a clean Windows PC, a microphone, an Intel GPU.
+- Tests: 271 (9 new packaging tests). The rolling-draft timing test uses a 500 ms simulated prompt read (was 150 ms),
+  so it no longer fails when the machine is busy.
+
 ## 0.5.3 (development, 2026-12-07; not released, not production-ready)
 
 Live responses while the customer is still speaking: the live panel answers what the customer has said so far and

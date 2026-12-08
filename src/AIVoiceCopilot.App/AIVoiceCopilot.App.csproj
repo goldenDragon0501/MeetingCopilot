@@ -30,6 +30,27 @@
   </ItemGroup>
 
   <!--
+    Standalone build (build\publish-standalone.ps1, -p:Standalone=true): ONE executable that carries everything.
+    This .NET single-file bundle holds the app, the .NET runtime and the native speech libraries
+    (IncludeAllContentForSelfExtract: unpacked by .NET on first launch, so runtimes\ loads as plain files). The script
+    then appends the llama.cpp engines and the default models to the end of the exe (EmbeddedPayload): the .NET bundle
+    cannot exceed 2 GB, and compressing the models in it made the first launch take 48 s with no window.
+  -->
+  <PropertyGroup>
+    <Standalone Condition="'$(Standalone)' == ''">false</Standalone>
+    <KeepNativesBesideExe Condition="'$(Standalone)' != 'true'">true</KeepNativesBesideExe>
+    <KeepNativesBesideExe Condition="'$(Standalone)' == 'true'">false</KeepNativesBesideExe>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Standalone)' == 'true'">
+    <DefineConstants>$(DefineConstants);STANDALONE</DefineConstants>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!--
     whisper.cpp native libraries are loaded by Whisper.net from runtimes\<rid>\ next to the executable, so they must
     stay real files in a single-file publish. Libraries for other platforms are not needed in the Windows package.
   -->
@@ -39,7 +60,7 @@
                              Condition="$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('whisper')) And $([System.String]::new('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes')) And !$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('$(RuntimeIdentifier)'))" />
       <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
                              Condition="$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('whisper'))"
-                             ExcludeFromSingleFile="true" />
+                             ExcludeFromSingleFile="$(KeepNativesBesideExe)" />
     </ItemGroup>
   </Target>
 
@@ -48,7 +69,7 @@
     <ItemGroup>
       <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
                              Condition="$([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('sherpa-onnx-c-api')) Or $([System.String]::new('%(ResolvedFileToPublish.RelativePath)').Contains('onnxruntime'))"
-                             ExcludeFromSingleFile="true" />
+                             ExcludeFromSingleFile="$(KeepNativesBesideExe)" />
     </ItemGroup>
   </Target>
 

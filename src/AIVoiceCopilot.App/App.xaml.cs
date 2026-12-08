@@ -11,12 +11,51 @@ public partial class App : Application
 {
     private SessionController? _controller;
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         TaskScheduler.UnobservedTaskException += (_, args) => args.SetObserved();
 
+        if (!await PrepareBuiltInModelsAsync()) { Shutdown(1); return; }
+        Start(e);
+    }
+
+    /// <summary>
+    /// Standalone executable: unpack the built-in engines and models on first launch (with a progress window), then use
+    /// them. Development builds carry no payload and use the models folder as before.
+    /// </summary>
+    private async Task<bool> PrepareBuiltInModelsAsync()
+    {
+        Infrastructure.Models.PayloadIndex? index;
+        try { index = Infrastructure.Models.EmbeddedPayload.ReadIndex(Environment.ProcessPath); }
+        catch (Exception ex) { MessageBox.Show("The built-in models could not be read: " + ex.Message, "AIVoice Copilot"); return false; }
+        if (index is null) return true;
+
+        if (!Infrastructure.Models.EmbeddedPayload.IsExtracted(index))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown; // the progress window must not end the app when it closes
+            var progressWindow = new FirstLaunchWindow(index.TotalBytes);
+            progressWindow.Show();
+            var progress = new Progress<double>(progressWindow.Report);
+            try
+            {
+                await Task.Run(() => Infrastructure.Models.EmbeddedPayload.Extract(Environment.ProcessPath!, index, progress));
+            }
+            catch (Exception ex)
+            {
+                progressWindow.Close();
+                MessageBox.Show(ex.Message, "AIVoice Copilot", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+            progressWindow.Close();
+        }
+        Infrastructure.Models.EmbeddedPayload.Use(index);
+        return true;
+    }
+
+    private void Start(StartupEventArgs e)
+    {
         // --selftest-speech <wav> <output.txt>: transcribes a 16 kHz mono WAV with the local Whisper model and exits.
         // Verifies the packaged speech engine without opening a window or touching audio devices.
         var speechTest = Array.FindIndex(e.Args, a => a.Equals("--selftest-speech", StringComparison.OrdinalIgnoreCase));
@@ -37,6 +76,7 @@ public partial class App : Application
         var vm = new MainViewModel(_controller);
         var window = new MainWindow { DataContext = vm };
         MainWindow = window;
+        ShutdownMode = ShutdownMode.OnMainWindowClose; // after the first-launch progress window (OnExplicitShutdown meanwhile)
 
         if (snapshotDir is not null)
         {

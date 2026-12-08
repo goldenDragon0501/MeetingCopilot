@@ -95,8 +95,7 @@ public partial class SettingsWindow : Window
         FastModelBox.ItemsSource = ggufs;
         StrongModelBox.ItemsSource = new[] { string.Empty }.Concat(ggufs).ToList();
         WhisperModelBox.ItemsSource = ModelStore.InstalledFiles(".bin");
-        StreamingModelBox.ItemsSource = new[] { "auto" }.Concat(Directory.Exists(ModelStore.SherpaFolder)
-            ? Directory.GetDirectories(ModelStore.SherpaFolder).Select(Path.GetFileName).OfType<string>() : Array.Empty<string>()).ToList();
+        StreamingModelBox.ItemsSource = new[] { "auto" }.Concat(ModelStore.InstalledStreamingModels()).ToList();
         StreamingModelBox.Text = _settings.Transcription.StreamingModel;
         FastModelBox.Text = _settings.Ai.LocalFastModelFile;
         StrongModelBox.Text = _settings.Ai.LocalStrongModelFile;
