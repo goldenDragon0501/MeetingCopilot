@@ -220,13 +220,13 @@ public class ConversationPerspectiveTests
         public readonly List<DraftSnapshot> Live = new();
         public readonly List<DraftSnapshot> Revealed = new();
 
-        public Harness(IAiProvider provider)
+        public Harness(IAiProvider provider, PredictionSettings? settings = null)
         {
             Store = new TranscriptStore(Time);
             Buffer.LiveChanged += d => { if (d is not null) lock (Live) Live.Add(d); };
             Buffer.RevealedChanged += d => { if (d is not null) lock (Revealed) Revealed.Add(d); };
             Engine = new PredictiveEngine(Store, Buffer, new ConversationMemory(), () => provider,
-                new AiSettings { Provider = AiProviderKind.Mock }, new PredictionSettings(), new LatencyMetrics(), Time, TimeSpan.Zero);
+                new AiSettings { Provider = AiProviderKind.Mock }, settings ?? new PredictionSettings(), new LatencyMetrics(), Time, TimeSpan.Zero);
         }
 
         public ValueTask DisposeAsync() => Engine.DisposeAsync();
@@ -337,6 +337,73 @@ public class ConversationPerspectiveTests
         // The transcript holds the customer's words only; the AI text is in the buffer only.
         Assert.DoesNotContain("Subtitle timing", h.Engine.CurrentTurnText());
         Assert.DoesNotContain(h.Store.GetFinals(), seg => seg.Text.Contains("Subtitle timing", StringComparison.Ordinal));
+    }
+
+    /// <summary>Like the local engine: reading the prompt cannot be interrupted, then words stream and can be cancelled.</summary>
+    private sealed class SlowPrefillProvider(int prefillMs, int perWordMs) : IAiProvider
+    {
+        public int Calls;
+        public string Name => "slow-prefill";
+        public async IAsyncEnumerable<AiStreamEvent> StreamAsync(AiRequest request, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+        {
+            Interlocked.Increment(ref Calls);
+            await Task.Delay(prefillMs, CancellationToken.None);
+            ct.ThrowIfCancellationRequested();
+            foreach (var word in "That makes sense. Timing is usually the part that automates best. - Which tool do you use for timing today? - How long are your episodes?".Split(' '))
+            {
+                await Task.Delay(perWordMs, ct);
+                yield return new AiStreamEvent(AiStreamEventKind.TextDelta, word + " ");
+            }
+            yield return new AiStreamEvent(AiStreamEventKind.Completed);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task While_the_customer_keeps_talking_a_live_answer_to_what_was_said_so_far_is_written_and_refreshed(bool rolling)
+    {
+        var provider = new SlowPrefillProvider(prefillMs: 150, perWordMs: 10);
+        await using var h = new Harness(provider, new PredictionSettings { RollingLiveDrafts = rolling });
+        // Continuous speech that adds a new fact (a number) every 400 ms, so each step changes the meaning; never a
+        // final or a pause. The engine's 100 ms tick is driven by hand.
+        const string Start = "I translate anime from Japanese into English and last year I subtitled episodes in batches of";
+        var said = Start;
+        var liveWhileSpeaking = new List<string>();
+        for (var n = 1; n <= 30; n++)
+        {
+            said += " " + (n * 7);
+            h.Time.Advance(TimeSpan.FromMilliseconds(400));
+            await h.Engine.PostAsync(Updates.Interim(said, 0, n));
+            await h.Engine.FlushAsync();
+            for (var t = 0; t < 4; t++) { await Task.Delay(30); h.Engine.Tick(); }
+            await h.Engine.FlushAsync();
+            lock (h.Live) liveWhileSpeaking.AddRange(h.Live.Where(d => d.Answer.Length > 0).Select(d => d.BasisText));
+        }
+
+        if (!rolling)
+        {
+            // Before 0.5.3: every change of meaning cancelled the draft while it read the prompt; nothing was written.
+            Assert.Empty(liveWhileSpeaking);
+            return;
+        }
+        Assert.NotEmpty(liveWhileSpeaking);
+        // Refreshed as they talk: answers were written for more than one point of the monologue.
+        Assert.True(liveWhileSpeaking.Distinct().Count() >= 2, string.Join(" | ", liveWhileSpeaking.Distinct()));
+        Assert.Empty(h.Revealed); // the final panel still waits for F8
+
+        // When they stop, the whole turn gets a draft, and F8 publishes the answer built on it.
+        await h.Engine.PostAsync(Updates.Final(said, 0, 31));
+        await h.Engine.FlushAsync();
+        Assert.True(await Updates.WaitUntil(() =>
+        {
+            h.Time.Advance(TimeSpan.FromMilliseconds(100));
+            h.Engine.Tick();
+            return h.Buffer.Current is { State: BufferState.Ready } c && c.BasisText.EndsWith(" 210", StringComparison.Ordinal);
+        }, 10_000), h.Buffer.Current?.State + " " + h.Buffer.Current?.BasisText);
+        h.Engine.Send(EngineCommand.Reveal);
+        await h.Engine.FlushAsync();
+        Assert.EndsWith(" 210", h.Buffer.Revealed!.BasisText);
     }
 
     [Fact]

@@ -1,0 +1,94 @@
+Call-mode benchmark: Voice call · speech auto · model qwen2.5-1.5b-instruct-q4_0.gguf · engine threads auto · GPU layers 0 · engine priority BelowNormal · conversation layout append-only (0.5) · F8 1000 ms after the customer stops · 6 turns (2026-12-07 18:35)
+  capture: application loopback of the player; video: off
+
+   before F8: final panel visible=False · live text=''
+   after F8: transcript fits (64/549 px) · live response fits (90/209 px) · final response fits (115/205 px)
+[tts-en-scn-st-en01] final transcript 2315 ms after speech end · F8 → first text 13784 ms, complete 19899 ms · transcript complete at F8: True
+   heard:  I translate videos from Japanese to English Adapting the meaning, tone, and cultural nuances
+   answer: Sure, I understand. Let's start with the first question: Is it important that the video is finished before we start translating?
+   questions: Do you have any specific deadlines or preferences for the translation process? | Is there any particular aspect of the video you need to maintain the tone and meaning of?
+   at F8: last draft (#1) started 4123 ms before F8 and was still generating; last transcript revision 360 ms before F8
+   stages: first draft -2872 ms from speech end · 2 drafts, 1 superseded (1 before a sentence) · published draft started 39 ms from F8 · prompt 73 new tokens in 1267 ms, 60 tokens at 9.8 tok/s
+   before F8: final panel visible=False · live text=''
+   engine notice: Response repeated the customer instead of replying; regenerating once.
+   after F8: transcript fits (172/549 px) · live response fits (120/209 px) · final response fits (145/205 px)
+[tts-en-scn-st-en02] final transcript 1882 ms after speech end · F8 → first text 4320 ms, complete 15008 ms · transcript complete at F8: True
+   heard:  I've been working as a freelance video editor for about eight years Mostly YouTube channels and some corporate clients
+   answer: That makes sense. I'd recommend starting to work on the video as soon as possible to avoid delays. When do you typically start working on videos?
+   questions: Do you have any specific deadlines or timelines you'd like to achieve for the project? | Is there anything in the video that you particularly need help with or want to focus on first?
+   at F8: last draft (#4) started 2496 ms before F8 and was still generating; last transcript revision 256 ms before F8
+   stages: first draft -3859 ms from speech end · 3 drafts, 2 superseded (2 before a sentence) · published draft started 1 ms from F8 · other regeneration · regeneration cost 7928 ms · prompt 49 new tokens in 897 ms, 69 tokens at 11.2 tok/s
+   before F8: final panel visible=False · live text=''
+   after F8: transcript fits (226/549 px) · live response fits (150/209 px) · final response fits (175/205 px)
+[tts-en-scn-st-en03] final transcript 1766 ms after speech end · F8 → first text 4677 ms, complete 11322 ms · transcript complete at F8: True
+   heard:  We run a small bakery chain with four stores, and we're starting to take orders online
+   answer: Sure, I understand. It sounds like it's important to start taking orders online right away to keep up with demand and ensure customer satisfaction. When do you typically start taking orders online?
+   questions: How long does it take to process an order once it's received? | Do you need any assistance in setting up an online ordering system?
+   at F8: last draft (#6) started 2627 ms before F8 and was still generating; last transcript revision 336 ms before F8
+   stages: first draft -1472 ms from speech end · 2 drafts, 1 superseded (1 before a sentence) · published draft started 18 ms from F8 · prompt 74 new tokens in 1221 ms, 67 tokens at 10.1 tok/s
+   before F8: final panel visible=False · live text=''
+   after F8: transcript fits (280/549 px) · live response fits (120/209 px) · final response fits (145/205 px)
+[tts-en-scn-st-en04] final transcript 1889 ms after speech end · F8 → first text 4938 ms, complete 10884 ms · transcript complete at F8: False
+   heard:  Our team is five developers, and we mostly work with Dyango and V
+   answer: Sure, that makes sense. I'd recommend starting to work on the project as soon as possible to ensure we don't miss any deadlines.
+   questions: Are you planning to hire additional developers for this project? | Do you have any specific deadlines in mind that we should keep in mind?
+   at F8: last draft (#8) started 1739 ms before F8 and was still generating; last transcript revision 286 ms before F8
+   stages: first draft -608 ms from speech end · 2 drafts, 1 superseded (1 before a sentence) · published draft started 1 ms from F8 · other regeneration · prompt 69 new tokens in 1595 ms, 66 tokens at 11.1 tok/s
+   before F8: final panel visible=False · live text=''
+   after F8: transcript fits (366/549 px) · live response fits (150/209 px) · final response fits (175/205 px)
+[tts-en-scn-st-en05] final transcript 3042 ms after speech end · F8 → first text 5462 ms, complete 11939 ms · transcript complete at F8: True
+   heard:  So basically we sell handmade furniture And most of our customers find us through INSTAGROM
+   answer: Sure, I understand. It sounds like you're selling handmade furniture, and many customers find you through social media. That makes sense. Is it important that we start promoting the product on social media as soon as possible?
+   questions: How long have you been promoting the product on social media so far? | Is there a specific time frame in mind for when you'd like to start?
+   at F8: last draft (#10) started 2287 ms before F8 and was still generating; last transcript revision 494 ms before F8
+   stages: first draft -1157 ms from speech end · 2 drafts, 1 superseded (1 before a sentence) · published draft started 47 ms from F8 · other regeneration · prompt 71 new tokens in 1223 ms, 77 tokens at 11.9 tok/s
+   while speaking: final panel visible=False · transcript at end (719/549 px) · live response fits (30/209 px) · final response fits (175/205 px) · live text='That makes sense.'
+   before F8: final panel visible=False · live text='That makes sense. I'd recommend starting to'
+   after F8: transcript at end (774/549 px) · live response fits (120/209 px) · final response fits (145/205 px)
+[tts-en-scn-st-en06] final transcript 1376 ms after speech end · F8 → first text 2824 ms, complete 8549 ms · transcript complete at F8: True
+   heard:  Let me give you a bit of background I translate videos from Japanese to English, mostly anime and documentaries And I adapt the meaning and cultural nuances so the subtitles feel natural Right now I do everything by hand I watch the video Write the subtitles in a text editor And then fix the timing in a separate tool And a twenty minute episode takes me about six hours My clients keep asking for faster turnaround So I have been wondering whether some of that could be automated without losing quality
+   answer: That makes sense. I see you're doing everything by hand, which is quite time-consuming. Is it possible to automate some of the tasks to speed up the process?
+   questions: Do you have any specific tools or software that you use for this? | Is there any part of the process you find particularly challenging or time-consuming?
+   at F8: last draft (#17) started 4366 ms before F8 and was still generating; last transcript revision 441 ms before F8
+   stages: first draft -34359 ms from speech end · 7 drafts, 6 superseded (5 before a sentence) · published draft started 1 ms from F8 · prompt 78 new tokens in 1789 ms, 66 tokens at 11.4 tok/s
+
+Summary
+  speech onset → first customer transcription P50 1419 ms · P90 1548 ms · min 705 · max 1866 (n=6)
+  customer speech end → final transcript   P50 1882 ms · P90 2315 ms · min 1376 · max 3042 (n=6)
+  speech onset → first live AI text        P50 12374 ms · P90 21563 ms · min 9755 · max 30326 (n=6)
+  speech end → first live AI text          P50 5832 ms · P90 6593 ms · min -6599 · max 15031 (n=6) (negative: while the customer was still speaking)
+  speech onset → first useful live sentence P50 12780 ms · P90 22003 ms · min 10362 · max 32198 (n=6)
+  speech end → first useful live sentence  P50 6266 ms · P90 7009 ms · min -4727 · max 15471 (n=6) · ready before the customer stopped: 1/6
+  F8 → publication (final panel shows it)  P50 1 ms · P90 38 ms · min 1 · max 47 (n=6)
+  F8 → first visible answer text          P50 4677 ms · P90 5462 ms · min 2824 · max 13784 (n=6)
+  F8 → complete spoken answer             P50 9574 ms · P90 10204 ms · min 7076 · max 18413 (n=6)
+  F8 → complete with both follow-ups      P50 11322 ms · P90 15008 ms · min 8549 · max 19899 (n=6) (6/6 completed)
+  state at F8                             still generating 6
+  prepared (Ready) 0 · streaming 0 · generated on F8 6 · drafts 18 (3.0 per turn)
+  live updates that repeated or spoke as the customer: 0 of 465 · revealed: 0
+  customer's last words in the transcript at F8   5/6
+  valid published answers (answer + 2 questions)  6/6 · published answers built on an incomplete transcript (meaning changed later) 0
+  CPU (average cores over 162 s): app 1.83 · model engine 2.42 · whole machine 5.62 of 6
+  RAM: app 907 MB peak · model engine 1857 MB
+  background CPU (other software): 1.80 cores before the session · 1.36 cores during the run (of 6)
+
+Stages of the published answer (the draft F8 published)
+  first draft started after speech onset                         P50 3064 · P90 3660 · min 2565 · max 5130 (n=6)
+  first draft started after speech end (negative: before)        P50 -2872 · P90 -1157 · min -34359 · max -608 (n=6)
+  published draft started relative to F8 (negative: before)      P50 1 · P90 39 · min 1 · max 47 (n=6)
+  dispatch: draft created → request sent                         P50 0 · P90 0 · min 0 · max 0 (n=6)
+  prompt tokens not in the engine cache                          P50 71 · P90 74 · min 49 · max 78 (n=6)
+  prompt processing (engine)                                     P50 1223 · P90 1595 · min 897 · max 1789 (n=6)
+  generation speed (tokens/s)                                    P50 11 · P90 11 · min 10 · max 12 (n=6)
+  first token after the request                                  P50 4658 · P90 5415 · min 905 · max 13719 (n=6)
+  waiting beyond prompt processing (scheduling, slot, HTTP)      P50 3252 · P90 4108 · min 0 · max 12350 (n=6)
+  first token → first spoken sentence                            P50 341 · P90 395 · min 254 · max 475 (n=6)
+  request → spoken answer complete                               P50 8276 · P90 8836 · min 3876 · max 17051 (n=6)
+  follow-up questions (after the answer, same request)           P50 2803 · P90 3036 · min 2446 · max 3182 (n=6)
+  time lost to regeneration (first request → retry)              P50 7928 · P90 7928 · min 7928 · max 7928 (n=1)
+  drafts                                                         18 (3.0 per turn)
+  drafts superseded                                              12 (2.0 per turn)
+  drafts superseded before their first sentence                  11 (1.8 per turn)
+  drafts started before speech end                               12 (2.0 per turn)
+  other regeneration                                             3 (0.5 per turn)
+  turns with a live sentence before speech end                   1 (0.2 per turn)

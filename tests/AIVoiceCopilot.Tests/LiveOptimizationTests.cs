@@ -14,7 +14,7 @@ namespace AIVoiceCopilot.Tests;
 /// <summary>Semantic draft restarts, F8 as a publication event, adaptive timing, streaming speech, cloud options.</summary>
 public class LiveOptimizationTests
 {
-    private static (PredictiveEngine Engine, ResponseBuffer Buffer, ManualTimeProvider Time, LatencyMetrics Metrics) LiveEngine(TimeSpan? ttft = null)
+    private static (PredictiveEngine Engine, ResponseBuffer Buffer, ManualTimeProvider Time, LatencyMetrics Metrics) LiveEngine(TimeSpan? ttft = null, bool rolling = true)
     {
         var time = new ManualTimeProvider();
         var store = new TranscriptStore(time);
@@ -22,7 +22,7 @@ public class LiveOptimizationTests
         var metrics = new LatencyMetrics();
         var provider = new MockAiProvider { TimeToFirstToken = ttft ?? TimeSpan.Zero, PerTokenDelay = TimeSpan.Zero };
         var engine = new PredictiveEngine(store, buffer, new Core.Memory.ConversationMemory(), () => provider, new AiSettings(),
-            new PredictionSettings { LiveDrafting = true }, metrics, time, TimeSpan.Zero);
+            new PredictionSettings { LiveDrafting = true, RollingLiveDrafts = rolling }, metrics, time, TimeSpan.Zero);
         return (engine, buffer, time, metrics);
     }
 
@@ -54,7 +54,9 @@ public class LiveOptimizationTests
     [Fact]
     public async Task Live_draft_restarts_as_soon_as_the_meaning_changes_without_a_fixed_interval()
     {
-        var (engine, buffer, time, metrics) = LiveEngine();
+        // The restart rule itself (rolling live drafts off). With rolling drafts the same change waits until the running
+        // draft has written its answer: see the test below.
+        var (engine, buffer, time, metrics) = LiveEngine(rolling: false);
         await using var _ = engine;
         await engine.PostAsync(Updates.Interim("so we run a small platform for drivers", 0, 2));
         await engine.FlushAsync();
@@ -66,6 +68,46 @@ public class LiveOptimizationTests
         Assert.NotEqual(first, buffer.Current!.DraftId);
         Assert.Contains("real time order updates", buffer.Current.BasisText);
         Assert.Equal(1, metrics.Counter(MetricNames.Invalidations));
+    }
+
+    [Fact]
+    public async Task While_the_customer_is_still_speaking_a_rolling_draft_finishes_its_answer_before_it_is_replaced()
+    {
+        var (engine, buffer, time, _) = LiveEngine(ttft: TimeSpan.FromMilliseconds(300));
+        await using var _e = engine;
+        await engine.PostAsync(Updates.Interim("so we run a small platform for drivers", 0, 2));
+        await engine.FlushAsync();
+        var first = buffer.Current!.DraftId;
+
+        time.Advance(TimeSpan.FromMilliseconds(200));
+        await engine.PostAsync(Updates.Interim("so we run a small platform for drivers and they need real time order updates in Kotlin", 0, 3));
+        await engine.FlushAsync();
+        Assert.Equal(first, buffer.Current!.DraftId); // still reading the prompt: not cancelled
+
+        // Once it has written its answer, the next tick starts a draft on the latest words.
+        Assert.True(await Updates.WaitUntil(() => { engine.Tick(); return buffer.Current!.DraftId != first; }));
+        Assert.Contains("real time order updates", buffer.Current!.BasisText);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_audio_signal_decides_whether_the_customer_is_still_speaking(bool voiceJustHeard)
+    {
+        var (engine, buffer, time, _) = LiveEngine(ttft: TimeSpan.FromMilliseconds(300));
+        await using var _e = engine;
+        await engine.PostAsync(Updates.Interim("so we run a small platform for drivers", 0, 2));
+        await engine.FlushAsync();
+        var first = buffer.Current!.DraftId;
+
+        // The transcript lags the audio: it still shows an unfinished utterance either way.
+        engine.MarkCustomerVoice(System.Diagnostics.Stopwatch.GetTimestamp() - (voiceJustHeard ? 0 : System.Diagnostics.Stopwatch.Frequency * 2));
+        time.Advance(TimeSpan.FromMilliseconds(200));
+        await engine.PostAsync(Updates.Interim("so we run a small platform for drivers and they need real time order updates in Kotlin", 0, 3));
+        await engine.FlushAsync();
+
+        if (voiceJustHeard) Assert.Equal(first, buffer.Current!.DraftId); // still talking: the draft keeps going
+        else Assert.NotEqual(first, buffer.Current!.DraftId);             // the microphone went quiet: restart at once
     }
 
     [Fact]

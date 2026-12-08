@@ -11,7 +11,7 @@
     <RootNamespace>AIVoiceCopilot.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>0.5.2</Version>
+    <Version>0.5.3</Version>
     <Product>AIVoice Copilot</Product>
     <Description>Real-time AI meeting assistant</Description>
     <TieredPGO>true</TieredPGO>

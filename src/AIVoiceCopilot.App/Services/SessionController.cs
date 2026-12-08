@@ -287,6 +287,7 @@ public sealed class SessionController : IAsyncDisposable
                         if (lastSpeech == 0 || System.Diagnostics.Stopwatch.GetElapsedTime(lastSpeech, now).TotalMilliseconds > 700)
                             Engine?.MarkCustomerSpeechStart(chunk.CapturedTimestamp != 0 ? chunk.CapturedTimestamp : now);
                         lastSpeech = now;
+                        Engine?.MarkCustomerVoice(now);
                     }
                     gated.Writer.TryWrite(chunk);
                 }

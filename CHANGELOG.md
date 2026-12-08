@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.5.3 (development, 2026-12-07; not released, not production-ready)
+
+Live responses while the customer is still speaking: the live panel answers what the customer has said so far and
+refreshes as they keep talking, instead of waiting for them to stop.
+
+- **Cause.** Live drafts already started after 4–7 words, but every change of meaning cancelled the running draft. The
+  local engine cannot stop a request while it reads the prompt, so each cancellation cost ~4 s of waiting. In the 0.5.2
+  Voice Call run, 17 of 23 drafts were cancelled before their first sentence, and no turn had live text before the
+  customer stopped (0/6).
+- **Rolling live drafts** (`PredictionSettings.RollingLiveDrafts`, on by default). While the customer is still
+  talking, a running draft is not replaced until it has written its spoken answer; then the next draft starts on the
+  latest words. Once the customer stops, an outdated draft restarts at once, as before. F8 behaviour is unchanged: it
+  publishes only a draft that still matches the whole turn.
+- **Audio signal for "still speaking"** (`PredictiveEngine.MarkCustomerVoice`, `VoicePauseMs` 600 ms). The transcript
+  lags the audio by 1–3 s; using it alone kept drafts waiting after the customer had stopped, and F8 then had to start a
+  new answer in all 6 turns (complete answer P50 11.3 s). The capture loop now reports each voiced customer chunk.
+  Without audio (text input, tests) the transcript rule is used.
+- **Measured** (real app, Voice Call, the same 6 spoken statements, real speech recognition and Qwen2.5 1.5B on the
+  shared VPS with 5.7 of 6 cores busy; `docs/benchmarks/2026-12-07-v0.5.3-voicecall-rolling-voice.txt`):
+
+  | | 0.5.2 | 0.5.3 |
+  |---|---|---|
+  | 30-second monologue: first live text | after speech end | 25.3 s before speech end |
+  | Short statements (5–8 s): live text before speech end | 0/5 | 0/5 |
+  | F8 → first text (P50) | 4.3 s | 4.2 s |
+  | F8 → complete with follow-ups (P50 / P90) | 8.7 s / 12.9 s | 9.9 s / 16.9 s |
+  | F8 had to start a new answer | 0/6 | 0/6 |
+  | Drafts cancelled before their first sentence | 17 | 10 |
+  | Live updates that repeated or spoke as the customer | 0 of 419 | 0 of 399 |
+
+  Single runs on a shared machine; the F8 differences are within this VPS's run-to-run noise (generation speed 9–14
+  tokens/s between runs). The 1–3 s target is not met here.
+- **Limits.** On this machine a draft needs ~4 s from start to its first sentence, so a statement shorter than ~8 s still
+  ends before the first live answer appears. Answers to statements stay generic with the 1.5B model ("I'd recommend
+  starting with a simple … platform" in 3 of 6 turns).
+- **Tests.** 262 (5 new): live answers are written and refreshed during continuous speech (and none without rolling
+  drafts), a draft is kept until its answer is written, and the audio signal decides whether the customer is speaking.
+  `Live_draft_restarts_as_soon_as_the_meaning_changes…` now runs with rolling drafts off (it tests the restart rule).
+- Screenshots: `docs/screenshots/v0.5.3/` (live answer while the customer speaks, before and after F8).
+
 ## 0.5.2 (development, 2026-12-04; not released, not production-ready)
 
 Correction: the live and final responses repeated the customer instead of replying. Reported from the running app: a

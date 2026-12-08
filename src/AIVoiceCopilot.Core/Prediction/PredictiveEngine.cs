@@ -52,6 +52,18 @@ public sealed class PredictionSettings
     /// </summary>
     public bool SemanticRestart { get; set; } = true;
 
+    /// <summary>
+    /// While the customer is still talking, let a running live draft finish its spoken answer before a newer draft
+    /// replaces it (instead of cancelling it on every change of meaning). Gives live text during speech on slow CPUs.
+    /// </summary>
+    public bool RollingLiveDrafts { get; set; } = true;
+
+    /// <summary>Customer silence (without an end-of-speech marker) still counted as speaking for rolling drafts.</summary>
+    public int SpeakingGraceMs { get; set; } = 1200;
+
+    /// <summary>Audio pause after which the customer counts as no longer speaking (when the audio signal is available).</summary>
+    public int VoicePauseMs { get; set; } = 600;
+
     /// <summary>Spoken answer length (operating mode). Adaptive: short for simple questions, longer for complex ones.</summary>
     public Settings.ResponseLength ResponseLength { get; set; } = Settings.ResponseLength.Adaptive;
 
@@ -182,6 +194,15 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
     /// attached to the turn that the following transcript opens.
     /// </summary>
     public void MarkCustomerSpeechStart(long? timestamp = null) => Interlocked.Exchange(ref _speechOnset, timestamp ?? Stopwatch.GetTimestamp());
+
+    private long _lastCustomerVoice;
+
+    /// <summary>
+    /// Called from the audio path for every customer chunk above the speech threshold (any thread, cheap). Tells the
+    /// engine in real time that the customer is still talking: the transcript lags the audio by 1–3 s, so without it
+    /// rolling live drafts kept waiting after the customer had stopped and F8 found an outdated draft.
+    /// </summary>
+    public void MarkCustomerVoice(long? timestamp = null) => Interlocked.Exchange(ref _lastCustomerVoice, timestamp ?? Stopwatch.GetTimestamp());
     public ResponseBuffer Buffer => _buffer;
     public TranscriptStore Store => _store;
     public ConversationMemory Memory => _memory;
@@ -375,6 +396,18 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
         return purposeful ? lo : hi;
     }
 
+    /// <summary>
+    /// The customer is still talking. With the audio signal (<see cref="MarkCustomerVoice"/>): voice heard within
+    /// <see cref="PredictionSettings.VoicePauseMs"/>. Without it (text input, tests): mid-utterance in the transcript or
+    /// a transcript change within <see cref="PredictionSettings.SpeakingGraceMs"/>.
+    /// </summary>
+    private bool CustomerStillSpeaking(bool midUtterance, double silenceMs)
+    {
+        var voice = Interlocked.Read(ref _lastCustomerVoice);
+        if (voice != 0) return Stopwatch.GetElapsedTime(voice).TotalMilliseconds < _settings.VoicePauseMs;
+        return midUtterance || (!_lastSpeechFinal && silenceMs < _settings.SpeakingGraceMs);
+    }
+
     private void Evaluate(bool fromTick)
     {
         if (_paused) return;
@@ -415,6 +448,15 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
             }
             else
             {
+                // 0.5.3 rolling live drafts: while the customer is still talking, a running draft is not replaced
+                // until it has written its spoken answer. Before, every change of meaning cancelled it; the engine
+                // cannot stop a request while it reads the prompt, so each restart cost ~4 s and 17 of 23 drafts in
+                // the 0.5.2 Voice Call run were cancelled before their first sentence (no live text during speech).
+                // Now the live panel shows an answer to what was said so far, and the next draft starts on the
+                // latest words as soon as it is written. Once the customer stops, outdated drafts restart at once.
+                if (_settings.RollingLiveDrafts && current.State == BufferState.Generating &&
+                    CustomerStillSpeaking(midUtterance, silenceMs) && current.FollowUps.Count == 0)
+                    return;
                 if (MsSinceLastGeneration() < restartInterval)
                 {
                     // The outdated preview stays visible (dimmed) until the restart a tick later; F8 never publishes
@@ -900,6 +942,7 @@ public sealed partial class PredictiveEngine : IAsyncDisposable
         _lastGenerationStart = 0;
         _knowledgeQuery = string.Empty;
         Interlocked.Exchange(ref _speechOnset, 0);
+        Interlocked.Exchange(ref _lastCustomerVoice, 0);
         return _store.LastIssuedId;
     }
 
